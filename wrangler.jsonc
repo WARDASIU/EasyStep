@@ -1,0 +1,14 @@
+{
+  // Static-assets-only Worker: no server code, just the built site.
+  // `npx wrangler deploy` (the Cloudflare deploy command) reads this file.
+  "name": "easystep",
+  "compatibility_date": "2026-08-05",
+
+  "assets": {
+    // Astro's build output. Must match the build command's output directory.
+    "directory": "./dist",
+
+    // Serve dist/404.html for unmatched paths once src/pages/404.astro exists.
+    "not_found_handling": "404-page"
+  }
+}
