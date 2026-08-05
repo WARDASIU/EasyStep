@@ -1,0 +1,1460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EasyStep — Architecture Review</title>
+<style>:root{color-scheme:light dark}body{margin:0;padding:0}img{max-width:100%}</style>
+</head>
+<body>
+<style>
+  :root {
+    --ground:   #E9EBE6;
+    --surface:  #F7F8F5;
+    --surface-2:#DEE2DA;
+    --ink:      #16201C;
+    --ink-2:    #4C574F;
+    --ink-3:    #6E7A71;
+    --rule:     #C6CCC2;
+    --rule-2:   #AEB6AA;
+    --accent:   #1F5E4A;
+    --accent-soft: #DCE8E0;
+    --signal:   #A8442A;
+    --signal-soft:#F2E1DA;
+    --caution:  #8A6A15;
+    --caution-soft:#EFE7CE;
+
+    --serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, "Iowan Old Style", Georgia, serif;
+    --sans: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, "Helvetica Neue", sans-serif;
+    --mono: "Cascadia Mono", "Cascadia Code", ui-monospace, "SF Mono", "JetBrains Mono", Consolas, "DejaVu Sans Mono", monospace;
+
+    --measure: 70ch;
+    --step--1: clamp(0.80rem, 0.78rem + 0.10vw, 0.86rem);
+    --step-0:  clamp(1.00rem, 0.96rem + 0.18vw, 1.09rem);
+    --step-1:  clamp(1.16rem, 1.10rem + 0.28vw, 1.32rem);
+    --step-2:  clamp(1.38rem, 1.28rem + 0.48vw, 1.70rem);
+    --step-3:  clamp(1.66rem, 1.48rem + 0.86vw, 2.30rem);
+    --step-4:  clamp(2.00rem, 1.66rem + 1.60vw, 3.30rem);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground:   #121611;
+      --surface:  #1A1F1B;
+      --surface-2:#232A24;
+      --ink:      #E4E8E1;
+      --ink-2:    #A9B4AB;
+      --ink-3:    #7E8A81;
+      --rule:     #2E362F;
+      --rule-2:   #414B43;
+      --accent:   #6FCFA6;
+      --accent-soft: #1B2C25;
+      --signal:   #E08163;
+      --signal-soft:#2E1D17;
+      --caution:  #D6B45C;
+      --caution-soft:#2A2415;
+    }
+  }
+  :root[data-theme="dark"] {
+      --ground:   #121611;
+      --surface:  #1A1F1B;
+      --surface-2:#232A24;
+      --ink:      #E4E8E1;
+      --ink-2:    #A9B4AB;
+      --ink-3:    #7E8A81;
+      --rule:     #2E362F;
+      --rule-2:   #414B43;
+      --accent:   #6FCFA6;
+      --accent-soft: #1B2C25;
+      --signal:   #E08163;
+      --signal-soft:#2E1D17;
+      --caution:  #D6B45C;
+      --caution-soft:#2A2415;
+  }
+  :root[data-theme="light"] {
+      --ground:   #E9EBE6;
+      --surface:  #F7F8F5;
+      --surface-2:#DEE2DA;
+      --ink:      #16201C;
+      --ink-2:    #4C574F;
+      --ink-3:    #6E7A71;
+      --rule:     #C6CCC2;
+      --rule-2:   #AEB6AA;
+      --accent:   #1F5E4A;
+      --accent-soft: #DCE8E0;
+      --signal:   #A8442A;
+      --signal-soft:#F2E1DA;
+      --caution:  #8A6A15;
+      --caution-soft:#EFE7CE;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: var(--step-0);
+    line-height: 1.68;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .wrap {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 0 clamp(1rem, 4vw, 3rem);
+  }
+
+  /* ---------- masthead ---------- */
+  .masthead {
+    border-bottom: 2px solid var(--ink);
+    padding: clamp(2.5rem, 7vw, 5rem) 0 1.75rem;
+    margin-bottom: 2.5rem;
+  }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 1.25rem;
+  }
+  .masthead h1 {
+    font-size: var(--step-4);
+    line-height: 1.02;
+    letter-spacing: -0.022em;
+    font-weight: 600;
+    margin: 0 0 1rem;
+    text-wrap: balance;
+    max-width: 20ch;
+  }
+  .masthead .dek {
+    font-size: var(--step-1);
+    color: var(--ink-2);
+    max-width: 58ch;
+    margin: 0 0 2rem;
+    line-height: 1.5;
+  }
+  .colophon {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2.5rem;
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    color: var(--ink-3);
+    border-top: 1px solid var(--rule);
+    padding-top: 1.25rem;
+  }
+  .colophon b { color: var(--ink-2); font-weight: 500; }
+
+  /* ---------- layout ---------- */
+  .cols { display: block; }
+  @media (min-width: 1080px) {
+    .cols {
+      display: grid;
+      grid-template-columns: 15.5rem minmax(0, 1fr);
+      gap: clamp(2rem, 5vw, 4.5rem);
+      align-items: start;
+    }
+  }
+
+  /* ---------- toc ---------- */
+  .toc {
+    font-family: var(--sans);
+    font-size: 0.82rem;
+    line-height: 1.4;
+    border-top: 1px solid var(--rule);
+    padding-top: 1rem;
+    margin-bottom: 3rem;
+  }
+  @media (min-width: 1080px) {
+    .toc { position: sticky; top: 1.5rem; max-height: calc(100vh - 3rem); overflow-y: auto; margin-bottom: 0; }
+  }
+  .toc h2 {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 0.9rem;
+    font-weight: 500;
+  }
+  .toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.05rem; }
+  .toc a {
+    display: grid;
+    grid-template-columns: 2.1rem 1fr;
+    gap: 0.2rem;
+    color: var(--ink-2);
+    text-decoration: none;
+    padding: 0.3rem 0.35rem 0.3rem 0;
+    border-radius: 2px;
+  }
+  .toc a:hover { color: var(--accent); background: var(--accent-soft); }
+  .toc a span { font-family: var(--mono); color: var(--ink-3); font-size: 0.72rem; }
+
+  /* ---------- article ---------- */
+  article { min-width: 0; padding-bottom: 6rem; }
+  @media (min-width: 1080px) {
+    article {
+      border-left: 1px solid var(--rule);
+      padding-left: clamp(1.5rem, 3vw, 3rem);
+      background-image: repeating-linear-gradient(to bottom, var(--rule-2) 0 1px, transparent 1px 14px);
+      background-size: 7px 100%;
+      background-repeat: no-repeat;
+      background-position: 0 0;
+    }
+  }
+
+  section { margin-bottom: clamp(3.5rem, 7vw, 6rem); scroll-margin-top: 1.5rem; }
+
+  h2.sec {
+    font-size: var(--step-3);
+    line-height: 1.12;
+    letter-spacing: -0.018em;
+    font-weight: 600;
+    margin: 0 0 1.5rem;
+    padding-top: 0.9rem;
+    border-top: 2px solid var(--ink);
+    text-wrap: balance;
+  }
+  h2.sec .num {
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 0.55rem;
+  }
+  h3 {
+    font-family: var(--sans);
+    font-size: var(--step-1);
+    font-weight: 650;
+    letter-spacing: -0.006em;
+    line-height: 1.3;
+    margin: 2.5rem 0 0.85rem;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  h4 {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--ink-2);
+    margin: 1.9rem 0 0.6rem;
+  }
+  p { margin: 0 0 1.05rem; max-width: var(--measure); }
+  ul, ol { max-width: var(--measure); margin: 0 0 1.15rem; padding-left: 1.3rem; }
+  li { margin-bottom: 0.42rem; }
+  li::marker { color: var(--ink-3); }
+  strong { font-weight: 650; }
+  em { font-style: italic; }
+
+  a { color: var(--accent); text-underline-offset: 0.16em; text-decoration-thickness: 1px; }
+  a:focus-visible, .toc a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.86em;
+    background: var(--surface-2);
+    padding: 0.1em 0.36em;
+    border-radius: 3px;
+    word-break: break-word;
+  }
+  pre {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    line-height: 1.55;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--accent);
+    padding: 1rem 1.15rem;
+    overflow-x: auto;
+    margin: 0 0 1.4rem;
+    border-radius: 2px;
+  }
+  pre code { background: none; padding: 0; font-size: 1em; }
+
+  /* ---------- callouts ---------- */
+  .box {
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--ink-3);
+    background: var(--surface);
+    padding: 1.15rem 1.3rem 0.4rem;
+    margin: 1.6rem 0;
+    border-radius: 2px;
+    max-width: var(--measure);
+  }
+  .box > .label {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 600;
+    display: block;
+    margin-bottom: 0.6rem;
+    color: var(--ink-3);
+  }
+  .box p:last-child, .box ul:last-child, .box ol:last-child { margin-bottom: 0.85rem; }
+  .box.verdict { border-left-color: var(--accent); background: var(--accent-soft); }
+  .box.verdict > .label { color: var(--accent); }
+  .box.warn { border-left-color: var(--signal); background: var(--signal-soft); }
+  .box.warn > .label { color: var(--signal); }
+  .box.challenge { border-left-color: var(--caution); background: var(--caution-soft); }
+  .box.challenge > .label { color: var(--caution); }
+
+  /* ---------- tables ---------- */
+  .scroller { overflow-x: auto; margin: 0 0 1.6rem; border: 1px solid var(--rule); border-radius: 2px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-family: var(--sans); font-size: 0.83rem; line-height: 1.45; }
+  th, td { text-align: left; padding: 0.6rem 0.85rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  thead th {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--rule-2);
+    white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  td.num, th.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td:first-child { font-weight: 600; color: var(--ink); }
+
+  .pill {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.12rem 0.42rem;
+    border-radius: 2px;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+  .p-yes { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); }
+  .p-no  { background: var(--signal-soft); color: var(--signal); border: 1px solid var(--signal); }
+  .p-mid { background: var(--caution-soft); color: var(--caution); border: 1px solid var(--caution); }
+
+  dl.kv { max-width: var(--measure); margin: 0 0 1.4rem; }
+  dl.kv > div { display: grid; grid-template-columns: 11rem 1fr; gap: 0.5rem 1rem; padding: 0.5rem 0; border-bottom: 1px solid var(--rule); }
+  dl.kv dt { font-family: var(--mono); font-size: 0.76rem; color: var(--ink-2); letter-spacing: 0.03em; }
+  dl.kv dd { margin: 0; }
+  @media (max-width: 560px) { dl.kv > div { grid-template-columns: 1fr; gap: 0.15rem; } }
+
+  hr { border: none; border-top: 1px solid var(--rule); margin: 2.5rem 0; max-width: var(--measure); }
+
+  .lede { font-size: var(--step-1); line-height: 1.52; color: var(--ink-2); max-width: 62ch; }
+
+  footer.end {
+    border-top: 2px solid var(--ink);
+    padding: 1.5rem 0 4rem;
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    color: var(--ink-3);
+    max-width: var(--measure);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+  html { scroll-behavior: smooth; }
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow">Architecture Review · Confidential Working Document</p>
+    <h1>Rebuilding easystep.pl without WordPress</h1>
+    <p class="dek">A long-term technology decision for an image-heavy carpentry portfolio — and the reusable foundation it should become.</p>
+    <div class="colophon">
+      <span><b>Prepared for</b> Paweł Szczurek, QA Software Engineer</span>
+      <span><b>Subject</b> easystep.pl — schody / carpentry</span>
+      <span><b>Date</b> 4 August 2026</span>
+      <span><b>Status</b> Recommendation, pending your answers to §18</span>
+    </div>
+  </header>
+
+  <div class="cols">
+
+    <nav class="toc" aria-label="Table of contents">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s1"><span>01</span> Executive Summary</a></li>
+        <li><a href="#s2"><span>02</span> Domain, DNS &amp; Email — Findings</a></li>
+        <li><a href="#s3"><span>03</span> WordPress Evaluation</a></li>
+        <li><a href="#s4"><span>04</span> Requirements Analysis</a></li>
+        <li><a href="#s5"><span>05</span> Technology Comparison</a></li>
+        <li><a href="#s6"><span>06</span> Recommended Stack</a></li>
+        <li><a href="#s7"><span>07</span> Alternative Stacks</a></li>
+        <li><a href="#s8"><span>08</span> Deployment Architecture</a></li>
+        <li><a href="#s9"><span>09</span> Image &amp; Performance</a></li>
+        <li><a href="#s10"><span>10</span> CMS Strategy</a></li>
+        <li><a href="#s11"><span>11</span> AI-Assisted Workflow</a></li>
+        <li><a href="#s12"><span>12</span> Cost Breakdown</a></li>
+        <li><a href="#s13"><span>13</span> Learning Roadmap</a></li>
+        <li><a href="#s14"><span>14</span> Migration Plan</a></li>
+        <li><a href="#s15"><span>15</span> Risks &amp; Mitigations</a></li>
+        <li><a href="#s16"><span>16</span> Long-Term Scalability</a></li>
+        <li><a href="#s17"><span>17</span> Community Opinions</a></li>
+        <li><a href="#s18"><span>18</span> Licensing Review</a></li>
+        <li><a href="#s19"><span>19</span> Questions You Should Answer</a></li>
+        <li><a href="#s20"><span>20</span> Final Recommendation</a></li>
+      </ol>
+    </nav>
+
+    <article>
+
+<!-- ══════════════════════════════ 01 ══════════════════════════════ -->
+<section id="s1">
+  <h2 class="sec"><span class="num">§ 01</span>Executive Summary</h2>
+
+  <p class="lede">Build the new easystep.pl as a statically generated <strong>Astro</strong> site, content in Markdown inside your Git repository, images optimised at build time, deployed from GitHub to <strong>Cloudflare</strong>. Leave the domain registered where it is, move DNS to Cloudflare carefully, and do not touch email until the website is live and stable.</p>
+
+  <p>That is the recommendation. The rest of this document is the reasoning, the counter-arguments, and the parts where your stated goals contradict each other.</p>
+
+  <h3>The five things that actually decide this</h3>
+
+  <ol>
+    <li><strong>Your site is a brochure with a photo gallery.</strong> It has no logged-in users, no cart, no per-visitor content. The correct output format for that is HTML files on a CDN. Everything else — a database, a PHP runtime, a React hydration layer — is machinery you would be maintaining for no benefit. This single fact eliminates about 80% of the options you listed.</li>
+    <li><strong>Your images are the product.</strong> A stair-maker's website is judged on photographs. That makes image pipeline quality — not framework choice — the highest-leverage technical decision, and it makes <em>photography</em> the highest-leverage non-technical one. See §09 and §11.</li>
+    <li><strong>Vercel's free tier is not legally available to you.</strong> Vercel's Hobby plan is restricted to non-commercial personal use; a business website violates it. That is not a performance argument, it is a terms-of-service fact, and it quietly removes the most-recommended option on the internet from your shortlist. Cloudflare's free tier carries no such restriction.</li>
+    <li><strong>Your email is not where you think it is.</strong> I checked the live DNS. <code>easystep.pl</code>'s mail is handled by <code>mail.easystep.pl</code> at cyberfolks — Gmail is only acting as a client. This is <em>good news</em>: the record that points the website at a server is a different record from the one that points mail at a server, so moving the website cannot break email — <em>unless</em> you make one specific mistake, which I describe in §02.</li>
+    <li><strong>Your stated priorities conflict in two places.</strong> "Best technical fit" points at Astro; "most valuable for freelance work" points at React/Next.js. And "minimise manual frontend work with AI generators" points at React too, because that is what they emit. §04 resolves this — the answer is not a compromise, it is a layering.</li>
+  </ol>
+
+  <h3>What you get</h3>
+
+  <div class="scroller">
+  <table>
+    <thead><tr><th>Layer</th><th>Choice</th><th>Why this one</th></tr></thead>
+    <tbody>
+      <tr><td>Framework</td><td>Astro 6 (static output)</td><td>Ships zero JavaScript by default; content-site ergonomics; can host React/Svelte/Vue components when you actually need them</td></tr>
+      <tr><td>Styling</td><td>Tailwind CSS v4</td><td>Best-supported by every AI coding assistant; no runtime cost; the component ecosystem assumes it</td></tr>
+      <tr><td>Content</td><td>Markdown + Astro Content Collections</td><td>Schema-validated at build time — a typo in frontmatter fails CI. This is a testing story, and it is your home turf</td></tr>
+      <tr><td>Editing UI</td><td>None at first; Sveltia CMS later</td><td>You are the only editor today. Add the CMS the day a non-developer needs it, not before</td></tr>
+      <tr><td>Images</td><td>Build-time <code>sharp</code> → AVIF + WebP + srcset</td><td>No per-image cost, no third-party dependency, no runtime; output is plain files</td></tr>
+      <tr><td>Hosting</td><td>Cloudflare Workers static assets</td><td>Unlimited bandwidth free, no commercial-use restriction, CDN and DNS in one place</td></tr>
+      <tr><td>CI/CD</td><td>GitHub Actions → Cloudflare</td><td><code>git push</code> → build → Lighthouse + link check + Playwright → deploy</td></tr>
+      <tr><td>Forms</td><td>Cloudflare Worker + Resend + Turnstile</td><td>~40 lines of code you own, ~$0/month, no form-SaaS subscription</td></tr>
+      <tr><td>Analytics</td><td>Cloudflare Web Analytics or Umami</td><td>Cookieless — no consent banner needed under GDPR/RODO</td></tr>
+      <tr><td>Domain &amp; email</td><td>Registrar unchanged; DNS → Cloudflare; mail stays put initially</td><td>One risky change at a time. Never two</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Recurring cost: roughly <strong>100–150 PLN/year</strong> for the domain, plus whatever you decide to do about email. Everything else is free at your scale, and stays free — see §12 for the honest version including the escape hatches.</p>
+
+  <div class="box challenge">
+    <span class="label">Challenge · read this before you start</span>
+    <p>Judged purely as a business decision for a carpentry company, <strong>this migration is not worth doing.</strong> A tuned WordPress behind Cloudflare, with the image library reprocessed and half the plugins deleted, would get you 85% of the performance win in about three days. Nobody in Poland will hire a stair-maker because his site is built with Astro.</p>
+    <p>The migration <em>is</em> worth doing for the reasons you actually gave: you want a reusable foundation for client work (goal 4), a stack worth learning (goals 2 and 7), and infrastructure you can reason about like an engineer rather than administer like a sysadmin (goal 1). Those are legitimate and sufficient. I am flagging it only so you invest with clear eyes, and so you do not feel obliged to justify it on ROI grounds that will not hold up.</p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════ 02 ══════════════════════════════ -->
+<section id="s2">
+  <h2 class="sec"><span class="num">§ 02</span>Domain, DNS &amp; Email — What I Found on Your Live Zone</h2>
+
+  <p>You asked whether you can keep <code>easystep.pl</code> regardless of where the site is hosted, and how to migrate without downtime. Rather than answer generically, I queried your live DNS. Here is the actual state as of today:</p>
+
+  <div class="scroller">
+  <table>
+    <thead><tr><th>Record</th><th>Current value</th><th>What it means</th></tr></thead>
+    <tbody>
+      <tr><td>NS</td><td class="num">ns1 / ns2 / ns3.cyberfolks.pl</td><td>cyberfolks answers all DNS queries for your domain</td></tr>
+      <tr><td>A · easystep.pl</td><td class="num">195.78.67.56</td><td>The web server</td></tr>
+      <tr><td>A · www</td><td class="num">195.78.67.56</td><td>Same box (an A record, not a CNAME)</td></tr>
+      <tr><td>MX</td><td class="num">10 mail.easystep.pl</td><td><strong>Mail goes to a hostname, not to the apex</strong></td></tr>
+      <tr><td>A · mail</td><td class="num">195.78.67.56</td><td>…which resolves to the same physical server</td></tr>
+      <tr><td>SPF (TXT)</td><td class="num">v=spf1 a mx include:_spf.cyberfolks.pl -all</td><td>Authorised senders. Note the <code>a</code> mechanism</td></tr>
+      <tr><td>DMARC</td><td class="num">v=DMARC1; p=none; sp=none</td><td>Monitoring only — no enforcement</td></tr>
+      <tr><td>DKIM (<code>google._domainkey</code>)</td><td class="num">absent</td><td>No Google Workspace signature</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Answer 1: yes, the domain is completely independent of the hosting</h3>
+  <p>A domain name is a <em>registration</em> — a lease from the registry (for <code>.pl</code>, that is NASK) brokered by a registrar (cyberfolks). Where the site is hosted is decided entirely by DNS records, which are just rows in a text file. You can point <code>easystep.pl</code> at a server in Frankfurt, at Cloudflare's edge, or at a Raspberry Pi in your kitchen, and the registration is untouched. Nobody can take the domain from you for hosting elsewhere. You do not need to transfer the registrar to move hosting, and <strong>I recommend you do not</strong> — transferring a <code>.pl</code> domain requires an authinfo code, has its own failure modes, and adds a second moving part to a migration that should have one.</p>
+
+  <h3>Answer 2: I can tell you how your Gmail is wired, without you remembering</h3>
+  <p>Your MX record points at cyberfolks, not at <code>aspmx.l.google.com</code>, and there is no Google DKIM key. So this is <strong>definitively not Google Workspace.</strong> Mail for <code>schody@easystep.pl</code> is delivered to a mailbox on the cyberfolks server. Gmail is reaching in and pulling it out. There are only two ways that happens, and you can confirm which in sixty seconds:</p>
+  <ol>
+    <li>Open Gmail → <strong>Settings → Accounts and Import</strong>.</li>
+    <li>Under <em>"Check mail from other accounts"</em>: if <code>schody@easystep.pl</code> is listed there, Gmail is polling the cyberfolks mailbox over POP3.</li>
+    <li>Under <em>"Send mail as"</em>: it will be listed there too, with an SMTP host — almost certainly <code>mail.easystep.pl</code> or a cyberfolks smtp hostname, port 465 or 587.</li>
+    <li>If it is <em>not</em> under "Check mail from other accounts" but mail still arrives, then cyberfolks is server-side forwarding to your <code>@gmail.com</code> address. Check the cyberfolks/DirectAdmin panel under mail forwarders.</li>
+  </ol>
+  <p><strong>Screenshot both of those screens before you change anything.</strong> That is your recovery documentation, and it costs you two minutes.</p>
+
+  <h3>Answer 3: the safest migration order</h3>
+  <p>The reason your migration is low-risk is structural: <strong>the record that controls your website (<code>A easystep.pl</code>) is not the record that controls your email (<code>MX</code> → <code>A mail.easystep.pl</code>).</strong> You can repoint the first and leave the second exactly as it is. Mail keeps flowing to <code>195.78.67.56</code>. That is the whole trick.</p>
+
+  <div class="box warn">
+    <span class="label">The one mistake that breaks your email</span>
+    <p>If you move DNS to Cloudflare, Cloudflare's import wizard will pull in your existing records and then <strong>default many A records to "Proxied" (the orange cloud)</strong>. Proxying means Cloudflare terminates the connection and forwards HTTP. It does <em>not</em> forward SMTP, IMAP or POP3.</p>
+    <p>If <code>mail.easystep.pl</code> ends up orange-clouded, three things break at once: incoming mail stops (the MX target now resolves to Cloudflare IPs that do not speak SMTP), Gmail's POP3 fetch fails, and outgoing "send as" fails. It also leaks nothing useful and produces confusing errors.</p>
+    <p><strong>Rule:</strong> <code>mail.easystep.pl</code> must be <em>DNS only</em> (grey cloud). Same for any <code>autodiscover</code>, <code>smtp</code>, <code>imap</code>, <code>pop</code>, or <code>webmail</code> hostname. Only <code>easystep.pl</code> and <code>www</code> get proxied.</p>
+  </div>
+
+  <div class="box">
+    <span class="label">Second, smaller issue · your SPF record</span>
+    <p>Your SPF is <code>v=spf1 a mx include:_spf.cyberfolks.pl -all</code>. The <code>a</code> mechanism means <em>"whatever IP <code>easystep.pl</code>'s A record resolves to is allowed to send mail as this domain."</em> Today that is the cyberfolks box, which is correct. After migration it becomes Cloudflare's shared anycast addresses — infrastructure used by millions of other sites.</p>
+    <p>This will not break your sending (<code>mx</code> and <code>include:</code> still authorise the real mail server), but it is sloppy and it broadens your authorised sender set for no reason. When you cut over, change it to:</p>
+    <pre><code>v=spf1 mx include:_spf.cyberfolks.pl -all</code></pre>
+    <p>While you are in there: your DMARC is <code>p=none</code>, which means "monitor, enforce nothing." That is the right setting <em>during</em> a migration. Once you are stable for a month, move to <code>p=quarantine</code> and add a <code>rua=</code> reporting address so you can see who is sending as you. Also check whether cyberfolks offers DKIM signing for your domain — you have none configured, and DKIM plus a real DMARC policy is what keeps your quotes out of customers' spam folders.</p>
+  </div>
+
+  <h3>Where email should live long-term</h3>
+  <p>Right now your website and your business email are on the same physical server, at the same vendor, on the same invoice. That is the actual architectural problem — it is why "moving the website" feels frightening. The long-term fix is to make them independent, so that neither decision can ever hold the other hostage again.</p>
+  <div class="scroller">
+  <table>
+    <thead><tr><th>Option</th><th class="num">Cost</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Keep mail at cyberfolks</td><td class="num">Cost of the hosting plan</td><td>Zero effort, zero risk. But you keep paying for a web hosting plan you no longer use for the web. Ask them for a mail-only or smallest plan</td></tr>
+      <tr><td>Google Workspace</td><td class="num">~$7 / user / mo</td><td>Your Gmail habits become native — no POP3 polling, proper mobile push, real DKIM. Most expensive, most frictionless</td></tr>
+      <tr><td>Zoho Mail</td><td class="num">from ~$1.25 / user / mo</td><td>Cheapest credible custom-domain email; free tier for a handful of users. Well-suited to a one-mailbox business</td></tr>
+      <tr><td>Fastmail</td><td class="num">~$5 / user / mo</td><td>Excellent product, strong privacy stance, custom domains on paid tiers</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p><strong>Sequence matters more than the choice.</strong> Do the website migration first with email untouched. Once the site has been live and boring for a month, do the email migration as a separate, deliberate project — that one <em>does</em> involve MX changes and a mailbox copy (use <a href="https://imapsync.lamiral.info/">imapsync</a> or the target provider's import tool), and it deserves its own weekend rather than being tangled up with a site launch.</p>
+</section>
+
+<!-- ══════════════════════════════ 03 ══════════════════════════════ -->
+<section id="s3">
+  <h2 class="sec"><span class="num">§ 03</span>WordPress Evaluation</h2>
+
+  <p>You asked for a critical evaluation rather than a list of complaints, and specifically for which criticisms are <em>overstated</em>. Here is the honest split.</p>
+
+  <h3>Criticisms that genuinely apply to your situation</h3>
+
+  <h4>1 · The plugin attack surface — real, and getting worse</h4>
+  <p>Patchstack's <em>State of WordPress Security in 2026</em> reports <strong>11,334 new vulnerabilities in the WordPress ecosystem during 2025 — a 42% year-on-year increase</strong>, of which <strong>91% were in plugins</strong> and only a handful in core. Highly-exploitable vulnerabilities more than doubled (+113%). Nearly half (46%) were publicly disclosed while still unpatched. Traditional defences — WAFs, hosting-level protection — blocked only 12–26% of attacks in their testing.</p>
+  <p>Why this matters <em>for you specifically</em>: you are not a WordPress professional and you do not log in weekly. The risk is not that WordPress is insecure in the abstract; it is that a site whose owner checks it every few months is running known-vulnerable code for weeks at a time. A static site has no admin panel, no database, no PHP execution, and no plugin update queue. Its attack surface is a CDN serving files.</p>
+
+  <h4>2 · The update-breakage feedback loop</h4>
+  <p>This is the criticism that matters most and gets discussed least. Updates occasionally break a plugin or theme. Once that has happened to you, you stop updating promptly. That is precisely how a site becomes vulnerable. The problem is not any individual broken update — it is the behavioural loop it creates in a non-specialist owner. Auto-updates plus staging plus a backup regime solve it, but that is a maintenance practice you have to actually run.</p>
+
+  <h4>3 · No meaningful build, no meaningful test — and this one is <em>your</em> argument</h4>
+  <p>You are a QA engineer. Consider what "the source of truth" for easystep.pl currently is: a MySQL database, a <code>wp-content</code> directory of uploads and plugin code, and a theme you probably did not write. None of it is diffable. None of it is reviewable. You cannot check it out at a previous commit. You cannot run it in CI. You cannot write an assertion about it that runs on every change. There is no <code>npm test</code> equivalent.</p>
+  <p>Every instinct your career has given you — version control, reproducible builds, pipelines, regression tests — is unusable against a WordPress install. That is the deepest incompatibility here, and it is a much better reason to leave than "WordPress is bloated."</p>
+
+  <h4>4 · The performance ceiling on shared PHP hosting, for an image-heavy site</h4>
+  <p>Your site is on one server at one Polish datacentre. Every visitor waits for a PHP process to assemble a page, and every image is served from that same box. You can bolt on page caching and a CDN and get most of the way there, but you are permanently managing a cache layer that a static site simply does not need. Meanwhile the target moved: Google's March 2026 core update <strong>tightened the "good" LCP threshold from 2.5s to 2.0s</strong>. For a gallery-first site, LCP is the whole game.</p>
+
+  <h4>5 · Cost and lock-in, compounding quietly</h4>
+  <p>Shared hosting renewal + a premium gallery or slider plugin + a backup plugin + a security plugin + your unpaid time. Individually small; collectively a few hundred złoty a year plus a maintenance obligation that never ends. And the exit cost rises over time — the more you build with page builders like Elementor or WPBakery, the more your content becomes shortcode soup that is genuinely painful to extract.</p>
+
+  <h3>Criticisms that are exaggerated or outdated</h3>
+
+  <ul>
+    <li><strong>"WordPress core is insecure."</strong> Not supported by the data. Patchstack found roughly <em>two to six</em> core vulnerabilities in 2025, all low-risk. Core is one of the better-maintained large codebases on the web. The bazaar around it is the problem.</li>
+    <li><strong>"WordPress is slow."</strong> WordPress is not slow. Thirty plugins, an unoptimised page builder, and 4 MB of un-resized JPEGs are slow. A lean WordPress on decent hosting behind a CDN scores fine on Core Web Vitals. If you had come to me with only a performance complaint, I would have told you to fix the images, not change the framework.</li>
+    <li><strong>"WordPress can't do image optimisation."</strong> Outdated. Core has emitted responsive <code>srcset</code> since 4.4 (2015), lazy-loads images by default since 5.5, and supports WebP. It is behind a modern build pipeline on AVIF and on art direction, but the gap is much narrower than the blog posts suggest.</li>
+    <li><strong>"WordPress is bad for SEO."</strong> Plainly false, and arguably backwards. Yoast or Rank Math give a non-specialist better out-of-the-box technical SEO — sitemaps, canonicals, OpenGraph, schema, redirects — than a hand-rolled site where you have to remember to implement each one. When you leave WordPress you <em>inherit that responsibility</em>. Budget for it (§09).</li>
+    <li><strong>"PHP is dying."</strong> No. PHP 8.3/8.4 is fast, typed, and actively developed. This is a fashion argument, not an engineering one. Your reason to leave PHP hosting is that it requires a <em>server process</em> at all, not that the language is bad.</li>
+    <li><strong>"WordPress doesn't scale."</strong> True only at scales you will never approach. It is irrelevant to a carpentry portfolio and you should ignore anyone who raises it.</li>
+    <li><strong>"Gutenberg ruined WordPress."</strong> A 2018–2021 complaint. Block themes and full-site editing are mature in 2026. Do not migrate because of this.</li>
+  </ul>
+
+  <div class="box challenge">
+    <span class="label">The option you did not list, and why I am rejecting it</span>
+    <p><strong>Headless WordPress</strong> — keep WP as an admin panel, consume its REST/GraphQL API from a modern frontend. For you this is the worst of both worlds. You keep the entire PHP maintenance and security burden, you add a JavaScript build on top, you now have two systems to update, and you gain an editing UI you do not need because you are the only editor. Headless WP is a good answer to the question "our marketing team refuses to give up the WordPress editor" — that is not your question. Reject.</p>
+  </div>
+
+  <div class="box verdict">
+    <span class="label">Verdict on WordPress</span>
+    <p>WordPress is a defensible choice for a small business site in 2026 and the people who say otherwise are usually selling something. It is <em>not</em> the right choice for <strong>you</strong>, because your goals include building a reusable engineering foundation and working with tools you can put under version control and CI. Those goals are incompatible with WordPress in a way that no amount of tuning fixes.</p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════ 04 ══════════════════════════════ -->
+<section id="s4">
+  <h2 class="sec"><span class="num">§ 04</span>Requirements Analysis — and Where Your Goals Fight Each Other</h2>
+
+  <h3>What the site actually is</h3>
+  <dl class="kv">
+    <div><dt>Content shape</dt><dd>~6–12 pages: home, services, gallery/realisations, about, contact, legal. Plus N project entries.</dd></div>
+    <div><dt>Update frequency</dt><dd>Low. A few new projects per year, occasional copy edits.</dd></div>
+    <div><dt>Editors</dt><dd>One. You.</dd></div>
+    <div><dt>Traffic</dt><dd>Local Polish search; realistically hundreds to low thousands of sessions per month.</dd></div>
+    <div><dt>Personalisation</dt><dd>None. Every visitor sees the same bytes.</dd></div>
+    <div><dt>Critical asset</dt><dd>Photographs of completed staircases.</dd></div>
+    <div><dt>Conversion event</dt><dd>Phone call or email enquiry. Nothing else.</dd></div>
+  </dl>
+  <p>Every visitor seeing identical bytes is the decisive property. It means the correct artefact is a set of pre-built HTML files. Rendering strategy debates — SSR vs ISR vs streaming vs edge — are entirely irrelevant to you and you can skip every article about them.</p>
+
+  <h3>Conflict 1 · "Objectively best for this site" vs "most valuable for freelance work"</h3>
+  <p>You explicitly said your existing skills must not drive the choice, and asked what experienced engineers would actually recommend. Two different answers fall out depending on which of your goals you weight:</p>
+  <ul>
+    <li>Weight <em>technical fit</em> (goals 1, 5-today, 6) → <strong>Astro.</strong></li>
+    <li>Weight <em>market value</em> (goal 7) → <strong>React + Next.js.</strong> The job market and the freelance market are dominated by React. Nuxt/Vue and SvelteKit follow at a distance; SolidStart job listings are, per 2026 surveys, effectively nonexistent.</li>
+  </ul>
+  <p><strong>This is not a compromise situation — it is a layering situation.</strong> Astro is a <em>shell</em> that renders components from any framework as "islands." So you build the site in Astro, and when you need a genuinely interactive piece — a filterable gallery, a stair configurator, a quote calculator — you write it as a <strong>React component</strong> inside the Astro site, using shadcn/ui, in the same idiom Next.js developers use.</p>
+  <p>You end up learning React where it earns its keep and skipping it where it does not. That is a strictly better learning path than building a brochure site in Next.js, because in Next.js you spend your first three months fighting App Router, Server Components, caching semantics and hydration — none of which teaches you React, and all of which is machinery your site does not need.</p>
+
+  <h3>Conflict 2 · "Minimise manual frontend work with AI generators" vs Astro</h3>
+  <p>Real friction, and I will not pretend otherwise. v0, Lovable and Bolt emit React (usually Next.js). If you pick Astro, generator output needs porting.</p>
+  <p>Three things reduce the pain to near-zero in practice:</p>
+  <ol>
+    <li>The generators emit <strong>Tailwind markup</strong>, and Tailwind classes are framework-agnostic. Converting a v0 React component to an <code>.astro</code> component is largely mechanical — change <code>className</code> to <code>class</code>, delete the state hooks you do not need.</li>
+    <li>Where the component genuinely needs state, <strong>keep it as React</strong> and mount it as an island. No porting at all.</li>
+    <li>The tool you will actually use most is <strong>Claude Code / Cursor / Copilot on your own repo</strong>, not a hosted generator. And Astro is unusually well-equipped there — the team ships <code>astro-agent-skills</code>, a curated skill pack that gives coding agents deep knowledge of Astro patterns and works with Claude Code, Cursor and Codex, plus an official MCP server. That is a concrete, checkable advantage, not a vibe.</li>
+  </ol>
+
+  <h3>Conflict 3 · "Simple today" vs "login, payments, mobile app tomorrow"</h3>
+  <p>You listed a large hypothetical roadmap: customer panel, product catalogue, configurator, quotation system, payment gateway, REST API, mobile app. There is a strong temptation to pick a framework that could do all of it on day one. <strong>Resist it.</strong> That temptation is exactly how a six-page brochure site ends up as a Next.js app with a Postgres instance, an auth provider and a monthly bill, serving forty visitors a day.</p>
+  <p>What experienced engineers do instead is <strong>architect the seam, not the feature</strong>. Marketing content and application functionality have different requirements, different deploy cadences and different failure modes, and the industry consensus — including at companies with enormous Next.js apps — is to keep them separate:</p>
+  <pre><code>easystep.pl          → static marketing site (Astro)      — never goes down, never changes
+app.easystep.pl      → the application, when it exists    — auth, DB, payments
+api.easystep.pl      → REST/GraphQL, if a mobile app needs it</code></pre>
+  <p>Shared between them: your design tokens, your component library, your CI patterns, your domain. The marketing site is not "blocking" anything — a customer portal was always going to be a separate deployable. And note the risk asymmetry: if the app breaks at 2am, your phone-number-and-photos page is still up. That is worth a lot for a business whose enquiries arrive by phone.</p>
+
+  <div class="box challenge">
+    <span class="label">Challenge · YAGNI, applied honestly</span>
+    <p>Most of that roadmap will never be built. A stair-maker's customers phone him, send photos on WhatsApp, and agree a price after a site visit. An online configurator for bespoke staircases is a genuinely hard product problem — the constraints (rise, going, headroom, local building code) are the entire difficulty, and the web technology is the trivial part. A payment gateway makes little sense for five-figure bespoke commissions paid in staged instalments.</p>
+    <p>Build the site. If a real need appears, build that thing then, in whatever is best at that time. Do not pay a complexity tax for years to insure against features you have not validated.</p>
+  </div>
+
+  <h3>Conflict 4 · "80–90% reuse across future client sites"</h3>
+  <p>Partly realistic, partly not, and the split is worth being precise about because it determines what you should invest in building well.</p>
+  <div class="scroller">
+  <table>
+    <thead><tr><th>Reuses almost perfectly</th><th>Reuses partially</th><th>Reuses barely at all</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Repo scaffold, TS config, Tailwind setup, CI pipeline, deploy config, image pipeline, SEO/schema components, sitemap &amp; robots, form handler, analytics, cookie/GDPR pages, error pages, Lighthouse budgets</td>
+        <td>Layout primitives, navigation, gallery, card and section components, CMS schema shapes, content model</td>
+        <td>Visual design, copywriting, photography, the client relationship, the content itself</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <p>So: <strong>yes, ~80% of the engineering reuses. But engineering is maybe 30% of the effort of delivering a client website.</strong> The other 70% — design decisions, getting usable photos out of a client, writing copy, three rounds of "can you make the logo bigger" — does not reuse and never will. Plan for a starter template that saves you three days per project, not three weeks. That is still an excellent return.</p>
+</section>
+
+<!-- ══════════════════════════════ 05 ══════════════════════════════ -->
+<section id="s5">
+  <h2 class="sec"><span class="num">§ 05</span>Technology Comparison</h2>
+
+  <h3>Frameworks, scored for <em>your</em> use case</h3>
+  <p>Scores are 1–5 for an image-heavy small-business portfolio that must become a reusable client-work foundation — not general-purpose framework rankings.</p>
+
+  <div class="scroller">
+  <table>
+    <thead>
+      <tr>
+        <th>Framework</th>
+        <th class="num">Brochure fit</th>
+        <th class="num">Perf by default</th>
+        <th class="num">Learning curve</th>
+        <th class="num">AI support</th>
+        <th class="num">Freelance value</th>
+        <th class="num">Ecosystem health</th>
+        <th>Verdict</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Astro 6</td>
+        <td class="num">5</td><td class="num">5</td><td class="num">5</td><td class="num">4</td><td class="num">3</td><td class="num">4</td>
+        <td><span class="pill p-yes">Recommended</span> Zero JS by default; renders React/Vue/Svelte islands; content collections; built for exactly this</td>
+      </tr>
+      <tr>
+        <td>Next.js 16</td>
+        <td class="num">3</td><td class="num">3</td><td class="num">2</td><td class="num">5</td><td class="num">5</td><td class="num">5</td>
+        <td><span class="pill p-mid">Runner-up</span> Best market value, largest ecosystem — but ~80–150 KB of JS for a router you do not need, and real complexity</td>
+      </tr>
+      <tr>
+        <td>SvelteKit</td>
+        <td class="num">4</td><td class="num">4</td><td class="num">4</td><td class="num">3</td><td class="num">3</td><td class="num">4</td>
+        <td><span class="pill p-mid">Credible</span> Genuinely lovely to write, small bundles, high satisfaction scores. Smaller hiring market; fewer AI training examples</td>
+      </tr>
+      <tr>
+        <td>Nuxt 4</td>
+        <td class="num">4</td><td class="num">3</td><td class="num">3</td><td class="num">4</td><td class="num">3</td><td class="num">4</td>
+        <td><span class="pill p-mid">Credible</span> The Vue answer. Strong in Europe. No reason to prefer it unless you have a Vue reason</td>
+      </tr>
+      <tr>
+        <td>Remix / React Router 7</td>
+        <td class="num">2</td><td class="num">3</td><td class="num">3</td><td class="num">3</td><td class="num">3</td><td class="num">3</td>
+        <td><span class="pill p-no">Reject</span> Built for data-heavy apps with mutations. Your site has no mutations. Identity also shifted after the React Router merge</td>
+      </tr>
+      <tr>
+        <td>SolidStart</td>
+        <td class="num">3</td><td class="num">5</td><td class="num">3</td><td class="num">2</td><td class="num">1</td><td class="num">2</td>
+        <td><span class="pill p-no">Reject</span> Technically excellent, benchmarks beautifully. Ecosystem is tiny and job listings are near-zero. Wrong bet for goal 7</td>
+      </tr>
+      <tr>
+        <td>Plain React (SPA)</td>
+        <td class="num">1</td><td class="num">1</td><td class="num">3</td><td class="num">5</td><td class="num">5</td><td class="num">5</td>
+        <td><span class="pill p-no">Reject</span> A client-rendered SPA for a public content site is an SEO and LCP own-goal. Not a framework for this job</td>
+      </tr>
+      <tr>
+        <td>Eleventy / Hugo</td>
+        <td class="num">5</td><td class="num">5</td><td class="num">4</td><td class="num">2</td><td class="num">1</td><td class="num">3</td>
+        <td><span class="pill p-no">Reject</span> Excellent static generators, worse component story, no path to interactivity, low learning transfer</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Reading the matrix</h3>
+  <p><strong>Astro loses one dimension: freelance market value.</strong> That is the honest cost of the recommendation, and §04 explains why the React-island escape hatch mostly neutralises it.</p>
+  <p><strong>Next.js loses three dimensions that matter more here.</strong> Its default JavaScript payload for a static marketing page is 80–150 KB before any of your own code — that is the router, the reconciler and the hydration layer, all of which exist to power interactivity you do not have. The App Router's mental model (Server Components, the caching layers, the client/server boundary) is genuinely hard, and it is a tax you would pay every day for a benefit you would never collect. The 2026 community mood, on Hacker News and in the framework discourse, is measurably fatigued with both the complexity and Vercel's bandwidth pricing — "the Vercel tax" is now a common phrase.</p>
+  <p>To be fair to Next.js: version 16 shipped a public <strong>Build Adapters API</strong>, and Vercel's stated position is that Vercel's own deployment uses the same adapter interface available to everyone else. That is a real improvement to the portability story. It does not change the fact that the framework is over-specified for a photo gallery.</p>
+</section>
+
+<!-- ══════════════════════════════ 06 ══════════════════════════════ -->
+<section id="s6">
+  <h2 class="sec"><span class="num">§ 06</span>Recommended Stack</h2>
+
+  <pre><code>easystep/
+├─ src/
+│  ├─ content/
+│  │  ├─ projects/          ← one .md per realisation (Markdown + frontmatter)
+│  │  ├─ services/
+│  │  └─ config.ts          ← Zod schemas: content validated at BUILD time
+│  ├─ components/           ← .astro components (+ .tsx islands when needed)
+│  ├─ layouts/
+│  ├─ pages/                ← file-based routing
+│  └─ styles/
+├─ public/                  ← favicon, robots.txt, static files served as-is
+├─ assets/photos/           ← source images, processed by sharp at build
+├─ .github/workflows/       ← build · lighthouse · playwright · links · deploy
+├─ astro.config.mjs
+└─ wrangler.jsonc           ← Cloudflare deployment config</code></pre>
+
+  <h3>Why each piece — reasoned, not asserted</h3>
+
+  <h4>Astro 6, <code>output: 'static'</code></h4>
+  <p>Astro's central idea is that a page is HTML unless you explicitly say otherwise. You write components that look like HTML with a JavaScript frontmatter block; they execute at build time and produce markup. Nothing ships to the browser unless you add a <code>client:</code> directive to a component. For a gallery site this is not a micro-optimisation — it is the difference between an LCP that comfortably clears Google's tightened 2.0s bar and one that fights for it.</p>
+  <p>Concretely useful to you beyond speed: <strong>Content Collections.</strong> You declare a Zod schema for what a project entry must contain — title, date, category, cover image, gallery array, alt text — and Astro validates every Markdown file against it during the build. A missing alt attribute or a malformed date <em>fails the build</em>. As a QA engineer you should recognise what that is: a contract test for your content, running in CI, for free.</p>
+  <p>Astro 6 (2026) also brought a Fonts API, a Content Security Policy API, Live Content Collections, and a dev server rebuilt on Vite's Environment API so that development runs your actual production runtime — fewer "works locally, breaks in prod" surprises. Version 6.4 added a Rust-based Markdown pipeline.</p>
+
+  <h4>TypeScript</h4>
+  <p>Not optional. Every AI coding assistant produces markedly better output against typed code, because types give it a specification to check itself against. Coming from Java you will find it immediately familiar and considerably more pleasant. Astro's templates are type-checked; content collections generate types from your schemas automatically.</p>
+
+  <h4>Tailwind CSS v4</h4>
+  <p>I would normally have a long argument here about utility classes. In 2026 the argument is settled by a practical fact: <strong>Tailwind is the lingua franca of AI-generated frontend code.</strong> v0, Bolt, Lovable, shadcn/ui, Magic UI and every component marketplace emit Tailwind. Choosing anything else means translating everything you generate. It also compiles to a small static stylesheet with no runtime, and v4's engine is dramatically faster than v3's. If you dislike it, you can still write plain scoped CSS in <code>.astro</code> files — Astro scopes styles per-component out of the box.</p>
+
+  <h4>Markdown content in the repo · no CMS on day one</h4>
+  <p>Covered in depth in §10. Summary: you are the only editor, you are comfortable with Git, and putting content in the repo means your content has history, review, rollback and CI validation. Add an editing UI when a second, non-technical editor exists.</p>
+
+  <h4>Cloudflare Workers static assets · GitHub Actions</h4>
+  <p>Covered in §08. Summary: unlimited free bandwidth, no commercial-use restriction, DNS and CDN in the same console as the hosting, and if you ever outgrow it your artefact is a folder of HTML files that any host on earth will serve.</p>
+
+  <h4>Playwright · Lighthouse CI · a link checker</h4>
+  <p>This is the part most consultants would omit and you should not. You already know Selenide; Playwright is its modern equivalent and it is what the JavaScript world actually uses. Put four gates in CI:</p>
+  <ul>
+    <li><strong>Lighthouse CI</strong> with an asserted budget — fail the build if LCP regresses or performance drops below 95. This is the guardrail that stops the site rotting.</li>
+    <li><strong>A link checker</strong> (e.g. <code>lychee</code>) over the built output — catches dead internal links and broken image paths before deploy.</li>
+    <li><strong>Playwright smoke tests</strong> — homepage renders, nav works, contact form submits, phone number is present and correct. Ten tests, not two hundred.</li>
+    <li><strong>Playwright visual snapshots</strong> of two or three key pages — catches CSS regressions on dependency updates.</li>
+  </ul>
+  <p>You now have something no WordPress site has: a website with a regression suite. This is genuinely a differentiator when you pitch client work, and it costs you an afternoon to set up once and then reuses forever.</p>
+</section>
+
+<!-- ══════════════════════════════ 07 ══════════════════════════════ -->
+<section id="s7">
+  <h2 class="sec"><span class="num">§ 07</span>Alternative Stacks</h2>
+
+  <h3>Alternative A · Next.js 16 (static export) → Cloudflare or Vercel Pro</h3>
+  <div class="scroller"><table>
+    <thead><tr><th class="num">For</th><th class="num">Against</th></tr></thead>
+    <tbody><tr>
+      <td>Largest ecosystem and hiring market; strongest AI tool support; v0 output drops in with zero porting; every future feature (auth, payments, API routes) is a first-class citizen; enormous body of tutorials</td>
+      <td>Ships 80–150 KB JS baseline for a site needing none; App Router complexity is a genuine multi-month learning tax; Vercel's free tier is off-limits for commercial use so you pay $20/mo or self-host; heavier build; more dependency churn; more to go wrong on upgrades</td>
+    </tr></tbody>
+  </table></div>
+  <p><strong>Pick this if</strong> you decide that freelance marketability outweighs everything else and you are willing to accept a heavier site as the price. It is a defensible choice — just not the best one for this brief.</p>
+
+  <h3>Alternative B · SvelteKit → Cloudflare</h3>
+  <div class="scroller"><table>
+    <thead><tr><th class="num">For</th><th class="num">Against</th></tr></thead>
+    <tbody><tr>
+      <td>Consistently among the highest-satisfaction meta-frameworks in State of JS surveys; smaller bundles than React; excellent single-file component model; genuinely enjoyable; ~2M weekly downloads means battle-tested patterns for auth, forms and deploy adapters exist</td>
+      <td>Still ships a JS runtime where Astro ships none; smaller hiring market than React; AI assistants have measurably less Svelte 5 (runes) training data than React, so generated code is more often subtly wrong; fewer copy-paste component libraries</td>
+    </tr></tbody>
+  </table></div>
+  <p><strong>Pick this if</strong> you want one framework for everything — site and future app — and you would rather learn Svelte than React. Perfectly respectable. You give up some AI leverage and some market reach.</p>
+
+  <h3>Alternative C · Astro → Docker → Hetzner VPS → Coolify</h3>
+  <div class="scroller"><table>
+    <thead><tr><th class="num">For</th><th class="num">Against</th></tr></thead>
+    <tbody><tr>
+      <td>You already know Docker; total control; zero platform lock-in; one €4–14/mo box can host this site, future client sites, a database, and staging environments; Coolify (v4, May 2026) gives you a Vercel-like git-push dashboard on your own hardware; costs stop scaling with traffic entirely</td>
+      <td>You are now a sysadmin: OS patching, TLS renewal, firewall, uptime, backups, and a 3am pager for a brochure site; a single box in one datacentre is slower for Polish visitors than a CDN edge and has no redundancy; violates your priority 1 (simplicity)</td>
+    </tr></tbody>
+  </table></div>
+  <p><strong>Pick this if</strong> you end up hosting several client sites and want a fixed monthly cost. It is a great <em>second</em> step, not a first one. And note: because your Astro output is static files, moving from Cloudflare to a VPS later is a one-day job. That is the point of choosing a portable artefact.</p>
+
+  <h3>Alternative D · Webflow or Framer</h3>
+  <div class="scroller"><table>
+    <thead><tr><th class="num">For</th><th class="num">Against</th></tr></thead>
+    <tbody><tr>
+      <td>Genuinely fast to a beautiful result; excellent visual editing; hosting, CMS, forms and CDN included; realistic for client work if you are selling design rather than engineering; Webflow added fuller code export in 2026</td>
+      <td>Subscription forever (~$10–39/mo per site); the export gap is at the layer that matters — CMS content, forms and dynamic behaviour do not come with you; you learn a product, not a transferable skill; directly contradicts your priorities 2, 3 and 7</td>
+    </tr></tbody>
+  </table></div>
+  <p><strong>Reject for you.</strong> Not because they are bad — they are good products — but because "I do not want vendor lock-in and I want to own my code" is your third-highest priority and these tools are the opposite of it by design.</p>
+</section>
+
+<!-- ══════════════════════════════ 08 ══════════════════════════════ -->
+<section id="s8">
+  <h2 class="sec"><span class="num">§ 08</span>Deployment Architecture</h2>
+
+  <h3>The two architectures worth considering</h3>
+
+  <h4>Architecture A — recommended</h4>
+  <pre><code>you ──git push──▶ GitHub
+                    │
+                    ├─▶ GitHub Actions
+                    │     ├ npm ci
+                    │     ├ astro build          (sharp → AVIF/WebP/srcset)
+                    │     ├ lychee               (link check)
+                    │     ├ lighthouse-ci        (perf budget — fails build)
+                    │     ├ playwright           (smoke + visual)
+                    │     └ wrangler deploy
+                    ▼
+              Cloudflare Workers (static assets)
+                    │
+              Cloudflare CDN + DNS + TLS + Turnstile
+                    │
+              easystep.pl  ·  www.easystep.pl
+              mail.easystep.pl ──── DNS-only ────▶ 195.78.67.56 (cyberfolks)</code></pre>
+  <p>Deployment is: commit, push, wait ~90 seconds. No FTP, no uploads, no panel. Rollback is <code>git revert</code> or one click in the Cloudflare dashboard. Preview deployments per branch give you a staging URL automatically.</p>
+
+  <h4>Architecture B — the self-hosted alternative</h4>
+  <pre><code>you ──git push──▶ GitHub ──webhook──▶ Coolify on Hetzner VPS (€4–14/mo)
+                                          ├ docker build
+                                          ├ Caddy/Traefik + auto TLS
+                                          └ container swap
+                                              │
+                                        Cloudflare (DNS + CDN in front)</code></pre>
+  <p>Same git-push experience, on hardware you rent. More control, more responsibility. Sensible once you host four or five sites; overkill for one.</p>
+
+  <h3>Platform comparison</h3>
+  <div class="scroller">
+  <table>
+    <thead>
+      <tr><th>Platform</th><th class="num">Free tier</th><th class="num">Paid entry</th><th>Bandwidth model</th><th>Lock-in</th><th>Verdict for you</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Cloudflare Workers / Pages</td>
+        <td class="num">Yes — static requests unlimited &amp; free</td>
+        <td class="num">$5/mo (Workers Paid)</td>
+        <td>Unlimited on static assets, free tier included</td>
+        <td><span class="pill p-yes">Low</span></td>
+        <td><strong>Recommended.</strong> No commercial-use restriction; DNS, CDN, TLS, Turnstile, analytics in one place; the free tier genuinely covers you</td>
+      </tr>
+      <tr>
+        <td>Vercel</td>
+        <td class="num">Hobby — <strong>non-commercial only</strong></td>
+        <td class="num">$20/user/mo</td>
+        <td>1 TB on Pro, then $0.15/GB</td>
+        <td><span class="pill p-mid">Medium</span></td>
+        <td>Best DX in the industry, but the free tier is not legally usable for a business site, and usage-based bills can spike. Only if you go all-in on Next.js</td>
+      </tr>
+      <tr>
+        <td>Netlify</td>
+        <td class="num">100 GB + credit system</td>
+        <td class="num">$19/mo per team</td>
+        <td>1 TB on Pro; team-priced, not per-seat</td>
+        <td><span class="pill p-mid">Medium</span></td>
+        <td>Solid, and cheaper than Vercel for small teams because it is not per-seat. Built-in forms are convenient. Free tier tightened in 2025's credit migration</td>
+      </tr>
+      <tr>
+        <td>GitHub Pages</td>
+        <td class="num">Yes, generous</td>
+        <td class="num">—</td>
+        <td>Soft 100 GB/mo guidance</td>
+        <td><span class="pill p-yes">Very low</span></td>
+        <td>Perfectly adequate fallback. No edge functions, no headers control, weaker CDN. Good emergency host, not a primary</td>
+      </tr>
+      <tr>
+        <td>Hetzner VPS + Coolify</td>
+        <td class="num">No</td>
+        <td class="num">€4–14/mo</td>
+        <td>Generous included traffic</td>
+        <td><span class="pill p-yes">None</span></td>
+        <td>Best value if you host many sites. You own the ops burden. Excellent second step</td>
+      </tr>
+      <tr>
+        <td>DigitalOcean App Platform</td>
+        <td class="num">Static sites free tier</td>
+        <td class="num">from $5/mo</td>
+        <td>Metered</td>
+        <td><span class="pill p-mid">Medium</span></td>
+        <td>Fine, but strictly worse than Cloudflare on price and worse than Hetzner on value. No reason to pick it</td>
+      </tr>
+      <tr>
+        <td>AWS (S3+CloudFront) / Azure</td>
+        <td class="num">12-month trial tiers</td>
+        <td class="num">Pay-per-use</td>
+        <td>Metered, complex</td>
+        <td><span class="pill p-mid">Medium</span></td>
+        <td><span class="pill p-no">Reject</span> Enormous configuration surface for a brochure site. Real risk of a surprise bill from a misconfiguration. Learn AWS on purpose, not by accident</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="box">
+    <span class="label">On Cloudflare Pages vs Cloudflare Workers</span>
+    <p>Cloudflare has two overlapping products and the docs are mid-transition. As of 2026, <strong>Workers has feature parity with Pages</strong> for static assets, SSR and custom domains, and the Pages docs now carry a banner recommending Workers for new projects. There is no forced deprecation and no deadline — Pages still works fine. <strong>Start on Workers static assets</strong> so you are not migrating later. (Separately: "Workers Sites", an older mechanism, <em>is</em> deprecated — do not confuse it with Workers static assets.)</p>
+  </div>
+
+  <h3>On "GUI / visual development" in deployment</h3>
+  <p>You asked about this. Cloudflare, Netlify and Vercel all give you a dashboard where you can see builds, roll back, set environment variables and add domains — but none of them let you <em>edit the site</em> visually. That is a different category of tool (Webflow, Framer, Builder.io) and it comes with the lock-in discussed in §07. My advice: keep deployment boring and text-based, and if you later want a visual editing surface for a client, add a Git-based CMS (§10) rather than changing hosts.</p>
+</section>
+
+<!-- ══════════════════════════════ 09 ══════════════════════════════ -->
+<section id="s9">
+  <h2 class="sec"><span class="num">§ 09</span>Image &amp; Performance Strategy</h2>
+
+  <p>This is the most important technical section in the document. On a stair-maker's website, image handling <em>is</em> the performance strategy — everything else is rounding error.</p>
+
+  <h3>The pipeline</h3>
+  <ol>
+    <li><strong>Originals live outside the repo.</strong> Full-resolution camera files go to cloud backup (Cloudflare R2, Backblaze B2, or just Google Drive). They are archival, not deployable.</li>
+    <li><strong>Web masters live inside the repo</strong>, in <code>src/assets/photos/</code>. Resize each to a maximum of ~2560px on the long edge at JPEG quality 82 — roughly 300–500 KB each. Three hundred photos is then ~120 MB of repo, which Git handles without complaint. If you exceed ~500 photos, switch to Git LFS or move to R2 and use remote images.</li>
+    <li><strong>Astro's build does the rest.</strong> The <code>&lt;Image&gt;</code> and <code>&lt;Picture&gt;</code> components run <code>sharp</code> at build time and emit AVIF, WebP and a JPEG fallback at multiple widths, with correct <code>srcset</code> and <code>sizes</code>. Astro's <code>layout</code> property generates those attributes for you and applies the styles that keep images resizing correctly inside their container.</li>
+    <li><strong>Output is plain files.</strong> No image server, no per-transform billing, no third-party dependency, nothing to go down.</li>
+  </ol>
+
+  <div class="box">
+    <span class="label">Nuance worth getting right · sharp on Cloudflare</span>
+    <p>You will read that "sharp does not work on Cloudflare." That is true for <em>on-demand</em> rendering — the Workers runtime cannot run sharp's native binaries at request time. It is <strong>not</strong> true for your case. Your pages are prerendered, so sharp runs in GitHub Actions on Node during the build, and Cloudflare only ever serves the resulting files. Astro's Cloudflare adapter explicitly supports this: it transforms images locally at build time for prerendered routes and falls back to passthrough only for on-demand ones. If you ever do add on-demand rendering, the adapter defaults to the Cloudflare Images binding, which is provisioned automatically.</p>
+  </div>
+
+  <h3>Formats and the AVIF trade-off</h3>
+  <p>AVIF is 20–30% smaller than WebP at equivalent quality and browser support passed 95% in 2026 — it is the correct default. Its cost is encoding time: AVIF is slow to compress, and three hundred photos × four widths × AVIF will make your CI build noticeably longer.</p>
+  <p>Practical settings:</p>
+  <ul>
+    <li><code>&lt;Picture formats={['avif','webp']} fallbackFormat="jpg"&gt;</code> for gallery and hero images.</li>
+    <li>Tune encoder effort down via Astro 6.1's codec-specific config — the last few percent of AVIF compression costs most of the time.</li>
+    <li>Cache <code>node_modules/.astro</code> between GitHub Actions runs. Astro caches processed assets there, so unchanged photos are not re-encoded. This is the single biggest build-time win and takes four lines of YAML.</li>
+    <li>If builds still crawl, restrict AVIF to above-the-fold images and ship WebP for the long tail.</li>
+  </ul>
+
+  <h3>Core Web Vitals discipline</h3>
+  <p>The 2026 targets, measured at the 75th percentile of real Chrome users over 28 days: <strong>LCP under 2.0s</strong> (tightened from 2.5s in Google's March 2026 core update), <strong>INP under 200ms</strong>, <strong>CLS under 0.1</strong>. Google treats these as a tie-breaker between comparably relevant pages rather than an override — but "tie-breaker in local search among three carpentry firms" is precisely your competitive situation.</p>
+  <p>Six rules that get you there and keep you there:</p>
+  <ol>
+    <li><strong>Exactly one eager image per page.</strong> The hero gets <code>loading="eager"</code> and <code>fetchpriority="high"</code>. Everything else is <code>loading="lazy" decoding="async"</code>. More than one high-priority image and they compete for bandwidth, and LCP suffers.</li>
+    <li><strong>Every image has explicit dimensions.</strong> Astro infers them from local files automatically — this is what keeps CLS at zero.</li>
+    <li><strong>Preload the LCP image</strong> in the document head.</li>
+    <li><strong>Self-host fonts</strong> using Astro 6's Fonts API, with <code>font-display: swap</code> and a subset limited to Latin Extended (you need Polish diacritics — ą, ć, ę, ł, ń, ó, ś, ź, ż). Never link a font CDN: it is a second DNS lookup, a second TLS handshake, and a GDPR question you do not need to answer.</li>
+    <li><strong>INP is nearly free for you</strong> because you ship almost no JavaScript. 43% of sites fail the 200ms INP threshold in 2026 — those sites are all shipping frameworks you are not shipping. Keep it that way: think twice before every <code>client:load</code> directive, and prefer <code>client:visible</code> or <code>client:idle</code>.</li>
+    <li><strong>Enforce it in CI.</strong> Lighthouse CI with an asserted budget. Performance is not a launch task, it is a regression class — and preventing regressions is your professional speciality.</li>
+  </ol>
+
+  <h3>Gallery construction</h3>
+  <p>Use CSS grid (or <code>column-count</code> for a masonry look) with native lazy loading. Do <em>not</em> reach for a heavy React gallery library — it will cost you more in JavaScript than it returns in features. If you want a lightbox, use a small vanilla library or write ~60 lines using the native <code>&lt;dialog&gt;</code> element; if it must be a component, mount it as an island with <code>client:visible</code> so it only loads when the gallery scrolls into view.</p>
+  <p>For a stairs portfolio specifically: consider before/after pairs and detail shots (joints, handrail terminations, finish grain). These convert better than wide room shots and they are cheap to add to your content schema.</p>
+
+  <h3>Do you need an image CDN?</h3>
+  <p><strong>No.</strong> At your scale a build-time pipeline is strictly better: no per-transform cost, no vendor, no runtime failure mode. For completeness, if you ever do need one:</p>
+  <div class="scroller">
+  <table>
+    <thead><tr><th>Service</th><th class="num">Pricing</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Cloudflare Images</td><td class="num">5,000 transforms free; then ~$0.50/1k remote transforms, or $5/100k stored + $1/100k delivered</td><td>Bills per unique <em>variant</em> — five widths × two formats is ten variants per photo, so the free ceiling arrives faster than it looks</td></tr>
+      <tr><td>bunny.net Optimizer</td><td class="num">$9.50/mo flat + ~$0.01/GB EU/NA</td><td>Best value for unlimited transforms; reportedly weaker on AVIF</td></tr>
+      <tr><td>Cloudinary</td><td class="num">Free 25 GB; paid from ~$89/mo</td><td>Most capable transformation engine, most expensive, heaviest lock-in</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>SEO checklist — what you inherit when you leave WordPress</h3>
+  <p>Yoast was doing more for you than you probably realise. Rebuild it deliberately:</p>
+  <ul>
+    <li><strong>Metadata</strong> — a typed <code>&lt;SEO&gt;</code> component taking title, description, canonical, OpenGraph and Twitter card. Build it once, reuse across every client site.</li>
+    <li><strong>Sitemap</strong> — <code>@astrojs/sitemap</code>, one line of config.</li>
+    <li><strong>robots.txt</strong> — in <code>public/</code>, pointing at the sitemap.</li>
+    <li><strong>Structured data</strong> — JSON-LD. <code>LocalBusiness</code> (or the more specific <code>HomeAndConstructionBusiness</code>) on the contact page with NAP, opening hours, geo coordinates and <code>areaServed</code>; <code>ImageObject</code> on gallery items; <code>BreadcrumbList</code> on nested pages. 2026 data attributes a 20–30% CTR lift to clean local schema, and AI-generated search answers increasingly synthesise structured data directly.</li>
+    <li><strong>NAP consistency</strong> — Name, Address, Phone must be byte-identical across the site, the JSON-LD, and your Google Business Profile. Discrepancies measurably hurt local ranking.</li>
+    <li><strong>Google Business Profile</strong> — for a local carpentry business this is plausibly worth more than the entire website rebuild. Photos, services, opening hours, and a steady trickle of reviews. Do this in week one, before you write a line of code.</li>
+    <li><strong>Accessibility</strong> — real <code>alt</code> text on every photo (make it a required field in your content schema so the build enforces it), visible focus states, 4.5:1 contrast, semantic headings, keyboard-operable lightbox. This is legally relevant under the European Accessibility Act and it is also just correct.</li>
+    <li><strong>Polish-language specifics</strong> — <code>lang="pl"</code>, and if you ever target German or Scandinavian buyers (a real market for Polish stairs), Astro has i18n routing built in and you would add <code>hreflang</code> at that point.</li>
+  </ul>
+</section>
+
+<!-- ══════════════════════════════ 10 ══════════════════════════════ -->
+<section id="s10">
+  <h2 class="sec"><span class="num">§ 10</span>CMS Strategy</h2>
+
+  <p><strong>Should you have one? Not yet.</strong> A CMS solves exactly one problem: letting someone who cannot use Git edit content. Today that person does not exist on this project. Adding a CMS now means adding a dependency, an auth surface and a failure mode in exchange for nothing.</p>
+
+  <h3>Phase 1 — Markdown in the repo (launch here)</h3>
+  <p>Content lives as Markdown files with YAML frontmatter, validated by Zod schemas through Astro Content Collections. Adding a project is: create a file, drop in photos, commit. You get version history, code review, rollback, and build-time validation that a photo without alt text cannot ship. Nothing to pay for, nothing to break, nothing to log into.</p>
+
+  <h3>Phase 2 — a Git-based CMS (add when a non-developer needs it)</h3>
+  <p>A Git-based CMS is an admin UI that reads and writes the Markdown files in your repository. The content never leaves your Git history; the CMS is a convenience layer you can delete at any time. This is the only category that does not compromise your priority 3.</p>
+  <div class="scroller">
+  <table>
+    <thead><tr><th>Option</th><th class="num">License</th><th>State in 2026</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td>Sveltia CMS</td><td class="num">MIT</td><td>Actively developed; ~300 KB vs Decap's 1.5 MB; reuses Decap config files almost verbatim; strong i18n; client-side image resizing built in</td><td><span class="pill p-yes">Recommended</span> when you need one</td></tr>
+      <tr><td>Decap CMS</td><td class="num">MIT</td><td>Community-maintained since Netlify stepped back in 2023 — stable, not abandoned, but maintenance-mode. The Netlify Identity / Git Gateway deprecation is an open question for its auth story</td><td><span class="pill p-mid">Battle-tested but stagnant</span></td></tr>
+      <tr><td>TinaCMS</td><td class="num">Apache-2.0 core</td><td>Most active development; excellent visual/inline editing. The best experience depends on Tina Cloud — a soft dependency you should price in</td><td><span class="pill p-mid">Good, with a cloud caveat</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Categories to reject, and why</h3>
+  <div class="scroller">
+  <table>
+    <thead><tr><th>Option</th><th>Why it exists</th><th>Why not for you</th></tr></thead>
+    <tbody>
+      <tr><td>Sanity</td><td>Excellent structured-content platform; famously generous free tier (20 seats, 2 datasets, 500k CDN requests/mo)</td><td>Your content lives on their servers. Great for teams with real editorial workflow; overkill and a lock-in you do not need for twelve pages</td></tr>
+      <tr><td>Contentful / Hygraph</td><td>Enterprise headless CMS</td><td>Priced and shaped for organisations. Free tiers cap at 5–10 seats. Hard content lock-in. No.</td></tr>
+      <tr><td>Strapi</td><td>Self-hosted Node headless CMS, MIT community edition</td><td>You now run a Node server and a database — reintroducing exactly the operational burden you are leaving WordPress to escape</td></tr>
+      <tr><td>Directus</td><td>Puts an API and admin UI over any SQL database</td><td>Same server/database burden. Also relicensed: since v12 (May 2025) it uses the Monospace Sustainable Core License — free under $5M revenue and 50 employees, with each version becoming GPLv3 after four years. Fine for you, but a license you must actually read before client work</td></tr>
+      <tr><td>Payload CMS</td><td>Genuinely excellent, MIT, TypeScript-native, code-first schemas</td><td>It is a Next.js application — adopting it means adopting Next.js and a database. Also: acquired by <strong>Figma</strong> in June 2025. The repo stays MIT and community-driven per Figma's commitments, but Payload Cloud paused new signups and the team is reportedly building toward a "Figma CMS". Worth watching; too much strategic uncertainty to build your foundation on today</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="box verdict">
+    <span class="label">CMS verdict</span>
+    <p>Launch with Markdown. Add <strong>Sveltia CMS</strong> the first time a client says "I want to add photos myself." Because Sveltia writes to the same Markdown files your build already reads, adding it later changes nothing about your architecture — it is genuinely a bolt-on, which is exactly why this ordering is safe.</p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════ 11 ══════════════════════════════ -->
+<section id="s11">
+  <h2 class="sec"><span class="num">§ 11</span>AI-Assisted Development Workflow</h2>
+
+  <p>You said your goal is not to avoid coding but to produce high-quality websites faster. Good — that framing is correct, and it points at a different set of tools than the ones that get the most attention.</p>
+
+  <h3>The tools, honestly assessed</h3>
+  <div class="scroller">
+  <table>
+    <thead><tr><th>Tool</th><th class="num">License / ownership</th><th>Output</th><th>Lock-in</th><th>Use it for</th></tr></thead>
+    <tbody>
+      <tr><td>Claude Code / Cursor / Copilot</td><td class="num">Subscription; you own all output</td><td>Edits your actual repo</td><td><span class="pill p-yes">None</span></td><td><strong>The main event.</strong> This is where 90% of your speed-up comes from. Works with any framework, any host, and the code is yours</td></tr>
+      <tr><td>v0 (Vercel)</td><td class="num">Subscription; you own generated code</td><td>React / Next.js + Tailwind + shadcn</td><td><span class="pill p-mid">Soft</span> — assumes Vercel/Next idioms</td><td>Design exploration and one-off component drafts. Genuinely good quality. Needs porting to Astro, or mount as a React island</td></tr>
+      <tr><td>Bolt.new</td><td class="num">Subscription; GitHub sync</td><td>Full-stack React scaffolds</td><td><span class="pill p-mid">Soft</span> — via managed hosting</td><td>Prototyping whole apps. Code quality is the most inconsistent of the three; audit before shipping</td></tr>
+      <tr><td>Lovable</td><td class="num">Subscription; GitHub export on paid plans</td><td>React + Supabase</td><td><span class="pill p-mid">Soft</span> — Lovable Cloud</td><td>For non-coders wanting a working app. You are a coder. Limited value here</td></tr>
+      <tr><td>Replit AI</td><td class="num">Subscription</td><td>Full apps in a hosted IDE</td><td><span class="pill p-mid">Soft</span></td><td>Learning and throwaway experiments</td></tr>
+      <tr><td>shadcn/ui</td><td class="num"><strong>MIT</strong></td><td>React components copied <em>into</em> your repo</td><td><span class="pill p-yes">None</span></td><td>Your component baseline. Not a dependency — you own the files and edit them freely</td></tr>
+      <tr><td>Magic UI</td><td class="num"><strong>MIT</strong></td><td>Animated React components, same copy-paste model; installable through the shadcn CLI in 2026</td><td><span class="pill p-yes">None</span></td><td>Motion and polish where it earns attention. Use sparingly on a carpentry site</td></tr>
+      <tr><td>Storybook</td><td class="num">MIT</td><td>Component workbench</td><td><span class="pill p-yes">None</span></td><td>Worth adding <em>only</em> once your starter template has 15+ reusable components. Then it is genuinely valuable, and it pairs with visual regression tests</td></tr>
+      <tr><td>Builder.io / Locofy</td><td class="num">Freemium SaaS</td><td>Figma → code</td><td><span class="pill p-mid">Medium</span></td><td>Only pays off if you already design in Figma. If you do not, skip entirely</td></tr>
+      <tr><td>Webflow / Framer</td><td class="num">Subscription</td><td>Hosted site; partial export</td><td><span class="pill p-no">High</span></td><td>Rejected — see §07</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>A workflow that actually works</h3>
+  <ol>
+    <li><strong>Content and photos first.</strong> Write the Polish copy and select the photographs before opening an editor. Design decisions made against real content are the ones that survive.</li>
+    <li><strong>Sketch the layout in v0 or with Claude</strong> — generate two or three homepage directions as throwaway HTML. Judge them, discard the code, keep the decision.</li>
+    <li><strong>Build in your repo with Claude Code or Cursor.</strong> Add a <code>CLAUDE.md</code> / <code>.cursorrules</code> at the repo root describing your conventions — this is the single highest-leverage thing you can do for AI output quality, and it reuses across every future client project.</li>
+    <li><strong>Install the Astro agent skills.</strong> The Astro team ships <code>astro-agent-skills</code>, and there is an official Astro MCP server. Both give your assistant current, accurate Astro knowledge instead of hallucinated APIs from an older version.</li>
+    <li><strong>Let CI catch what AI gets wrong.</strong> Generated code is confident and frequently subtly wrong. Lighthouse budgets, Playwright smoke tests and TypeScript are how you stay fast without shipping regressions. This is your professional edge applied to your own workflow.</li>
+  </ol>
+
+  <div class="box challenge">
+    <span class="label">Challenge · you are optimising the wrong bottleneck</span>
+    <p>You asked for research on AI frontend generation to minimise manual frontend work. Here is the uncomfortable answer: for <em>this specific site</em>, component code is not your bottleneck.</p>
+    <p>The visual design of an excellent carpentry portfolio is: large photographs, a restrained grid, one good typeface, generous whitespace, and a phone number that is impossible to miss. That is perhaps two days of work with an AI assistant. What separates a memorable stair-maker's website from a forgettable one is <strong>photography</strong> — consistent lighting, considered angles, detail shots of joinery, the same treatment across every project.</p>
+    <p>The highest-ROI action available to you is not choosing between v0 and Lovable. It is spending 1,500–3,000 PLN on a half-day with a photographer who shoots interiors, or learning to shoot your own work properly. No framework, and no generator, will compensate for photographs taken on a phone in bad light — and a beautiful build wrapped around mediocre photos will still look mediocre.</p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════ 12 ══════════════════════════════ -->
+<section id="s12">
+  <h2 class="sec"><span class="num">§ 12</span>Cost Breakdown</h2>
+
+  <h3>Recommended stack</h3>
+  <div class="scroller">
+  <table>
+    <thead><tr><th>Item</th><th class="num">Monthly</th><th class="num">Yearly</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Domain easystep.pl</td><td class="num">~8–12 PLN</td><td class="num">~100–140 PLN</td><td>Registrar renewal. Unchanged from today</td></tr>
+      <tr><td>Cloudflare (hosting, CDN, DNS, TLS, Turnstile, analytics)</td><td class="num">0</td><td class="num">0</td><td>Free tier. Static asset requests are unlimited and free</td></tr>
+      <tr><td>GitHub (repo + Actions)</td><td class="num">0</td><td class="num">0</td><td>Free for public repos; 2,000 Actions minutes/mo on free private</td></tr>
+      <tr><td>Resend (transactional email for the contact form)</td><td class="num">0</td><td class="num">0</td><td>Free tier ~3,000 emails/mo — far beyond a carpentry enquiry form</td></tr>
+      <tr><td>Analytics (Cloudflare Web Analytics or self-hosted Umami)</td><td class="num">0</td><td class="num">0</td><td>Cookieless — no consent banner required</td></tr>
+      <tr><td>Uptime monitoring (UptimeRobot / Better Stack free)</td><td class="num">0</td><td class="num">0</td><td>Alerts you before a customer does</td></tr>
+      <tr><td>Business email (see §02)</td><td class="num">0–30 PLN</td><td class="num">0–360 PLN</td><td>Keep cyberfolks mail-only, or Zoho ~$1.25/user, or Google Workspace ~$7/user</td></tr>
+      <tr><td>Backups</td><td class="num">0</td><td class="num">0</td><td>Git <em>is</em> the backup. Photo originals in existing cloud storage</td></tr>
+      <tr><td><strong>Total</strong></td><td class="num"><strong>~8–42 PLN</strong></td><td class="num"><strong>~100–500 PLN</strong></td><td></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Comparison against the alternatives</h3>
+  <div class="scroller">
+  <table>
+    <thead><tr><th>Scenario</th><th class="num">Yearly</th><th>Comment</th></tr></thead>
+    <tbody>
+      <tr><td>Recommended (Astro + Cloudflare)</td><td class="num">~100–500 PLN</td><td>Domain and email are the only real line items</td></tr>
+      <tr><td>Stay on WordPress</td><td class="num">~350–900 PLN</td><td>Hosting + domain + any premium plugins, plus your unpaid maintenance time</td></tr>
+      <tr><td>Next.js on Vercel Pro</td><td class="num">~1,150 PLN + domain</td><td>$20/mo. The free tier is not available for commercial use</td></tr>
+      <tr><td>Hetzner VPS + Coolify</td><td class="num">~250–700 PLN + domain</td><td>€4–14/mo. Excellent value once you host several sites</td></tr>
+      <tr><td>Webflow</td><td class="num">~900–1,900 PLN</td><td>Per site, forever, and the CMS content does not export</td></tr>
+      <tr><td>Framer</td><td class="num">~600–1,300 PLN</td><td>Per site, forever</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="box warn">
+    <span class="label">Hidden costs to watch</span>
+    <ul>
+      <li><strong>Vercel bandwidth overages</strong> — $0.15/GB past 1 TB on Pro. For an image-heavy site that goes viral or gets scraped, this is the origin of the "Vercel tax" complaints. Cloudflare does not meter static asset bandwidth.</li>
+      <li><strong>Cloudflare Images transform ceiling</strong> — the free 5,000 transforms are counted per unique variant. Irrelevant if you optimise at build time, which is why §09 recommends that.</li>
+      <li><strong>Netlify's credit system</strong> — the free tier is a hard 300-credit cap with no overage, so builds simply stop. Predictable, but be aware.</li>
+      <li><strong>Cancelling cyberfolks too early</strong> — that plan is currently hosting your mailbox. Cancelling it before email is migrated destroys mail. Keep it running for at least three months past cutover.</li>
+      <li><strong>Your own time</strong> — the largest cost by far, and the one nobody budgets. Estimate 40–70 hours for the first build including learning. Client site #2 should be 10–15.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ══════════════════════════════ 13 ══════════════════════════════ -->
+<section id="s13">
+  <h2 class="sec"><span class="num">§ 13</span>Learning Roadmap</h2>
+
+  <p>Ordered so that each phase produces something visible. Nothing here is theory-first. Total: roughly six to eight weeks at a few evenings per week.</p>
+
+  <div class="scroller">
+  <table>
+    <thead><tr><th class="num">Phase</th><th>Focus</th><th class="num">Time</th><th>You should be able to…</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>Modern HTML &amp; CSS fundamentals — flexbox, grid, custom properties, container queries, <code>&lt;picture&gt;</code>, semantic landmarks</td><td class="num">1 week</td><td>Build a responsive two-column layout without a framework. <strong>Do not skip this.</strong> Every framework is a way of generating HTML and CSS; without them you are debugging output you cannot read</td></tr>
+      <tr><td class="num">2</td><td>Modern JavaScript &amp; TypeScript — modules, async/await, destructuring; TS types, interfaces, generics</td><td class="num">3–5 days</td><td>Read and write typed code confidently. Your Java background makes TypeScript fast to pick up</td></tr>
+      <tr><td class="num">3</td><td>Astro core — components, layouts, file routing, content collections with Zod, the Image component</td><td class="num">1 week</td><td>Ship a three-page site with a working gallery. This is the phase where it starts feeling good</td></tr>
+      <tr><td class="num">4</td><td>Tailwind v4 — utility model, responsive prefixes, dark mode, design tokens via <code>@theme</code></td><td class="num">3–4 days</td><td>Style a page without writing a stylesheet, and understand what shadcn/ui output means</td></tr>
+      <tr><td class="num">5</td><td>Deployment &amp; CI — Cloudflare Workers, Wrangler, GitHub Actions, preview deployments, Lighthouse CI</td><td class="num">3–4 days</td><td>Push to main and watch a tested, budgeted build reach production. Familiar ground for you</td></tr>
+      <tr><td class="num">6</td><td>DNS, TLS, email records — A/CNAME/MX/TXT, SPF, DKIM, DMARC, propagation, Cloudflare proxy modes</td><td class="num">2 days</td><td>Perform the cutover in §14 without anxiety. Under-taught and disproportionately valuable for freelance work — clients pay for this confidence</td></tr>
+      <tr><td class="num">7</td><td>React fundamentals — components, props, state, hooks — <em>inside Astro islands</em></td><td class="num">1–2 weeks</td><td>Build an interactive filter or configurator. This is your bridge to the wider job market, learned at the point where it is actually useful</td></tr>
+      <tr><td class="num">8</td><td>Extract the starter template — strip content, parameterise branding, document it, tag v1.0.0</td><td class="num">2–3 days</td><td>Answer "can you build me a website?" with "yes, give me a week"</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="box">
+    <span class="label">Skip these, at least for now</span>
+    <p><strong>GraphQL</strong> (no data layer to query), <strong>Redux / state management</strong> (no client state), <strong>Docker for this site</strong> (you know it already, and static hosting does not need it), <strong>Kubernetes</strong> (absolutely not), <strong>SSR/ISR/streaming theory</strong> (irrelevant to prerendered pages), <strong>Next.js App Router</strong> (learn it if a client requires Next.js, not before), <strong>Figma</strong> (unless you find you enjoy design — otherwise a distraction).</p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════ 14 ══════════════════════════════ -->
+<section id="s14">
+  <h2 class="sec"><span class="num">§ 14</span>Migration Plan</h2>
+
+  <p>Governing principle: <strong>the old site stays up and serving until the new one is proven.</strong> There is no moment where easystep.pl is offline.</p>
+
+  <h4>Stage 0 · Document and back up (do this first, before anything else)</h4>
+  <ol>
+    <li>Screenshot Gmail → Settings → <strong>Accounts and Import</strong>, both "Check mail from other accounts" and "Send mail as", including the SMTP host and port.</li>
+    <li>Export the full DNS zone from the cyberfolks panel. Save it to a file. This is your rollback.</li>
+    <li>Take a complete WordPress backup — database and <code>wp-content</code>. Download it; do not leave it on the server.</li>
+    <li>Download every image from <code>wp-content/uploads</code> at full resolution. These are irreplaceable and they are the actual asset you are migrating.</li>
+    <li>Crawl the live site with the free tier of Screaming Frog (up to 500 URLs) and export the URL list. This becomes your redirect map and your content inventory.</li>
+    <li>Record the current Lighthouse scores and the Search Console impressions/clicks baseline. Without these you cannot prove the migration helped — and you will want that proof.</li>
+  </ol>
+
+  <h4>Stage 1 · Build (2–5 weeks, no production impact)</h4>
+  <ol>
+    <li>Create the GitHub repository. Scaffold Astro, TypeScript, Tailwind.</li>
+    <li>Migrate content by hand. With roughly a dozen pages this is faster and cleaner than any automated WordPress-to-Markdown converter, and it is your chance to rewrite weak copy.</li>
+    <li>Process photos: cull ruthlessly, resize to 2560px, commit to <code>src/assets/photos/</code>.</li>
+    <li>Build pages, gallery, contact form, JSON-LD, sitemap, robots.</li>
+    <li>Wire up CI: build, link check, Lighthouse budget, Playwright smoke tests.</li>
+    <li>Deploy to a Cloudflare preview URL (<code>*.workers.dev</code>). Iterate there.</li>
+  </ol>
+
+  <h4>Stage 2 · Staging on a real subdomain (2–5 days)</h4>
+  <ol>
+    <li>In the <em>cyberfolks</em> DNS panel, add <code>new.easystep.pl</code> pointing at the Cloudflare deployment. Add <code>&lt;meta name="robots" content="noindex"&gt;</code> so Google never sees a duplicate.</li>
+    <li>Test on real devices — an actual phone on mobile data, not just a desktop devtools emulator.</li>
+    <li>Send yourself several test enquiries through the contact form. Confirm they arrive at <code>schody@easystep.pl</code>, are not filtered as spam, and that replying works.</li>
+    <li>Run Lighthouse against the staging URL. Confirm LCP under 2.0s on a throttled mobile profile.</li>
+  </ol>
+
+  <h4>Stage 3 · DNS preparation (48 hours before cutover)</h4>
+  <ol>
+    <li>In the cyberfolks panel, lower the TTL on <code>easystep.pl</code> and <code>www</code> to <strong>300 seconds</strong>. Your zone currently has a 3600s default TTL — dropping it in advance shrinks your rollback window from an hour to five minutes. This step is what makes the cutover reversible.</li>
+    <li>Wait for the old TTL to expire so the short one is genuinely in effect.</li>
+  </ol>
+
+  <h4>Stage 4 · Cutover — choose one of two paths</h4>
+
+  <p><strong>Path A (lower risk, recommended): keep DNS at cyberfolks.</strong> Change only the <code>A</code> records for <code>easystep.pl</code> and <code>www</code> to point at Cloudflare (or use a CNAME for <code>www</code>). Do not touch nameservers. <code>mail</code>, <code>MX</code>, <code>SPF</code> and <code>DMARC</code> are untouched by definition, so email cannot break. You lose Cloudflare's proxy features for now — acceptable, and you can move DNS later once the site is stable.</p>
+
+  <p><strong>Path B (better long-term): move DNS to Cloudflare.</strong> More capability, one more thing to get right:</p>
+  <ol>
+    <li>Add the domain in Cloudflare and let it import the zone.</li>
+    <li><strong>Audit every imported record against your Stage 0 export, line by line.</strong> Cloudflare's scanner is good but not exhaustive; anything it missed will silently disappear the moment nameservers change.</li>
+    <li>Set <code>mail</code> to <strong>DNS only (grey cloud)</strong>. Same for any <code>webmail</code>, <code>smtp</code>, <code>imap</code>, <code>pop</code> or <code>autodiscover</code> hostname. Only <code>easystep.pl</code> and <code>www</code> are proxied. <em>This is the step that breaks people's email.</em></li>
+    <li>Confirm MX still reads <code>10 mail.easystep.pl</code> and that <code>mail.easystep.pl</code> still resolves to <code>195.78.67.56</code>.</li>
+    <li>Update SPF to <code>v=spf1 mx include:_spf.cyberfolks.pl -all</code> (drop the <code>a</code> mechanism — see §02).</li>
+    <li>Only now, change the nameservers at the registrar to Cloudflare's.</li>
+    <li>Set SSL/TLS mode to <strong>Full (strict)</strong>. Enable Always Use HTTPS, HSTS, and Automatic HTTPS Rewrites.</li>
+  </ol>
+
+  <h4>Stage 5 · Verify within the first hour</h4>
+  <ol>
+    <li><code>easystep.pl</code> and <code>www.easystep.pl</code> both load the new site over HTTPS, with <code>www</code> redirecting to the apex (or vice versa — pick one and be consistent).</li>
+    <li>Send a test email <em>from an outside address</em> to <code>schody@easystep.pl</code>. Confirm it arrives in Gmail.</li>
+    <li>Send an email <em>from</em> <code>schody@easystep.pl</code> via Gmail. Confirm it sends and does not land in the recipient's spam.</li>
+    <li>Submit the contact form. Confirm delivery.</li>
+    <li>Spot-check every URL from your Stage 0 crawl. Anything that 404s needs a redirect rule.</li>
+    <li>Use <a href="https://mxtoolbox.com">mxtoolbox.com</a> to verify MX, SPF and DMARC still resolve correctly.</li>
+  </ol>
+
+  <h4>Stage 6 · Post-launch (first month)</h4>
+  <ol>
+    <li>Add both <code>https://easystep.pl</code> and the domain property in <strong>Google Search Console</strong>. Submit the new sitemap. Use the URL Inspection tool on your top five pages.</li>
+    <li>Watch the Coverage and Core Web Vitals reports weekly. Expect a small ranking wobble for 2–4 weeks — this is normal after any migration and recovers if your redirects are correct.</li>
+    <li>Update the website URL on your Google Business Profile and any directory listings.</li>
+    <li>Raise TTLs back to 3600s once you are confident.</li>
+    <li>Move DMARC to <code>p=quarantine</code> and add a <code>rua=</code> reporting address.</li>
+    <li><strong>Do not cancel the cyberfolks plan.</strong> It hosts your mailbox and it is your rollback. Revisit after three months, and only after email has been deliberately migrated or explicitly kept.</li>
+  </ol>
+
+  <div class="box">
+    <span class="label">Rollback</span>
+    <p>At any point in Stage 4 or 5: revert the A records to <code>195.78.67.56</code> (Path A) or revert the nameservers at the registrar (Path B). With TTLs at 300s, Path A recovers in about five minutes. Path B is slower — nameserver changes propagate over hours — which is the concrete reason Path A is the safer cutover for a first migration.</p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════ 15 ══════════════════════════════ -->
+<section id="s15">
+  <h2 class="sec"><span class="num">§ 15</span>Risks &amp; Mitigations</h2>
+  <div class="scroller">
+  <table>
+    <thead><tr><th>Risk</th><th class="num">Likelihood</th><th class="num">Impact</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr><td>Email breaks during DNS change</td><td class="num">Medium</td><td class="num">Severe</td><td>Path A cutover; <code>mail</code> stays DNS-only; verify MX before and after; full zone export saved beforehand</td></tr>
+      <tr><td>SEO ranking drop after migration</td><td class="num">Medium</td><td class="num">High</td><td>Complete 301 map from the Stage 0 crawl; preserve URL structure where possible; submit sitemap; monitor Search Console weekly for 8 weeks</td></tr>
+      <tr><td>You lose momentum mid-build and the site sits half-done</td><td class="num"><strong>High</strong></td><td class="num">Medium</td><td>The most likely failure mode by far. Timebox to six weeks; ship an imperfect v1; old site stays up the whole time so there is no deadline pressure</td></tr>
+      <tr><td>Build times balloon from AVIF encoding</td><td class="num">Medium</td><td class="num">Low</td><td>Cache <code>node_modules/.astro</code> in Actions; tune encoder effort; restrict AVIF to above-the-fold images</td></tr>
+      <tr><td>Cloudflare changes free-tier terms</td><td class="num">Low</td><td class="num">Medium</td><td>Output is static files. Migrating to Netlify, GitHub Pages or a VPS is a one-day job. This is precisely what the portability requirement buys you</td></tr>
+      <tr><td>Astro's direction shifts under Cloudflare ownership</td><td class="num">Low–Medium</td><td class="num">Medium</td><td>See the box below</td></tr>
+      <tr><td>Repo bloat from committed images</td><td class="num">Low</td><td class="num">Low</td><td>Cap web masters at 2560px; keep originals out of Git; adopt Git LFS or R2 past ~500 photos</td></tr>
+      <tr><td>Contact form spam</td><td class="num">High</td><td class="num">Low</td><td>Cloudflare Turnstile plus a honeypot field. Turnstile is free and does not challenge legitimate users</td></tr>
+      <tr><td>You are the only person who can edit the site</td><td class="num">High</td><td class="num">Medium</td><td>Real bus-factor risk for a business. Add Sveltia CMS once someone else needs access; document the deploy process in the README</td></tr>
+      <tr><td>Losing photo originals</td><td class="num">Low</td><td class="num"><strong>Severe</strong></td><td>These are irreplaceable — the staircases are installed in customers' homes. Two independent backups, one off-site. Do this today, regardless of the migration</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="box warn">
+    <span class="label">The risk I am most obliged to flag · Cloudflare acquired Astro</span>
+    <p>On <strong>16 January 2026, Cloudflare acquired the Astro team.</strong> I am recommending both the framework and the host, and they are now the same company. You deserve the full picture.</p>
+    <p><strong>Cloudflare's commitments:</strong> Astro stays MIT-licensed, with open governance, a public roadmap, continued community contribution, and continued support for a wide range of deployment targets. Post-acquisition releases (6.x through 6.4) have delivered on the published roadmap.</p>
+    <p><strong>The community's concern,</strong> voiced clearly on Hacker News: not that Cloudflare will close the source, but that Astro will gradually run <em>best</em> on Cloudflare — the pattern where features work seamlessly on the parent platform and need workarounds elsewhere. That is a fair concern and it is unresolved. Set against it: the acquisition ended real questions about Astro's commercial sustainability, and the reaction was broadly relief, mixed with weariness about framework consolidation generally.</p>
+    <p><strong>Why I still recommend it, and why the risk is genuinely small for you:</strong> your build output is <em>static HTML, CSS, images and a sitemap</em>. If Astro's direction became unacceptable in three years, the site it already built keeps working forever, on any host, with no runtime dependency on anyone. The lock-in in a static site is not at the framework layer — it is at the content layer, and your content is Markdown in your own Git repository. That is the deepest reason this architecture satisfies your freedom requirement: <strong>the exit cost is bounded by design, not by a vendor's promise.</strong></p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════ 16 ══════════════════════════════ -->
+<section id="s16">
+  <h2 class="sec"><span class="num">§ 16</span>Long-Term Scalability</h2>
+
+  <p>"Scalability" here does not mean traffic — a CDN handles a hundred thousand visitors as easily as a hundred. It means <em>capability growth</em>: how each item on your roadmap gets added without a rebuild.</p>
+  <div class="scroller">
+  <table>
+    <thead><tr><th>Future need</th><th>How it is added</th><th class="num">Rebuild required?</th></tr></thead>
+    <tbody>
+      <tr><td>Blog</td><td>A new content collection plus a route. An afternoon</td><td class="num"><span class="pill p-yes">No</span></td></tr>
+      <tr><td>Contact / quote request forms</td><td>Cloudflare Worker + Resend + Turnstile. Already in the v1 design</td><td class="num"><span class="pill p-yes">No</span></td></tr>
+      <tr><td>CMS for a non-technical editor</td><td>Add Sveltia CMS over the existing Markdown. A day</td><td class="num"><span class="pill p-yes">No</span></td></tr>
+      <tr><td>Product / material catalogue</td><td>Another content collection with a Zod schema and filter UI. Filtering as a React island if it needs client-side state</td><td class="num"><span class="pill p-yes">No</span></td></tr>
+      <tr><td>Online stair configurator</td><td>A React island on its own route. The hard part is the domain constraints (rise, going, headroom, code compliance), not the web layer</td><td class="num"><span class="pill p-yes">No</span></td></tr>
+      <tr><td>Multi-language (DE / EN for export)</td><td>Astro has i18n routing built in. Content collections gain a locale dimension</td><td class="num"><span class="pill p-yes">No</span></td></tr>
+      <tr><td>Login / customer panel</td><td>Separate app on <code>app.easystep.pl</code>. Shares design tokens and components, deploys independently</td><td class="num"><span class="pill p-mid">New app, not a rebuild</span></td></tr>
+      <tr><td>Payments</td><td>Lives in the app, not the marketing site (Stripe, or Przelewy24 / PayU for the Polish market)</td><td class="num"><span class="pill p-mid">New app</span></td></tr>
+      <tr><td>REST API for a mobile app</td><td><code>api.easystep.pl</code> — Cloudflare Workers with Hono, or any backend you prefer</td><td class="num"><span class="pill p-mid">New service</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Nothing on that list forces a rewrite of the marketing site. That is the payoff of the seam architecture from §04, and it is a much stronger guarantee than "we chose a full-stack framework just in case."</p>
+
+  <h3>Evolving it into a reusable starter</h3>
+  <p>After easystep.pl ships, do this deliberately rather than by copy-paste drift:</p>
+  <ol>
+    <li>Fork the repo to <code>website-starter</code>. Strip the content; keep the structure.</li>
+    <li>Move all branding into a single <code>site.config.ts</code> — name, NAP, colours, fonts, social links, schema type — so a new client is a config edit plus content.</li>
+    <li>Make it a GitHub <strong>template repository</strong>. New client, new repo, one click.</li>
+    <li>Write the <code>README.md</code> and the <code>CLAUDE.md</code> as if for a stranger. In six months you are that stranger, and the <code>CLAUDE.md</code> is what makes AI assistance good on the project from minute one.</li>
+    <li>Keep the CI workflows, the SEO components, the form handler and the image patterns generic from the start. These are the pieces that genuinely reuse.</li>
+    <li>Tag releases. When client #3 finds a bug in the form handler, you want to know which sites carry it.</li>
+  </ol>
+</section>
+
+<!-- ══════════════════════════════ 17 ══════════════════════════════ -->
+<section id="s17">
+  <h2 class="sec"><span class="num">§ 17</span>Community Opinions</h2>
+
+  <h3>Where there is genuine consensus</h3>
+  <ul>
+    <li><strong>Astro is the default recommendation for content and marketing sites in 2026.</strong> This is consistent across independent 2026 comparisons and framework roundups, and the reasoning is always the same: a Next.js marketing page ships 80–150 KB of JavaScript for a router and hydration layer it does not need, while the Astro equivalent ships none.</li>
+    <li><strong>Next.js remains the default for applications</strong> — dashboards, SaaS, anything with auth and real-time data. Nobody serious disputes this either.</li>
+    <li><strong>Vercel's pricing is a widespread grievance.</strong> "The Vercel tax" is now common shorthand on Hacker News for bandwidth overage bills, and it was a dominant theme in the discussion of the Cloudflare/Astro acquisition.</li>
+    <li><strong>Plugins, not core, are WordPress's security problem.</strong> The 2026 Patchstack data is unambiguous: 91% of vulnerabilities in plugins, a handful in core.</li>
+    <li><strong>Tailwind won the styling argument</strong> — not on aesthetics, but because the entire AI-generation and component-marketplace ecosystem standardised on it.</li>
+    <li><strong>Git-based CMS is the right default for small sites.</strong> Content in the repo, no runtime dependency, no seat pricing.</li>
+  </ul>
+
+  <h3>Where opinion is genuinely divided</h3>
+  <ul>
+    <li><strong>Whether the Cloudflare/Astro acquisition is good.</strong> The optimistic read: funding and stability for a framework whose commercial model had not worked. The pessimistic read: a repeat of the Vercel/Next.js pattern, where portability is promised and quietly erodes. Both are held by reasonable people; neither is settled.</li>
+    <li><strong>Whether Next.js is truly self-hostable.</strong> Vercel points at the Next.js 16 Build Adapters API and states that Vercel uses the same public interface as everyone else. Critics respond that the App Router's abstractions drift from portable web standards regardless of adapter availability. There is a live GitHub discussion titled, almost literally, "Is Next.js becoming unusable outside of Vercel?" — the fact that the question is asked at all is itself data.</li>
+    <li><strong>Whether Cloudflare Pages should be abandoned for Workers.</strong> Workers reached parity in 2026 and the docs recommend it for new projects, but there is no deprecation deadline and plenty of people see no reason to move working deployments.</li>
+    <li><strong>Whether AI app-builders produce shippable code.</strong> v0's output is generally praised as clean, idiomatic React; Bolt's is widely described as inconsistent. Everyone agrees generated code needs a security review before production, and disagrees about how much.</li>
+    <li><strong>Svelte vs React for solo developers.</strong> SvelteKit wins satisfaction surveys decisively; React wins on ecosystem, hiring, and — increasingly the deciding argument — the quantity of training data behind AI assistants.</li>
+    <li><strong>Whether leaving WordPress is worth it for a small business.</strong> Substantial 2026 commentary argues traditional WordPress still wins on cost and simplicity for most small business sites, and that small business sites rarely need headless complexity. That view is defensible, and it is why §01 states plainly that your justification is the learning and reuse goals, not raw ROI.</li>
+  </ul>
+</section>
+
+<!-- ══════════════════════════════ 18 ══════════════════════════════ -->
+<section id="s18">
+  <h2 class="sec"><span class="num">§ 18</span>Licensing Review</h2>
+  <div class="scroller">
+  <table>
+    <thead><tr><th>Technology</th><th class="num">License</th><th class="num">Client work?</th><th>Hidden costs / caveats</th></tr></thead>
+    <tbody>
+      <tr><td>Astro</td><td class="num">MIT</td><td class="num"><span class="pill p-yes">Yes</span></td><td>None. Cloudflare committed to keeping it MIT with open governance post-acquisition</td></tr>
+      <tr><td>TypeScript</td><td class="num">Apache-2.0</td><td class="num"><span class="pill p-yes">Yes</span></td><td>None</td></tr>
+      <tr><td>Tailwind CSS</td><td class="num">MIT</td><td class="num"><span class="pill p-yes">Yes</span></td><td>Tailwind UI / Catalyst are separate paid products with their own terms — the framework itself is free</td></tr>
+      <tr><td>shadcn/ui</td><td class="num">MIT</td><td class="num"><span class="pill p-yes">Yes</span></td><td>None. Copy-paste model — you own the files outright</td></tr>
+      <tr><td>Magic UI</td><td class="num">MIT</td><td class="num"><span class="pill p-yes">Yes</span></td><td>None. Note that many <em>third-party</em> "shadcn blocks" marketplaces sell under restrictive per-project licenses — read those individually</td></tr>
+      <tr><td>sharp</td><td class="num">Apache-2.0</td><td class="num"><span class="pill p-yes">Yes</span></td><td>Bundles libvips (LGPL). Fine for normal use</td></tr>
+      <tr><td>Playwright</td><td class="num">Apache-2.0</td><td class="num"><span class="pill p-yes">Yes</span></td><td>None</td></tr>
+      <tr><td>Sveltia CMS</td><td class="num">MIT</td><td class="num"><span class="pill p-yes">Yes</span></td><td>None</td></tr>
+      <tr><td>Decap CMS</td><td class="num">MIT</td><td class="num"><span class="pill p-yes">Yes</span></td><td>None, but factor in maintenance-mode status and the Netlify Identity deprecation</td></tr>
+      <tr><td>TinaCMS</td><td class="num">Apache-2.0 (core)</td><td class="num"><span class="pill p-yes">Yes</span></td><td>Tina Cloud is a paid hosted service; the best editing experience leans on it</td></tr>
+      <tr><td>Strapi</td><td class="num">MIT (Community) / commercial (<code>ee/</code>)</td><td class="num"><span class="pill p-yes">Yes</span></td><td>The MIT grant applies only if you do not use anything under <code>ee/</code> and have no Strapi Cloud account. Read their LICENSE before shipping to a client</td></tr>
+      <tr><td>Directus</td><td class="num">MSCL (since v12, May 2025)</td><td class="num"><span class="pill p-mid">Yes, with limits</span></td><td>Free under $5M revenue and 50 employees; professional services for a licensee are explicitly permitted; each version becomes GPLv3 after four years. Read it before client work</td></tr>
+      <tr><td>Payload CMS</td><td class="num">MIT</td><td class="num"><span class="pill p-yes">Yes</span></td><td>Figma-owned since June 2025; repo remains MIT. Payload Cloud paused new signups — self-host if you use it</td></tr>
+      <tr><td>Sanity / Contentful / Hygraph</td><td class="num">Proprietary SaaS</td><td class="num"><span class="pill p-mid">Yes, under their terms</span></td><td>Seat and API-request limits; your client's content lives on their infrastructure; pricing can change under you</td></tr>
+      <tr><td>Cloudflare free tier</td><td class="num">Terms of Service</td><td class="num"><span class="pill p-yes">Yes</span></td><td><strong>No non-commercial restriction.</strong> Do read §2.8 of their terms if you ever plan to serve large volumes of video or non-HTML media through the CDN</td></tr>
+      <tr><td>Vercel Hobby</td><td class="num">Terms of Service</td><td class="num"><span class="pill p-no">No</span></td><td><strong>Explicitly non-commercial, personal use only.</strong> A business site, a client site, or anything generating revenue requires Pro at $20/user/mo. Enforced</td></tr>
+      <tr><td>GitHub Actions</td><td class="num">Terms of Service</td><td class="num"><span class="pill p-yes">Yes</span></td><td>Free minutes on private repos are finite (2,000/mo). Unlimited on public repos</td></tr>
+      <tr><td>Webflow / Framer</td><td class="num">Proprietary</td><td class="num"><span class="pill p-mid">Yes, per-site subscription</span></td><td>Ongoing per-site cost forever; export does not cover CMS content or forms</td></tr>
+      <tr><td>Fonts</td><td class="num">Varies</td><td class="num"><span class="pill p-mid">Check each</span></td><td>Prefer SIL Open Font License faces. Commercial foundry licenses often charge by monthly pageview and are a genuine trap on client work</td></tr>
+      <tr><td>Photography</td><td class="num">Copyright</td><td class="num"><span class="pill p-mid">Get it in writing</span></td><td>If you hire a photographer, the contract must grant you commercial web use. If you use stock, keep the license receipts. This is the most commonly ignored legal risk on small business sites</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ══════════════════════════════ 19 ══════════════════════════════ -->
+<section id="s19">
+  <h2 class="sec"><span class="num">§ 19</span>Questions You Should Answer Before Starting</h2>
+
+  <p>You asked what you have not asked. These are ordered by how much damage getting them wrong causes.</p>
+
+  <h3>Answer these before writing any code</h3>
+  <ol>
+    <li><strong>Where are your photo originals, and are they backed up twice?</strong> The staircases are installed in strangers' houses. If the photos are gone, they are gone. Everything else in this document is recoverable; this is not.</li>
+    <li><strong>Who owns the current site — do you have full registrar, hosting and WordPress admin access <em>right now</em>?</strong> If any of it sits with an agency or a relative, resolve that first. It is the single most common way a migration stalls for months.</li>
+    <li><strong>Are the photos good enough?</strong> See §11. If the answer is no, budget for a photographer before you budget for anything else.</li>
+    <li><strong>What is the actual business goal — phone calls?</strong> If yes, the phone number must be a tap-to-call link, visible without scrolling, on every page. Design backwards from that, not from the homepage hero.</li>
+    <li><strong>Do you have a Google Business Profile, and is it complete?</strong> For a local trade business this is plausibly worth more traffic than the website rebuild. Free, and it takes an evening.</li>
+  </ol>
+
+  <h3>Infrastructure and operations</h3>
+  <ol start="6">
+    <li><strong>Backup strategy.</strong> Git covers code and content. Photo originals need independent backup. Where is your second copy, and is it off-site?</li>
+    <li><strong>Analytics.</strong> Do you actually want them? If yes, use cookieless (Cloudflare Web Analytics or Umami) — no consent banner required. If you insist on Google Analytics 4, you inherit a cookie banner and a genuine GDPR/RODO analysis about US data transfer. The cookieless option is better on every axis that matters to you.</li>
+    <li><strong>Monitoring.</strong> Free uptime monitoring with email alerts. You want to hear about downtime from a robot, not a customer.</li>
+    <li><strong>Form email deliverability.</strong> Contact form notifications must not land in your spam folder. Use a transactional provider (Resend, Postmark) with the domain properly authenticated — never send from a random address on your own domain without SPF/DKIM coverage.</li>
+    <li><strong>Error and 404 pages.</strong> A branded 404 with links back into the site. Trivial, always forgotten.</li>
+    <li><strong>Security headers.</strong> CSP, <code>Strict-Transport-Security</code>, <code>X-Content-Type-Options</code>, <code>Referrer-Policy</code>, <code>Permissions-Policy</code>. On a static site these are pure win with no compatibility cost. Astro 6 has a CSP API; Cloudflare can set the rest. Aim for an A on securityheaders.com — it is also a nice thing to show clients.</li>
+    <li><strong>Dependency updates.</strong> Enable Dependabot or Renovate. With your CI gates in place, most updates can merge automatically once tests pass. This is how you avoid the WordPress update-fear loop in a new form.</li>
+    <li><strong>Staging.</strong> Cloudflare preview deployments per branch give this to you free. Use branches, not direct pushes to main.</li>
+  </ol>
+
+  <h3>Legal and compliance (Poland / EU)</h3>
+  <ol start="14">
+    <li><strong>RODO/GDPR privacy policy.</strong> Required. Must cover the contact form: what you collect, why, how long you keep it, and the legal basis.</li>
+    <li><strong>Cookie banner.</strong> With cookieless analytics and no third-party embeds, you very likely do not need one — privacy-first analytics that set no cookies and store no personal data generally fall outside the consent requirement. This is a real quality-of-life win. Note the trap: <strong>an embedded Google Map or a YouTube video re-introduces third-party cookies</strong> and puts the banner back. Use a static map image linking out to Google Maps, and facade-load any video.</li>
+    <li><strong>Business identification data.</strong> Polish businesses should display company name, address, NIP and (if applicable) REGON/KRS. Put them in the footer and in the JSON-LD.</li>
+    <li><strong>Accessibility.</strong> The European Accessibility Act is in force. WCAG 2.2 AA is the target: alt text, contrast, keyboard navigation, focus states. Make alt text a required field in your content schema so the build enforces compliance rather than relying on your memory.</li>
+    <li><strong>Photography rights.</strong> Confirm you can publish photos of work installed in customers' homes. Usually fine for the joinery itself; get permission if interiors are identifiable.</li>
+  </ol>
+
+  <h3>Strategy</h3>
+  <ol start="19">
+    <li><strong>Do you want to do client work, or do you want to have <em>done</em> it?</strong> They are different. Client work involves scope negotiation, chasing content, and revision rounds. The engineering is the easy part. Decide honestly before optimising your stack for a business you may not want.</li>
+    <li><strong>How much time can you actually give this?</strong> First build: 40–70 hours including learning. If you cannot find that over two months, scope down to a four-page site and ship it.</li>
+    <li><strong>What happens when you get bored?</strong> Every side project has this phase. A static site's answer is unusually good: it keeps working indefinitely with zero maintenance. There is no patch Tuesday for HTML. Make sure the README documents how to make a simple text change eighteen months from now, when you have forgotten everything.</li>
+  </ol>
+</section>
+
+<!-- ══════════════════════════════ 20 ══════════════════════════════ -->
+<section id="s20">
+  <h2 class="sec"><span class="num">§ 20</span>Final Recommendation</h2>
+
+  <div class="box verdict">
+    <span class="label">The recommendation</span>
+    <p><strong>Astro 6</strong> (static output) · <strong>TypeScript</strong> · <strong>Tailwind v4</strong> · content as <strong>Markdown in Git</strong> with Zod-validated collections · images optimised at build with <strong>sharp</strong> to AVIF/WebP · <strong>GitHub Actions</strong> running Lighthouse, link checks and Playwright · deployed to <strong>Cloudflare Workers static assets</strong> · forms via a <strong>Cloudflare Worker + Resend + Turnstile</strong> · cookieless analytics · domain registration unchanged, DNS moved to Cloudflare carefully, <strong>email untouched until the site is boring.</strong></p>
+  </div>
+
+  <h3>Why this and not something else</h3>
+  <div class="scroller">
+  <table>
+    <thead><tr><th>Your priority</th><th>How this satisfies it</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1 · Simplicity</strong></td><td><code>git push</code> → tested build → live in ~90 seconds. No FTP, no server, no panel, no cache to purge, no plugin to update</td></tr>
+      <tr><td><strong>2 · Modern stack</strong></td><td>Astro is the consensus 2026 choice for content sites, now with Cloudflare funding behind it. TypeScript and Tailwind are industry defaults. None of this is a dying bet</td></tr>
+      <tr><td><strong>3 · Freedom</strong></td><td>Everything is MIT or Apache. Content is Markdown in your repo. Output is static HTML that any host on earth will serve. The exit cost is a day of work — bounded by the architecture, not by a vendor's promise</td></tr>
+      <tr><td><strong>4 · Reusable foundation</strong></td><td>A GitHub template repo with branding in one config file. ~80% of the engineering reuses; be realistic that design and content do not</td></tr>
+      <tr><td><strong>5 · Future expansion</strong></td><td>Blog, CMS, catalogue and i18n are additive. Login, payments and APIs live in a separate app on a subdomain — which is the correct architecture anyway, not a compromise</td></tr>
+      <tr><td><strong>6 · Developer experience</strong></td><td>Fast dev server, typed content, excellent docs. Official Astro agent skills and MCP server give AI assistants accurate framework knowledge. React islands mean shadcn/ui and v0 output remain available</td></tr>
+      <tr><td><strong>7 · Learning value</strong></td><td>You learn HTML/CSS properly, TypeScript, Tailwind, a modern build pipeline, real CI, and DNS/email operations — then React exactly where it pays. That is a stronger freelance foundation than knowing one framework's routing conventions</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Why the popular options were rejected</h3>
+  <ul>
+    <li><strong>Next.js</strong> — the strongest runner-up and the better <em>career</em> bet, but it ships 80–150 KB of JavaScript for a router your site does not need, its App Router carries a multi-month complexity tax, and its free hosting tier is contractually unavailable for commercial use. The React skills you want from it are obtainable inside Astro islands without the tax.</li>
+    <li><strong>Plain React SPA</strong> — client-side rendering a public content site is an LCP and SEO own-goal. Not a serious option here.</li>
+    <li><strong>SvelteKit</strong> — genuinely excellent and a defensible pick. Still ships a runtime you do not need, has a smaller freelance market, and has measurably less AI training data behind it.</li>
+    <li><strong>Nuxt</strong> — fine, but choosing it means choosing Vue, and you have no Vue reason.</li>
+    <li><strong>Remix</strong> — designed for data mutations. Your site has none.</li>
+    <li><strong>SolidStart</strong> — technically superb, ecosystem too small, job listings effectively nonexistent. Wrong bet for goal 7.</li>
+    <li><strong>Headless WordPress</strong> — keeps every WordPress burden and adds a JavaScript build. Strictly worse than either alternative.</li>
+    <li><strong>Webflow / Framer</strong> — good products, and directly opposed to your freedom priority. Perpetual subscription, and the export gap is precisely at the CMS and forms layer.</li>
+    <li><strong>Sanity / Contentful / Strapi / Directus / Payload</strong> — all reintroduce either a hosted content dependency or a server and database, to solve an editing problem you do not currently have.</li>
+    <li><strong>AWS / Azure</strong> — enormous configuration surface and real bill-surprise risk for a brochure site. Learn them deliberately, not as a side effect.</li>
+  </ul>
+
+  <h3>The first three things to do</h3>
+  <ol>
+    <li><strong>Back up the photo originals twice, one copy off-site.</strong> Today. Before anything else. Everything in this document is recoverable except these.</li>
+    <li><strong>Screenshot Gmail → Settings → Accounts and Import,</strong> and export the DNS zone from cyberfolks. Ten minutes, and it eliminates the only genuinely scary failure mode in §14.</li>
+    <li><strong>Create the repo and get "hello world" from <code>git push</code> to a live Cloudflare URL.</strong> Before you write a single component. Getting the pipeline working first is what turns this from a project into a habit — and it is the part your existing CI/CD experience makes easy.</li>
+  </ol>
+
+  <p>Then build the site. Give yourself six weeks and permission to ship something imperfect. The old site stays up the entire time, so there is no deadline and no risk — and a live, imperfect v1 you keep improving beats a perfect v2 that never launches.</p>
+</section>
+
+<footer class="end">
+  <p>Prepared 4 August 2026 · Sources include Patchstack <em>State of WordPress Security in 2026</em>, Cloudflare's January 2026 Astro acquisition announcement and the associated Hacker News discussion, Astro 6.x release notes and official documentation, Vercel / Cloudflare / Netlify published pricing and terms, State of JS meta-framework results, Google's March 2026 Core Web Vitals threshold change, and live DNS queries against easystep.pl performed on the date above.</p>
+  <p>Every recommendation in this document is reversible except the loss of your photographs. Back those up first.</p>
+</footer>
+
+    </article>
+  </div>
+</div>
+</body>
+</html>

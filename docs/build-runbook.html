@@ -1,0 +1,1861 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EasyStep — Build Runbook</title>
+<style>:root{color-scheme:light dark}body{margin:0;padding:0}img{max-width:100%}</style>
+</head>
+<body>
+<style>
+  :root {
+    --ground:   #E9EBE6;
+    --surface:  #F7F8F5;
+    --surface-2:#DEE2DA;
+    --ink:      #16201C;
+    --ink-2:    #4C574F;
+    --ink-3:    #6E7A71;
+    --rule:     #C6CCC2;
+    --rule-2:   #AEB6AA;
+    --accent:   #1F5E4A;
+    --accent-soft: #DCE8E0;
+    --signal:   #A8442A;
+    --signal-soft:#F2E1DA;
+    --caution:  #8A6A15;
+    --caution-soft:#EFE7CE;
+    --term-bg:  #16201C;
+    --term-fg:  #DCE8E0;
+
+    --serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, "Iowan Old Style", Georgia, serif;
+    --sans: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, "Helvetica Neue", sans-serif;
+    --mono: "Cascadia Mono", "Cascadia Code", ui-monospace, "SF Mono", "JetBrains Mono", Consolas, "DejaVu Sans Mono", monospace;
+
+    --measure: 72ch;
+    --step--1: clamp(0.80rem, 0.78rem + 0.10vw, 0.86rem);
+    --step-0:  clamp(1.00rem, 0.96rem + 0.18vw, 1.09rem);
+    --step-1:  clamp(1.16rem, 1.10rem + 0.28vw, 1.32rem);
+    --step-2:  clamp(1.38rem, 1.28rem + 0.48vw, 1.70rem);
+    --step-3:  clamp(1.66rem, 1.48rem + 0.86vw, 2.30rem);
+    --step-4:  clamp(2.00rem, 1.66rem + 1.60vw, 3.10rem);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground:#121611; --surface:#1A1F1B; --surface-2:#232A24;
+      --ink:#E4E8E1; --ink-2:#A9B4AB; --ink-3:#7E8A81;
+      --rule:#2E362F; --rule-2:#414B43;
+      --accent:#6FCFA6; --accent-soft:#1B2C25;
+      --signal:#E08163; --signal-soft:#2E1D17;
+      --caution:#D6B45C; --caution-soft:#2A2415;
+      --term-bg:#0B0E0A; --term-fg:#C7D6CB;
+    }
+  }
+  :root[data-theme="dark"] {
+      --ground:#121611; --surface:#1A1F1B; --surface-2:#232A24;
+      --ink:#E4E8E1; --ink-2:#A9B4AB; --ink-3:#7E8A81;
+      --rule:#2E362F; --rule-2:#414B43;
+      --accent:#6FCFA6; --accent-soft:#1B2C25;
+      --signal:#E08163; --signal-soft:#2E1D17;
+      --caution:#D6B45C; --caution-soft:#2A2415;
+      --term-bg:#0B0E0A; --term-fg:#C7D6CB;
+  }
+  :root[data-theme="light"] {
+      --ground:#E9EBE6; --surface:#F7F8F5; --surface-2:#DEE2DA;
+      --ink:#16201C; --ink-2:#4C574F; --ink-3:#6E7A71;
+      --rule:#C6CCC2; --rule-2:#AEB6AA;
+      --accent:#1F5E4A; --accent-soft:#DCE8E0;
+      --signal:#A8442A; --signal-soft:#F2E1DA;
+      --caution:#8A6A15; --caution-soft:#EFE7CE;
+      --term-bg:#16201C; --term-fg:#DCE8E0;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--ground); color: var(--ink);
+    font-family: var(--serif); font-size: var(--step-0); line-height: 1.66;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3rem); }
+
+  /* masthead */
+  .masthead { border-bottom: 2px solid var(--ink); padding: clamp(2.5rem,6vw,4.5rem) 0 1.5rem; margin-bottom: 2rem; }
+  .eyebrow {
+    font-family: var(--mono); font-size: var(--step--1); letter-spacing: .14em;
+    text-transform: uppercase; color: var(--accent); margin: 0 0 1.1rem;
+  }
+  .masthead h1 { font-size: var(--step-4); line-height:1.03; letter-spacing:-.022em; font-weight:600; margin:0 0 .9rem; max-width:19ch; text-wrap:balance; }
+  .masthead .dek { font-size: var(--step-1); color: var(--ink-2); max-width: 60ch; margin: 0 0 1.75rem; line-height:1.5; }
+  .colophon { display:flex; flex-wrap:wrap; gap:.5rem 2.5rem; font-family:var(--mono); font-size:var(--step--1); color:var(--ink-3); border-top:1px solid var(--rule); padding-top:1.1rem; }
+  .colophon b { color: var(--ink-2); font-weight: 500; }
+
+  /* progress */
+  .progress-bar { position: sticky; top: 0; z-index: 40; background: var(--ground); padding: .55rem 0 .6rem; border-bottom: 1px solid var(--rule); margin-bottom: 2rem; }
+  .progress-inner { display:flex; align-items:center; gap:1rem; font-family:var(--mono); font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3); }
+  .track { flex:1; height:6px; background:var(--surface-2); border-radius:3px; overflow:hidden; }
+  .fill { height:100%; width:0%; background:var(--accent); transition: width .25s ease; }
+  .reset-btn { font-family:var(--mono); font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; background:none; border:1px solid var(--rule-2); color:var(--ink-3); padding:.2rem .55rem; border-radius:2px; cursor:pointer; }
+  .reset-btn:hover { color: var(--signal); border-color: var(--signal); }
+
+  .cols { display: block; }
+  @media (min-width: 1080px) {
+    .cols { display:grid; grid-template-columns: 15rem minmax(0,1fr); gap: clamp(2rem,4vw,4rem); align-items:start; }
+  }
+
+  /* toc */
+  .toc { font-family: var(--sans); font-size:.82rem; line-height:1.4; border-top:1px solid var(--rule); padding-top:1rem; margin-bottom:3rem; }
+  @media (min-width:1080px) { .toc { position:sticky; top:3.2rem; max-height:calc(100vh - 4.5rem); overflow-y:auto; margin-bottom:0; } }
+  .toc h2 { font-family:var(--mono); font-size:.7rem; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-3); margin:0 0 .85rem; font-weight:500; }
+  .toc ol { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:.05rem; }
+  .toc a { display:grid; grid-template-columns:2rem 1fr; gap:.2rem; color:var(--ink-2); text-decoration:none; padding:.28rem .35rem .28rem 0; border-radius:2px; }
+  .toc a:hover { color:var(--accent); background:var(--accent-soft); }
+  .toc a span { font-family:var(--mono); color:var(--ink-3); font-size:.72rem; }
+  .toc a.done span { color: var(--accent); }
+  .toc a.done span::after { content:" ✓"; }
+
+  article { min-width:0; padding-bottom:6rem; }
+  @media (min-width:1080px) {
+    article { border-left:1px solid var(--rule); padding-left:clamp(1.5rem,3vw,3rem);
+      background-image: repeating-linear-gradient(to bottom, var(--rule-2) 0 1px, transparent 1px 14px);
+      background-size:7px 100%; background-repeat:no-repeat; background-position:0 0; }
+  }
+
+  section.part { margin-bottom: clamp(3.5rem,6vw,5.5rem); scroll-margin-top: 4rem; }
+  h2.part-h { font-size:var(--step-3); line-height:1.12; letter-spacing:-.018em; font-weight:600; margin:0 0 .6rem; padding-top:.9rem; border-top:2px solid var(--ink); text-wrap:balance; }
+  h2.part-h .num { display:block; font-family:var(--mono); font-size:.72rem; letter-spacing:.16em; color:var(--accent); font-weight:500; margin-bottom:.5rem; }
+  .part-meta { font-family:var(--mono); font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); margin:0 0 1.5rem; display:flex; flex-wrap:wrap; gap:.4rem 1.5rem; }
+  .part-goal { font-size: var(--step-1); color: var(--ink-2); max-width: 60ch; line-height:1.5; margin: 0 0 1.75rem; }
+
+  h3 { font-family:var(--sans); font-size:var(--step-1); font-weight:650; letter-spacing:-.006em; line-height:1.3; margin:2.4rem 0 .8rem; text-wrap:balance; }
+  h4 { font-family:var(--mono); font-size:.76rem; letter-spacing:.1em; text-transform:uppercase; font-weight:600; color:var(--ink-2); margin:1.8rem 0 .55rem; }
+  p { margin:0 0 1rem; max-width:var(--measure); }
+  ul, ol { max-width:var(--measure); margin:0 0 1.1rem; padding-left:1.3rem; }
+  li { margin-bottom:.4rem; }
+  li::marker { color: var(--ink-3); }
+
+  a { color: var(--accent); text-underline-offset:.16em; text-decoration-thickness:1px; }
+  a:focus-visible, .toc a:focus-visible, .reset-btn:focus-visible, .step > label:focus-within { outline:2px solid var(--accent); outline-offset:2px; }
+
+  code { font-family:var(--mono); font-size:.86em; background:var(--surface-2); padding:.1em .36em; border-radius:3px; word-break:break-word; }
+
+  /* terminal / file blocks */
+  .term, .file { margin:0 0 1.2rem; border-radius:3px; overflow:hidden; border:1px solid var(--rule); max-width:var(--measure); }
+  .term > .cap, .file > .cap {
+    font-family:var(--mono); font-size:.68rem; letter-spacing:.1em; text-transform:uppercase;
+    padding:.4rem .8rem; background:var(--surface-2); color:var(--ink-2); border-bottom:1px solid var(--rule); font-weight:600;
+  }
+  .term pre { margin:0; padding:.9rem 1rem; background:var(--term-bg); color:var(--term-fg); font-family:var(--mono); font-size:.79rem; line-height:1.6; overflow-x:auto; }
+  .file pre { margin:0; padding:.9rem 1rem; background:var(--surface); color:var(--ink); font-family:var(--mono); font-size:.78rem; line-height:1.55; overflow-x:auto; }
+  .term pre code, .file pre code { background:none; padding:0; font-size:1em; color:inherit; }
+
+  /* steps */
+  .step { border-left:2px solid var(--rule-2); padding:0 0 .1rem 1.1rem; margin:0 0 1.6rem; max-width: calc(var(--measure) + 1.1rem); }
+  .step > label {
+    display:grid; grid-template-columns:1.4rem 1fr; gap:.6rem; align-items:start;
+    font-family:var(--sans); font-weight:650; font-size:1rem; line-height:1.4; cursor:pointer; margin-bottom:.55rem;
+  }
+  .step > label input { width:1.1rem; height:1.1rem; margin-top:.18rem; accent-color:var(--accent); cursor:pointer; flex:none; }
+  .step > label .txt { text-wrap:balance; }
+  .step:has(input:checked) { border-left-color: var(--accent); }
+  .step:has(input:checked) > label .txt { color: var(--ink-3); text-decoration: line-through; text-decoration-thickness:1px; }
+  .step p, .step ul, .step ol { max-width: var(--measure); }
+  .step > *:last-child { margin-bottom: .1rem; }
+
+  /* callouts */
+  .box { border:1px solid var(--rule); border-left:3px solid var(--ink-3); background:var(--surface); padding:1rem 1.2rem .35rem; margin:1.4rem 0; border-radius:2px; max-width:var(--measure); }
+  .box > .label { font-family:var(--mono); font-size:.68rem; letter-spacing:.15em; text-transform:uppercase; font-weight:600; display:block; margin-bottom:.55rem; color:var(--ink-3); }
+  .box p:last-child, .box ul:last-child, .box ol:last-child, .box .term:last-child { margin-bottom:.8rem; }
+  .box.check { border-left-color:var(--accent); background:var(--accent-soft); }
+  .box.check > .label { color: var(--accent); }
+  .box.warn { border-left-color:var(--signal); background:var(--signal-soft); }
+  .box.warn > .label { color: var(--signal); }
+  .box.tip { border-left-color:var(--caution); background:var(--caution-soft); }
+  .box.tip > .label { color: var(--caution); }
+
+  .scroller { overflow-x:auto; margin:0 0 1.4rem; border:1px solid var(--rule); border-radius:2px; background:var(--surface); max-width:var(--measure); }
+  table { border-collapse:collapse; width:100%; font-family:var(--sans); font-size:.83rem; line-height:1.45; }
+  th, td { text-align:left; padding:.55rem .8rem; border-bottom:1px solid var(--rule); vertical-align:top; }
+  thead th { font-family:var(--mono); font-size:.66rem; letter-spacing:.1em; text-transform:uppercase; font-weight:600; color:var(--ink-2); background:var(--surface-2); white-space:nowrap; }
+  tbody tr:last-child td { border-bottom:none; }
+  td:first-child { font-weight:600; color:var(--ink); }
+  td.num, th.num { font-family:var(--mono); font-variant-numeric:tabular-nums; white-space:nowrap; }
+
+  dl.gloss { max-width:var(--measure); margin:0 0 1.3rem; }
+  dl.gloss > div { display:grid; grid-template-columns:12rem 1fr; gap:.4rem 1rem; padding:.55rem 0; border-bottom:1px solid var(--rule); }
+  dl.gloss dt { font-family:var(--mono); font-size:.76rem; color:var(--accent); letter-spacing:.02em; }
+  dl.gloss dd { margin:0; color:var(--ink-2); }
+  @media (max-width:600px) { dl.gloss > div { grid-template-columns:1fr; gap:.1rem; } }
+
+  footer.end { border-top:2px solid var(--ink); padding:1.4rem 0 4rem; font-family:var(--mono); font-size:var(--step--1); color:var(--ink-3); max-width:var(--measure); }
+
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow">Build Runbook · Companion to the Architecture Review</p>
+    <h1>Building the new easystep.pl, step by step</h1>
+    <p class="dek">Every command, every file, every check — in the order you should do them. Tick the boxes as you go; your progress is saved in this browser.</p>
+    <div class="colophon">
+      <span><b>Stack</b> Astro · TypeScript · Tailwind · Cloudflare</span>
+      <span><b>Total effort</b> ~40–70 hours</span>
+      <span><b>Calendar time</b> 5–7 weeks of evenings</span>
+      <span><b>Risk to the live site</b> zero until Part 11</span>
+    </div>
+  </header>
+
+  <div class="progress-bar">
+    <div class="progress-inner">
+      <span id="pct">0%</span>
+      <span class="track"><span class="fill" id="fill"></span></span>
+      <span id="count">0 / 0 steps</span>
+      <button class="reset-btn" id="reset" type="button">Reset</button>
+    </div>
+  </div>
+
+  <div class="cols">
+
+    <nav class="toc" aria-label="Contents">
+      <h2>Parts</h2>
+      <ol>
+        <li><a href="#p0"><span>00</span> Read this first</a></li>
+        <li><a href="#p1"><span>01</span> Safety first</a></li>
+        <li><a href="#p2"><span>02</span> Install your tools</a></li>
+        <li><a href="#p3"><span>03</span> Create the project</a></li>
+        <li><a href="#p4"><span>04</span> Get it live (empty)</a></li>
+        <li><a href="#p5"><span>05</span> Content structure</a></li>
+        <li><a href="#p6"><span>06</span> Prepare the photos</a></li>
+        <li><a href="#p7"><span>07</span> Build the pages</a></li>
+        <li><a href="#p8"><span>08</span> SEO &amp; Google</a></li>
+        <li><a href="#p9"><span>09</span> Contact form</a></li>
+        <li><a href="#p10"><span>10</span> Automatic checks</a></li>
+        <li><a href="#p11"><span>11</span> Move DNS (site unchanged)</a></li>
+        <li><a href="#p12"><span>12</span> Go live</a></li>
+        <li><a href="#p13"><span>13</span> First month</a></li>
+        <li><a href="#p14"><span>14</span> Reusable template</a></li>
+        <li><a href="#gloss"><span>—</span> Glossary</a></li>
+        <li><a href="#help"><span>—</span> When it breaks</a></li>
+      </ol>
+    </nav>
+
+    <article>
+
+<!-- ═══════════════ PART 0 ═══════════════ -->
+<section class="part" id="p0">
+  <h2 class="part-h"><span class="num">Part 00</span>Read this first</h2>
+
+  <p class="part-goal">Three things about how this document works, and one correction to the architecture review.</p>
+
+  <h3>How to use this</h3>
+  <ul>
+    <li><strong>Do the parts in order.</strong> Each one assumes the previous one worked.</li>
+    <li><strong>Tick the checkboxes.</strong> Progress saves automatically in this browser, so you can close the page and come back.</li>
+    <li><strong>Green "Check" boxes are stop signs.</strong> Do not move on until what they describe actually happened on your screen. If it did not, something is wrong and continuing will make it harder to find.</li>
+    <li><strong>Every command block shows what you type.</strong> Type it (or paste it) into the terminal, press Enter, wait.</li>
+    <li><strong>You will not break the live site.</strong> easystep.pl keeps working exactly as it does today until <strong>Part 12</strong>. There is no deadline and no pressure.</li>
+  </ul>
+
+  <div class="box warn">
+    <span class="label">Correction to the architecture review</span>
+    <p>In §14 of the review I gave you two cutover options and recommended <em>Path A</em> — leave DNS at cyberfolks, just change the A record. <strong>Path A does not work with Cloudflare hosting.</strong> I checked the Cloudflare documentation: attaching a custom domain to a Worker requires the domain's DNS zone to be managed by Cloudflare. You cannot point an outside A record at a Worker.</p>
+    <p>So DNS must move to Cloudflare. That is fine, and this runbook makes it <em>safer</em> than the original plan by splitting the migration into two separate events that you verify independently:</p>
+    <ul>
+      <li><strong>Part 11 — move DNS only.</strong> The A records still point at cyberfolks, so the old WordPress site stays live and mail keeps flowing. If email survives this, the scary part is done.</li>
+      <li><strong>Part 12 — flip the site.</strong> A week later, once DNS has been boring for days, you attach the domain to the new site. This step cannot touch email, because email records are not involved.</li>
+    </ul>
+    <p>Two small risks you can each verify, instead of one big one you cannot.</p>
+  </div>
+
+  <h3>What you are building</h3>
+  <div class="term">
+    <div class="cap">The finished workflow</div>
+<pre><code>You edit a file on your computer
+        ↓  git push
+GitHub  (stores your code and its full history)
+        ↓  automatically
+Cloudflare  (builds the site, then serves it worldwide)
+        ↓
+easystep.pl  — live, about 90 seconds later</code></pre>
+  </div>
+  <p>No FTP. No uploading files. No control panel. No plugins to update. If you have never worked this way, the first time you see it happen is genuinely satisfying — which is why Part 4 makes it happen before you write any real content.</p>
+</section>
+
+<!-- ═══════════════ PART 1 ═══════════════ -->
+<section class="part" id="p1">
+  <h2 class="part-h"><span class="num">Part 01</span>Safety first</h2>
+  <p class="part-meta"><span>Time: ~1 hour</span><span>Do this before anything else</span></p>
+  <p class="part-goal">Nothing in this project is dangerous except losing your photographs. Everything else is recoverable. Spend an hour making sure it stays that way.</p>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">1.1 — Back up your photo originals, twice</span></label>
+    <p>Find every original photo of your finished work — camera files, phone files, whatever exists. Copy them to <strong>two separate places</strong>, at least one of which is not in your house. An external drive plus Google Drive is fine. A second folder on the same laptop is not.</p>
+    <p>These staircases are installed in other people's homes. If the files are gone, they are gone forever. This is the only genuinely irreversible risk in the entire project.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">1.2 — Download all images from the current WordPress site</span></label>
+    <p>Log into your WordPress admin. Go to <strong>Tools → Export</strong> and export "All content" — that gives you an XML file of your text. For the images, use your hosting file manager (or FTP) to download the whole <code>wp-content/uploads</code> folder.</p>
+    <p>Keep this even if you already have originals. It tells you which photos are currently published, and in what order.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">1.3 — Screenshot how your Gmail is connected</span></label>
+    <p>Open Gmail → click the gear icon → <strong>See all settings</strong> → <strong>Accounts and Import</strong> tab.</p>
+    <p>Take a screenshot of the whole page. You are looking for two sections:</p>
+    <ul>
+      <li><strong>"Check mail from other accounts"</strong> — if <code>schody@easystep.pl</code> is listed, Gmail is fetching mail from the cyberfolks server.</li>
+      <li><strong>"Send mail as"</strong> — click <em>edit info</em> next to <code>schody@easystep.pl</code> and screenshot the SMTP server name, port and username too.</li>
+    </ul>
+    <p>Save these screenshots somewhere you will find them. This is your recovery documentation, and it costs you two minutes.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">1.4 — Export your DNS zone from cyberfolks</span></label>
+    <p>Log into the cyberfolks panel, find the DNS records editor for easystep.pl, and copy <strong>every single record</strong> into a text file. Name, type, value, TTL, priority. All of them, including ones you do not recognise.</p>
+    <p>For reference, here is what I measured on your live domain — your export should contain at least these:</p>
+    <div class="term">
+      <div class="cap">easystep.pl — verified live, August 2026</div>
+<pre><code>NS     easystep.pl        ns1.cyberfolks.pl / ns2 / ns3
+A      easystep.pl        195.78.67.56
+A      www                195.78.67.56
+A      mail               195.78.67.56
+MX     easystep.pl        10 mail.easystep.pl
+TXT    easystep.pl        v=spf1 a mx include:_spf.cyberfolks.pl -all
+TXT    _dmarc             v=DMARC1; p=none; sp=none</code></pre>
+    </div>
+    <p>If your panel shows records that are <em>not</em> in that list, they matter — copy them too. This file is what lets you undo everything in Part 11.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">1.5 — Record where you are starting from</span></label>
+    <p>You will want proof later that the rebuild helped. Two minutes of work now:</p>
+    <ul>
+      <li>Open <a href="https://pagespeed.web.dev">pagespeed.web.dev</a>, test <code>https://easystep.pl</code> on <strong>Mobile</strong>, screenshot the scores.</li>
+      <li>If you have Google Search Console set up, screenshot the last 3 months of clicks and impressions. If you do not have it, set it up now — it is free and you will need it in Part 13 anyway.</li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">1.6 — List every page on the current site</span></label>
+    <p>Download the free version of <a href="https://www.screamingfrog.co.uk/seo-spider/">Screaming Frog SEO Spider</a> (free up to 500 pages — you have far fewer). Enter <code>https://easystep.pl</code>, click Start, wait, then <strong>Export</strong> the URL list to a spreadsheet.</p>
+    <p>Keep this file. In Part 12 you will check that every old address either still works or redirects somewhere sensible. Miss this and Google quietly loses track of your site.</p>
+  </div>
+
+  <div class="box check">
+    <span class="label">Check before continuing</span>
+    <p>You have: photos backed up in two places · a WordPress export · Gmail screenshots · a DNS text file · a PageSpeed screenshot · a spreadsheet of URLs. All six. If any are missing, do them now — every one of them is cheap today and expensive later.</p>
+  </div>
+</section>
+
+<!-- ═══════════════ PART 2 ═══════════════ -->
+<section class="part" id="p2">
+  <h2 class="part-h"><span class="num">Part 02</span>Install your tools</h2>
+  <p class="part-meta"><span>Time: ~1 hour</span><span>One time only</span></p>
+  <p class="part-goal">Four programs and two free accounts. You have Docker and CI experience, so most of this will feel familiar — Node is just another runtime, npm is just another package manager.</p>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">2.1 — Install Node.js</span></label>
+    <p>Node.js runs JavaScript outside a browser. It is what builds your site. Download the <strong>LTS</strong> version from <a href="https://nodejs.org">nodejs.org</a> and install it with all the default options.</p>
+    <p>Then open <strong>PowerShell</strong> (press the Windows key, type "powershell", press Enter) and check it worked:</p>
+    <div class="term"><div class="cap">Type this</div><pre><code>node -v
+npm -v</code></pre></div>
+    <div class="box check">
+      <span class="label">You should see</span>
+      <p>Two version numbers, something like <code>v22.14.0</code> and <code>10.9.2</code>. The first number must be <strong>22 or higher</strong>. If PowerShell says "not recognized", close it, open a new one, and try again — the installer only updates the PATH for new windows.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">2.2 — Install Git</span></label>
+    <p>Git tracks every change to your files, forever. It is also how your site gets deployed. Download from <a href="https://git-scm.com/download/win">git-scm.com</a>, install with defaults.</p>
+    <div class="term"><div class="cap">Type this</div><pre><code>git --version
+git config --global user.name "Pawel Szczurek"
+git config --global user.email "twoj@email.pl"</code></pre></div>
+    <p>Use the email address you will register on GitHub with. Those last two lines just tell Git whose name to put on your changes.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">2.3 — Install VS Code and two extensions</span></label>
+    <p>Download <a href="https://code.visualstudio.com">VS Code</a>, install it. Then open it, click the Extensions icon in the left bar (four squares), and install:</p>
+    <ul>
+      <li><strong>Astro</strong> (publisher: astro.build) — syntax highlighting and error checking for <code>.astro</code> files</li>
+      <li><strong>Tailwind CSS IntelliSense</strong> — autocompletes the styling classes</li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">2.4 — Create a GitHub account</span></label>
+    <p>Sign up free at <a href="https://github.com">github.com</a>. This is where your code lives. Turn on two-factor authentication when it asks — this account will eventually control your website, so treat it like a bank login.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">2.5 — Create a Cloudflare account</span></label>
+    <p>Sign up free at <a href="https://dash.cloudflare.com/sign-up">dash.cloudflare.com</a>. Do <strong>not</strong> add your domain yet — that happens in Part 11, deliberately, when you are ready. Turn on two-factor authentication here as well.</p>
+  </div>
+
+  <div class="box tip">
+    <span class="label">Optional, but genuinely worth it</span>
+    <p>Install <strong>Claude Code</strong>, <strong>Cursor</strong> or <strong>GitHub Copilot</strong> now rather than later. You will be writing unfamiliar code, and having an assistant that can read your whole project and explain what a file does is the difference between a frustrating month and an enjoyable one. In Part 3 you will add a <code>CLAUDE.md</code> file that makes their output noticeably better.</p>
+  </div>
+</section>
+
+<!-- ═══════════════ PART 3 ═══════════════ -->
+<section class="part" id="p3">
+  <h2 class="part-h"><span class="num">Part 03</span>Create the project</h2>
+  <p class="part-meta"><span>Time: ~45 minutes</span></p>
+  <p class="part-goal">Generate an empty Astro site, add styling and a sitemap, and put it on GitHub.</p>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">3.1 — Create the Astro project</span></label>
+    <p>In PowerShell, move to where you keep projects, then run the creator:</p>
+    <div class="term"><div class="cap">Type this</div><pre><code>cd C:\Users\Dell\Desktop\CLAUDE-WORKSPACE\EASYSTEP
+npm create astro@latest easystep</code></pre></div>
+    <p>It asks a few questions. Answer them like this:</p>
+    <div class="scroller"><table>
+      <thead><tr><th>Question</th><th>Your answer</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>How would you like to start?</td><td>A basic, minimal starter</td><td>You want to understand every file. Templates hide things</td></tr>
+        <tr><td>Install dependencies?</td><td>Yes</td><td>Downloads the packages Astro needs</td></tr>
+        <tr><td>Initialize a new git repository?</td><td>Yes</td><td>Starts tracking history immediately</td></tr>
+        <tr><td>How strict should TypeScript be?</td><td>Strict</td><td>Catches more mistakes before they reach the browser. Familiar from Java</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">3.2 — Run it and look at it</span></label>
+    <div class="term"><div class="cap">Type this</div><pre><code>cd easystep
+npm run dev</code></pre></div>
+    <div class="box check">
+      <span class="label">You should see</span>
+      <p>A message with a local address, normally <code>http://localhost:4321/</code>. Open it in a browser and you get a plain "Astro" page. Leave this running while you work — it rebuilds automatically every time you save a file. To stop it, click in PowerShell and press <strong>Ctrl+C</strong>.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">3.3 — Add Tailwind and the sitemap generator</span></label>
+    <p>Stop the dev server (Ctrl+C), then run both installers. Each one asks for confirmation — answer <strong>Yes</strong> to everything.</p>
+    <div class="term"><div class="cap">Type this</div><pre><code>npx astro add tailwind
+npx astro add sitemap</code></pre></div>
+    <p><strong>Tailwind</strong> is how you will style everything — you write classes like <code>text-lg font-bold</code> directly in your HTML instead of maintaining a separate stylesheet. <strong>Sitemap</strong> automatically generates the file Google uses to find all your pages.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">3.4 — Configure the site address</span></label>
+    <p>The sitemap needs to know your final web address. Open <code>astro.config.mjs</code> in VS Code and make it look exactly like this:</p>
+    <div class="file"><div class="cap">astro.config.mjs</div>
+<pre><code>import { defineConfig } from 'astro/config';
+import tailwindcss from '@tailwindcss/vite';
+import sitemap from '@astrojs/sitemap';
+
+export default defineConfig({
+  site: 'https://easystep.pl',
+  integrations: [sitemap()],
+  vite: {
+    plugins: [tailwindcss()],
+  },
+  image: {
+    responsiveStyles: true,
+  },
+});</code></pre></div>
+    <p>The <code>image.responsiveStyles</code> line tells Astro to add the CSS that makes optimised images resize properly inside their container. You will use it constantly in Part 7.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">3.5 — Write a CLAUDE.md file</span></label>
+    <p>This one file makes every AI assistant meaningfully better on this project, because it stops them guessing your conventions. Create <code>CLAUDE.md</code> in the project root:</p>
+    <div class="file"><div class="cap">CLAUDE.md</div>
+<pre><code># EasyStep — project conventions
+
+Website for a Polish carpentry business (staircases). Image-heavy portfolio.
+This repo is also the base for a reusable client-website template.
+
+## Stack
+- Astro 6, static output only. No SSR, no adapter.
+- TypeScript strict. Tailwind CSS v4.
+- Content: Markdown in src/content/, validated by Zod schemas.
+- Hosting: Cloudflare Workers static assets.
+
+## Rules
+- Ship zero JavaScript unless a feature genuinely needs it.
+  Prefer plain HTML/CSS. If a component must be interactive,
+  use a React island with client:visible — never client:load.
+- All images go through astro:assets (Image or Picture). Never a raw <img>.
+- Exactly ONE image per page may be eager/high priority: the hero.
+  Everything else is loading="lazy".
+- Every image needs real alt text in Polish. The content schema enforces this.
+- Site language is Polish. UI text, content and alt text are all Polish.
+- No new npm dependencies without a clear reason. Fewer deps = less maintenance.
+
+## Structure
+- src/content/projects/*.md   — one file per completed staircase
+- src/assets/projects/&lt;slug&gt;/ — photos for that project
+- src/components/             — reusable .astro components
+- src/layouts/                — page shells
+</code></pre></div>
+    <p>If you use Cursor instead, save the same text as <code>.cursorrules</code>. If you use both, keep both — they are only a few lines.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">3.6 — Save your first commit</span></label>
+    <p>A <em>commit</em> is a saved checkpoint you can always return to.</p>
+    <div class="term"><div class="cap">Type this</div><pre><code>git add .
+git commit -m "chore: astro + tailwind + sitemap setup"</code></pre></div>
+    <div class="box check">
+      <span class="label">You should see</span>
+      <p>A line like <code>[main a1b2c3d] chore: astro + tailwind + sitemap setup</code> followed by a count of files changed. If Git complains it does not know who you are, go back to step 2.2.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">3.7 — Push it to GitHub</span></label>
+    <p>On <a href="https://github.com/new">github.com/new</a>, create a repository named <code>easystep</code>. Choose <strong>Private</strong>. <strong>Do not</strong> tick "Add a README" or any other initialisation option — you need it completely empty.</p>
+    <p>GitHub then shows you a page of commands. Use these (replace <code>YOURNAME</code>):</p>
+    <div class="term"><div class="cap">Type this</div><pre><code>git remote add origin https://github.com/YOURNAME/easystep.git
+git branch -M main
+git push -u origin main</code></pre></div>
+    <div class="box check">
+      <span class="label">You should see</span>
+      <p>A browser window opens asking you to sign in to GitHub. Approve it. Back in PowerShell, upload progress, then <code>branch 'main' set up to track 'origin/main'</code>. Refresh the GitHub page — your files are there.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ PART 4 ═══════════════ -->
+<section class="part" id="p4">
+  <h2 class="part-h"><span class="num">Part 04</span>Get it live — before you build anything</h2>
+  <p class="part-meta"><span>Time: ~45 minutes</span><span>The most important part</span></p>
+  <p class="part-goal">Connect GitHub to Cloudflare so that pushing code publishes the site. Do this while the site is still empty — if something is wrong with the pipeline, you want to find out now, not in six weeks with a finished site in your hands.</p>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">4.1 — Connect the repository to Cloudflare</span></label>
+    <p>In the Cloudflare dashboard: <strong>Compute → Workers &amp; Pages → Create → Import a repository</strong>. Authorise Cloudflare to read your GitHub account, then pick <code>easystep</code>.</p>
+    <p>Set the build configuration to exactly this:</p>
+    <div class="scroller"><table>
+      <thead><tr><th>Setting</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>Project name</td><td class="num">easystep</td></tr>
+        <tr><td>Production branch</td><td class="num">main</td></tr>
+        <tr><td>Build command</td><td class="num">npx astro build</td></tr>
+        <tr><td>Build output directory</td><td class="num">dist</td></tr>
+      </tbody>
+    </table></div>
+    <p>Click <strong>Save and Deploy</strong> and watch the log scroll.</p>
+    <div class="box check">
+      <span class="label">You should see</span>
+      <p>The build finishes with "Success" and gives you an address like <code>https://easystep.<em>something</em>.workers.dev</code>. Open it. You get the same plain Astro page you saw locally — but now it is on the public internet, served from Cloudflare's network.</p>
+      <p>This URL is your working site for the next several weeks. It is real HTTPS, it is fast, and nobody will find it. Use it to check your work on a real phone.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">4.2 — Prove the loop works</span></label>
+    <p>Open <code>src/pages/index.astro</code> in VS Code and change the heading text to anything — <code>&lt;h1&gt;EasyStep&lt;/h1&gt;</code>. Save. Then:</p>
+    <div class="term"><div class="cap">Type this</div><pre><code>git add .
+git commit -m "test: verify the deploy pipeline"
+git push</code></pre></div>
+    <div class="box check">
+      <span class="label">You should see</span>
+      <p>Within about 90 seconds, the workers.dev URL shows your new text. In the Cloudflare dashboard you can watch the build happen live.</p>
+      <p><strong>This is the whole deployment story.</strong> From here to the end of the project, "publish my changes" means those three commands. There is nothing else to learn about deploying.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">4.3 — Learn the branch workflow</span></label>
+    <p>Pushing straight to <code>main</code> publishes immediately. That is fine now, but once the site is live you want a preview first. Practise the safer pattern once:</p>
+    <div class="term"><div class="cap">Type this</div><pre><code>git checkout -b test-branch
+git commit --allow-empty -m "test: preview deployment"
+git push -u origin test-branch</code></pre></div>
+    <p>In Cloudflare, this branch gets its own separate preview URL. Once you have seen it, clean up:</p>
+    <div class="term"><div class="cap">Type this</div><pre><code>git checkout main
+git branch -D test-branch
+git push origin --delete test-branch</code></pre></div>
+    <p>From Part 12 onward, work on branches and merge to <code>main</code> only when the preview looks right.</p>
+  </div>
+</section>
+
+<!-- ═══════════════ PART 5 ═══════════════ -->
+<section class="part" id="p5">
+  <h2 class="part-h"><span class="num">Part 05</span>Set up the content structure</h2>
+  <p class="part-meta"><span>Time: ~1 hour</span></p>
+  <p class="part-goal">Define what a "project" is, in a way the computer can check. This is where your QA instincts pay off: a project entry missing its alt text will fail the build, not quietly ship broken.</p>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">5.1 — Create the folders</span></label>
+    <div class="term"><div class="cap">Type this</div><pre><code>mkdir src\content\projects
+mkdir src\assets\projects</code></pre></div>
+    <p>Markdown text goes in the first, photos in the second. Keeping them apart means your URLs stay clean.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">5.2 — Define the content schema</span></label>
+    <p>Create <code>src/content.config.ts</code> (note: in the <code>src</code> folder, <em>not</em> inside <code>content</code>):</p>
+    <div class="file"><div class="cap">src/content.config.ts</div>
+<pre><code>import { defineCollection, z } from 'astro:content';
+import { glob } from 'astro/loaders';
+
+const projects = defineCollection({
+  loader: glob({ base: './src/content/projects', pattern: '**/*.md' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      description: z.string().min(50).max(300),
+      date: z.coerce.date(),
+      location: z.string(),
+      category: z.enum(['schody-drewniane', 'schody-dywanowe', 'balustrady', 'inne']),
+      material: z.string(),
+      cover: image(),
+      coverAlt: z.string().min(15),
+      gallery: z
+        .array(
+          z.object({
+            src: image(),
+            alt: z.string().min(15),
+          })
+        )
+        .default([]),
+      featured: z.boolean().default(false),
+    }),
+});
+
+export const collections = { projects };</code></pre></div>
+    <p>Read that as a contract. Every project file must have a title, a description between 50 and 300 characters, a date, a location, one of four categories, a material, a cover photo, and alt text of at least 15 characters for every single image. <code>image()</code> means "this must be a real file that exists" — a typo in a filename fails the build.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">5.3 — Write your first project entry</span></label>
+    <p>Create <code>src/content/projects/dab-krakow.md</code>. The filename becomes the web address, so use lowercase, hyphens, no Polish characters:</p>
+    <div class="file"><div class="cap">src/content/projects/dab-krakow.md</div>
+<pre><code>---
+title: "Schody dębowe policzkowe — dom jednorodzinny"
+description: "Schody policzkowe z litego dębu z balustradą ze stali nierdzewnej.
+  Stopnie olejowane na kolor naturalny, montaż na konstrukcji betonowej."
+date: 2025-09-15
+location: "Kraków"
+category: "schody-drewniane"
+material: "Dąb lity, olej naturalny"
+cover: "../../assets/projects/dab-krakow/cover.jpg"
+coverAlt: "Schody dębowe z balustradą ze stali nierdzewnej w jasnym salonie"
+gallery:
+  - src: "../../assets/projects/dab-krakow/detal-stopnia.jpg"
+    alt: "Zbliżenie na krawędź stopnia dębowego i połączenie z policzkiem"
+  - src: "../../assets/projects/dab-krakow/balustrada.jpg"
+    alt: "Balustrada ze stali nierdzewnej zamocowana do policzka schodów"
+featured: true
+---
+
+Realizacja obejmowała wykonanie i montaż schodów policzkowych z litego dębu.
+Konstrukcja betonowa została obłożona stopniami o grubości 40 mm.
+
+Wykończenie olejem naturalnym podkreśla rysunek słojów i pozostaje
+odnawialne — po latach wystarczy przetrzeć powierzchnię i nałożyć nową warstwę.</code></pre></div>
+    <div class="box tip">
+      <span class="label">About that <code>../../</code> in the paths</span>
+      <p>Image paths are relative to the Markdown file. The file sits in <code>src/content/projects/</code>, so <code>../../</code> climbs back up to <code>src/</code>, and then <code>assets/projects/...</code> goes down into your photos. It looks awkward the first time and then you stop noticing it.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">5.4 — Watch the schema catch a mistake (do this on purpose)</span></label>
+    <p>Create the photo folder and drop in three photos with those exact names:</p>
+    <div class="term"><div class="cap">Type this</div><pre><code>mkdir src\assets\projects\dab-krakow</code></pre></div>
+    <p>Now run the checker:</p>
+    <div class="term"><div class="cap">Type this</div><pre><code>npx astro check</code></pre></div>
+    <div class="box check">
+      <span class="label">You should see</span>
+      <p>If the photos are not there yet: an error naming the missing file. <strong>That is the point.</strong> Add the photos, run it again, and the error goes away.</p>
+      <p>Try deliberately shortening a <code>coverAlt</code> to three characters and run it again — it fails. Your content now has automated tests. No WordPress site has this.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">5.5 — Commit</span></label>
+    <div class="term"><div class="cap">Type this</div><pre><code>git add .
+git commit -m "feat: content schema and first project entry"
+git push</code></pre></div>
+  </div>
+</section>
+
+<!-- ═══════════════ PART 6 ═══════════════ -->
+<section class="part" id="p6">
+  <h2 class="part-h"><span class="num">Part 06</span>Prepare the photos</h2>
+  <p class="part-meta"><span>Time: 2–4 hours</span><span>Highest impact in the whole project</span></p>
+  <p class="part-goal">Your photographs are what sell staircases. This part is not technical and it matters more than every technical decision combined.</p>
+
+  <div class="box tip">
+    <span class="label">Be honest with yourself first</span>
+    <p>Look at your current photos on a phone screen. Are they sharp, well-lit, and consistent? If several were taken on a phone in a dim hallway, <strong>stop and book a photographer</strong> before continuing. Half a day with someone who shoots interiors costs roughly 1,500–3,000 PLN and will do more for your enquiries than anything else in this document. A beautiful site wrapped around mediocre photos still looks mediocre.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">6.1 — Choose 8 to 15 projects. No more</span></label>
+    <p>Pick your best work, not all of it. Fifteen strong projects beat forty mixed ones — visitors judge you by the weakest photo they see, not the average. For each, aim for one hero shot plus three to six detail shots.</p>
+    <p>For staircases specifically, detail shots convert better than wide room shots: the edge of a tread, a handrail termination, a joint, the grain of the finish. That is where your craftsmanship is visible.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">6.2 — Resize everything to a consistent maximum</span></label>
+    <p>Use <a href="https://www.xnview.com/en/xnconvert/">XnConvert</a> (free, batch processing). Settings:</p>
+    <ul>
+      <li><strong>Resize:</strong> longest side <strong>2560 px</strong>, do not enlarge smaller images</li>
+      <li><strong>Format:</strong> JPEG, quality <strong>82</strong></li>
+      <li><strong>Metadata:</strong> strip GPS and camera data (you do not want customers' home coordinates in your repository)</li>
+    </ul>
+    <p>Each file should land around 300–600 KB. Astro generates every smaller size automatically at build time, so 2560 px is your master, not what visitors download.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">6.3 — Name files descriptively, in plain ASCII</span></label>
+    <p>No spaces, no Polish characters, no <code>IMG_4471.jpg</code>. Filenames are read by Google and by you in six months.</p>
+    <div class="term"><div class="cap">Naming pattern</div><pre><code>src/assets/projects/dab-krakow/
+    cover.jpg
+    detal-stopnia.jpg
+    balustrada.jpg
+    widok-z-gory.jpg</code></pre></div>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">6.4 — Write a Markdown file for each project</span></label>
+    <p>Copy the file from step 5.3 and adapt it. Write real Polish descriptions — material, technique, what made the job interesting. This is the text Google reads and the text customers use to judge whether you understand your craft.</p>
+    <p>Write genuine alt text, not keyword stuffing. "Schody dębowe z balustradą ze stali nierdzewnej" describes what is actually in the photo. That serves blind visitors and Google equally.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">6.5 — Verify and commit</span></label>
+    <div class="term"><div class="cap">Type this</div><pre><code>npx astro check
+git add .
+git commit -m "content: add project photos and entries"
+git push</code></pre></div>
+    <div class="box check">
+      <span class="label">You should see</span>
+      <p><code>0 errors</code> from astro check. If there are errors, they will name the exact file and field — fix them before pushing.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ PART 7 ═══════════════ -->
+<section class="part" id="p7">
+  <h2 class="part-h"><span class="num">Part 07</span>Build the pages</h2>
+  <p class="part-meta"><span>Time: 2–3 weeks of evenings</span><span>The bulk of the work</span></p>
+  <p class="part-goal">Six pages. Build them in this order — each one teaches you what you need for the next.</p>
+
+  <div class="scroller"><table>
+    <thead><tr><th>Page</th><th>File</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td>Home</td><td class="num">src/pages/index.astro</td><td>Who you are, best photos, phone number</td></tr>
+      <tr><td>Realizacje</td><td class="num">src/pages/realizacje/index.astro</td><td>Grid of all projects</td></tr>
+      <tr><td>Project detail</td><td class="num">src/pages/realizacje/[...slug].astro</td><td>One page per project, generated automatically</td></tr>
+      <tr><td>Usługi</td><td class="num">src/pages/uslugi.astro</td><td>What you make</td></tr>
+      <tr><td>O nas</td><td class="num">src/pages/o-nas.astro</td><td>Workshop, experience, trust</td></tr>
+      <tr><td>Kontakt</td><td class="num">src/pages/kontakt.astro</td><td>Phone, email, form, company data</td></tr>
+      <tr><td>Privacy</td><td class="num">src/pages/polityka-prywatnosci.astro</td><td>Required by RODO/GDPR</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">7.1 — Build the base layout</span></label>
+    <p>A layout is the shell every page sits inside — the <code>&lt;head&gt;</code>, header, footer. Create <code>src/layouts/Base.astro</code>:</p>
+    <div class="file"><div class="cap">src/layouts/Base.astro</div>
+<pre><code>---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+}
+
+const { title, description, image = '/og-default.jpg' } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+&lt;html lang="pl"&gt;
+  &lt;head&gt;
+    &lt;meta charset="utf-8" /&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1" /&gt;
+    &lt;title&gt;{title}&lt;/title&gt;
+    &lt;meta name="description" content={description} /&gt;
+    &lt;link rel="canonical" href={canonical} /&gt;
+
+    &lt;meta property="og:type" content="website" /&gt;
+    &lt;meta property="og:title" content={title} /&gt;
+    &lt;meta property="og:description" content={description} /&gt;
+    &lt;meta property="og:url" content={canonical} /&gt;
+    &lt;meta property="og:image" content={new URL(image, Astro.site)} /&gt;
+    &lt;meta property="og:locale" content="pl_PL" /&gt;
+    &lt;meta name="twitter:card" content="summary_large_image" /&gt;
+
+    &lt;link rel="sitemap" href="/sitemap-index.xml" /&gt;
+  &lt;/head&gt;
+  &lt;body class="bg-stone-50 text-stone-900 antialiased"&gt;
+    &lt;a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:p-4"&gt;
+      Przejdź do treści
+    &lt;/a&gt;
+    &lt;slot name="header" /&gt;
+    &lt;main id="main"&gt;
+      &lt;slot /&gt;
+    &lt;/main&gt;
+    &lt;slot name="footer" /&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+    <p><code>&lt;slot /&gt;</code> is where each page's own content gets inserted. The <code>sr-only</code> skip link at the top is for keyboard and screen-reader users — invisible until focused, and it costs you one line.</p>
+    <div class="box tip">
+      <span class="label">One file you need to create</span>
+      <p>That layout references <code>/og-default.jpg</code> — the image shown when someone shares your site on Facebook or WhatsApp. Export one of your best staircase photos at exactly <strong>1200 × 630 pixels</strong> and save it as <code>public/og-default.jpg</code>. Anything in <code>public/</code> is served at the root, so that path just works.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">7.2 — Learn the two image components</span></label>
+    <p>These two patterns cover every image on the site. Learn them once and reuse forever.</p>
+    <div class="file"><div class="cap">The hero image — ONE per page, loads immediately</div>
+<pre><code>---
+import { Image } from 'astro:assets';
+import hero from '../assets/hero.jpg';
+---
+
+&lt;Image
+  src={hero}
+  alt="Schody dębowe w nowoczesnym wnętrzu"
+  layout="full-width"
+  loading="eager"
+  fetchpriority="high"
+  class="w-full h-[60vh] object-cover"
+/&gt;</code></pre></div>
+    <div class="file"><div class="cap">Every other image — modern formats, loads when scrolled to</div>
+<pre><code>---
+import { Picture } from 'astro:assets';
+---
+
+&lt;Picture
+  src={project.data.cover}
+  alt={project.data.coverAlt}
+  formats={['avif', 'webp']}
+  fallbackFormat="jpg"
+  layout="constrained"
+  width={800}
+  loading="lazy"
+  decoding="async"
+  class="w-full rounded"
+/&gt;</code></pre></div>
+    <div class="box warn">
+      <span class="label">The rule that decides your speed score</span>
+      <p><strong>Exactly one image per page</strong> may use <code>loading="eager"</code> and <code>fetchpriority="high"</code>. Every other image on that page must be <code>loading="lazy"</code>.</p>
+      <p>If you mark several images as high priority they compete for bandwidth and all of them arrive slower. This single rule is most of the difference between passing and failing Google's 2.0-second loading target. Never use a plain <code>&lt;img&gt;</code> tag — it skips optimisation entirely.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">7.3 — Build the project listing page</span></label>
+    <div class="file"><div class="cap">src/pages/realizacje/index.astro</div>
+<pre><code>---
+import { getCollection } from 'astro:content';
+import { Picture } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+
+const projects = (await getCollection('projects')).sort(
+  (a, b) =&gt; b.data.date.valueOf() - a.data.date.valueOf()
+);
+---
+
+&lt;Base
+  title="Realizacje — EasyStep"
+  description="Zobacz nasze wykonane schody drewniane, dywanowe i balustrady."
+&gt;
+  &lt;section class="mx-auto max-w-6xl px-4 py-16"&gt;
+    &lt;h1 class="text-4xl font-semibold mb-10"&gt;Nasze realizacje&lt;/h1&gt;
+
+    &lt;div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3"&gt;
+      {projects.map((project) =&gt; (
+        &lt;a href={`/realizacje/${project.id}/`} class="group block"&gt;
+          &lt;Picture
+            src={project.data.cover}
+            alt={project.data.coverAlt}
+            formats={['avif', 'webp']}
+            fallbackFormat="jpg"
+            layout="constrained"
+            width={600}
+            loading="lazy"
+            decoding="async"
+            class="w-full aspect-[4/3] object-cover rounded
+                   transition-opacity group-hover:opacity-90"
+          /&gt;
+          &lt;h2 class="mt-3 text-lg font-medium"&gt;{project.data.title}&lt;/h2&gt;
+          &lt;p class="text-sm text-stone-600"&gt;{project.data.location}&lt;/p&gt;
+        &lt;/a&gt;
+      ))}
+    &lt;/div&gt;
+  &lt;/section&gt;
+&lt;/Base&gt;</code></pre></div>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">7.4 — Build the project detail page</span></label>
+    <p>One file generates a page for every project automatically. The <code>[...slug]</code> in the filename means "this part of the address is variable".</p>
+    <div class="file"><div class="cap">src/pages/realizacje/[...slug].astro</div>
+<pre><code>---
+import { getCollection, render } from 'astro:content';
+import { Image, Picture } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) =&gt; ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+---
+
+&lt;Base title={`${project.data.title} — EasyStep`}
+      description={project.data.description}&gt;
+  &lt;article class="mx-auto max-w-4xl px-4 py-16"&gt;
+    &lt;h1 class="text-4xl font-semibold mb-2"&gt;{project.data.title}&lt;/h1&gt;
+    &lt;p class="text-stone-600 mb-8"&gt;
+      {project.data.location} · {project.data.material}
+    &lt;/p&gt;
+
+    &lt;Image
+      src={project.data.cover}
+      alt={project.data.coverAlt}
+      layout="constrained"
+      width={1200}
+      loading="eager"
+      fetchpriority="high"
+      class="w-full rounded mb-10"
+    /&gt;
+
+    &lt;div class="prose prose-stone max-w-none mb-12"&gt;
+      &lt;Content /&gt;
+    &lt;/div&gt;
+
+    &lt;div class="grid gap-6 sm:grid-cols-2"&gt;
+      {project.data.gallery.map((photo) =&gt; (
+        &lt;Picture
+          src={photo.src}
+          alt={photo.alt}
+          formats={['avif', 'webp']}
+          fallbackFormat="jpg"
+          layout="constrained"
+          width={700}
+          loading="lazy"
+          decoding="async"
+          class="w-full rounded"
+        /&gt;
+      ))}
+    &lt;/div&gt;
+  &lt;/article&gt;
+&lt;/Base&gt;</code></pre></div>
+    <div class="box check">
+      <span class="label">You should see</span>
+      <p>Run <code>npm run dev</code> and visit <code>http://localhost:4321/realizacje/</code>. Your projects appear in a grid. Click one — the detail page exists, generated from your Markdown. Add another Markdown file and its page appears with no extra work. That is the payoff of the content collection.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">7.5 — Build the remaining pages, then commit</span></label>
+    <p>Home, Usługi, O nas, Kontakt, Polityka prywatności. Same layout, same image rules. This is where an AI assistant earns its subscription — describe the page you want, let it draft, then read every line before accepting it.</p>
+    <p>On the contact page, make the phone number a tap-to-call link. On a phone, one tap should start the call:</p>
+    <div class="file"><div class="cap">Tap-to-call — put this in the header of every page</div>
+<pre><code>&lt;a href="tel:+48123456789" class="font-semibold text-lg"&gt;
+  +48 123 456 789
+&lt;/a&gt;</code></pre></div>
+    <div class="term"><div class="cap">Type this when the pages are done</div><pre><code>npx astro check
+npm run build
+git add .
+git commit -m "feat: all site pages"
+git push</code></pre></div>
+  </div>
+</section>
+
+<!-- ═══════════════ PART 8 ═══════════════ -->
+<section class="part" id="p8">
+  <h2 class="part-h"><span class="num">Part 08</span>SEO and Google</h2>
+  <p class="part-meta"><span>Time: ~3 hours</span></p>
+  <p class="part-goal">Rebuild what Yoast was doing for you on WordPress. Most of this is one-time setup that then reuses on every future client site.</p>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">8.1 — Claim your Google Business Profile first</span></label>
+    <p>Before any code: go to <a href="https://business.google.com">business.google.com</a> and claim or complete your listing. Photos, opening hours, services, service area, description.</p>
+    <p>For a local trade business this is plausibly worth more enquiries than the entire website rebuild. It is free and takes an evening. Do it tonight.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">8.2 — Add robots.txt</span></label>
+    <p>Create <code>public/robots.txt</code>. Anything in <code>public/</code> is served exactly as-is:</p>
+    <div class="file"><div class="cap">public/robots.txt</div>
+<pre><code>User-agent: *
+Allow: /
+
+Sitemap: https://easystep.pl/sitemap-index.xml</code></pre></div>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">8.3 — Add structured data for local search</span></label>
+    <p>This is a block of machine-readable facts about your business. Google uses it for the local results panel, and AI search answers increasingly read it directly. Create <code>src/components/LocalBusinessSchema.astro</code>:</p>
+    <div class="file"><div class="cap">src/components/LocalBusinessSchema.astro</div>
+<pre><code>---
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'HomeAndConstructionBusiness',
+  name: 'EasyStep',
+  description: 'Producent schodów drewnianych, schodów dywanowych i balustrad.',
+  url: 'https://easystep.pl',
+  telephone: '+48123456789',
+  email: 'schody@easystep.pl',
+  image: 'https://easystep.pl/og-default.jpg',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'ul. Przykładowa 1',
+    addressLocality: 'Kraków',
+    postalCode: '30-000',
+    addressCountry: 'PL',
+  },
+  areaServed: [
+    { '@type': 'AdministrativeArea', name: 'małopolskie' },
+  ],
+  openingHoursSpecification: [
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday','Tuesday','Wednesday','Thursday','Friday'],
+      opens: '08:00',
+      closes: '16:00',
+    },
+  ],
+};
+---
+
+&lt;script type="application/ld+json" set:html={JSON.stringify(schema)} /&gt;</code></pre></div>
+    <p>Replace every placeholder with your real data, then import the component into <code>Base.astro</code> so it appears on every page.</p>
+    <div class="box warn">
+      <span class="label">This one detail decides whether it works</span>
+      <p>Your business <strong>name, address and phone number must be byte-identical</strong> in three places: this schema, the visible text on your contact page, and your Google Business Profile. Not "similar" — identical. "ul. Przykładowa 1" and "Przykładowa 1" count as different, and inconsistency measurably damages local ranking.</p>
+    </div>
+    <p>When the site is live, validate it at <a href="https://validator.schema.org">validator.schema.org</a>.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">8.4 — Add privacy-friendly analytics</span></label>
+    <p>In the Cloudflare dashboard, go to <strong>Analytics → Web Analytics</strong>, add your site, and copy the small script tag it gives you into <code>Base.astro</code> just before <code>&lt;/body&gt;</code>.</p>
+    <div class="box tip">
+      <span class="label">Why this and not Google Analytics</span>
+      <p>Cloudflare Web Analytics sets no cookies and stores no personal data, which means <strong>you do not need a cookie consent banner</strong>. Google Analytics 4 sets cookies, so it brings a banner, a RODO/GDPR assessment, and a worse experience for every visitor.</p>
+      <p>The trap to avoid: <strong>an embedded Google Map or YouTube video puts the banner back</strong>, because they set third-party cookies. On your contact page use a static map image that links out to Google Maps instead of an embedded iframe.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">8.5 — Commit</span></label>
+    <div class="term"><div class="cap">Type this</div><pre><code>git add .
+git commit -m "feat: seo, structured data, analytics"
+git push</code></pre></div>
+  </div>
+</section>
+
+<!-- ═══════════════ PART 9 ═══════════════ -->
+<section class="part" id="p9">
+  <h2 class="part-h"><span class="num">Part 09</span>Contact form</h2>
+  <p class="part-meta"><span>Time: ~2–3 hours</span><span>Slightly harder — take it slowly</span></p>
+  <p class="part-goal">A static site cannot send email by itself. You will build a tiny separate program (a "Worker") that receives the form and emails you. It is about forty lines and it costs nothing.</p>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">9.1 — Create a Resend account and verify a sending subdomain</span></label>
+    <p>Sign up free at <a href="https://resend.com">resend.com</a> (3,000 emails/month free — you will use maybe thirty). Add a domain, and <strong>use the subdomain <code>send.easystep.pl</code>, not the bare domain</strong>.</p>
+    <div class="box warn">
+      <span class="label">Why the subdomain matters</span>
+      <p>Your root domain already has an SPF record that authorises cyberfolks to send your mail. Adding a second sending service at the root risks conflicting with it and damaging the deliverability of your <em>real</em> business email. Using <code>send.easystep.pl</code> keeps the two completely separate. This is what Resend themselves recommend.</p>
+      <p>Resend gives you DNS records to add. <strong>Do not add them yet</strong> — you will add them in Part 11 when your DNS is on Cloudflare. Until then, the form will not be live, which is fine.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">9.2 — Create Turnstile keys</span></label>
+    <p>In the Cloudflare dashboard: <strong>Turnstile → Add widget</strong>. Domain: <code>easystep.pl</code>. Turnstile is Cloudflare's spam check — unlike a CAPTCHA it usually shows visitors nothing at all.</p>
+    <p>Save both keys somewhere safe. The <strong>site key</strong> is public and goes in your HTML. The <strong>secret key</strong> is private and must never be committed to Git.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">9.3 — Create the Worker project</span></label>
+    <p>Make it a separate folder <em>outside</em> your website project, so the two never interfere:</p>
+    <div class="term"><div class="cap">Type this</div><pre><code>cd C:\Users\Dell\Desktop\CLAUDE-WORKSPACE\EASYSTEP
+mkdir easystep-form
+cd easystep-form
+npm init -y
+npm install wrangler --save-dev</code></pre></div>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">9.4 — Write the Worker</span></label>
+    <div class="file"><div class="cap">easystep-form/src/index.js</div>
+<pre><code>const ALLOWED_ORIGIN = 'https://easystep.pl';
+
+const cors = {
+  'Access-Control-Allow-Origin': ALLOWED_ORIGIN,
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+};
+
+const json = (body, status = 200) =&gt;
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...cors, 'Content-Type': 'application/json' },
+  });
+
+export default {
+  async fetch(request, env) {
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { headers: cors });
+    }
+    if (request.method !== 'POST') {
+      return json({ ok: false, error: 'method' }, 405);
+    }
+
+    const data = await request.json();
+
+    // Honeypot: bots fill hidden fields, humans never see them.
+    if (data.company) return json({ ok: true });
+
+    if (!data.name || !data.email || !data.message) {
+      return json({ ok: false, error: 'missing' }, 400);
+    }
+
+    // Verify the Turnstile token.
+    const verify = await fetch(
+      'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          secret: env.TURNSTILE_SECRET,
+          response: data.token,
+        }),
+      }
+    );
+    const outcome = await verify.json();
+    if (!outcome.success) return json({ ok: false, error: 'captcha' }, 400);
+
+    // Send the email.
+    const sent = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: 'Formularz EasyStep &lt;formularz@send.easystep.pl&gt;',
+        to: ['schody@easystep.pl'],
+        reply_to: data.email,
+        subject: `Zapytanie ze strony: ${data.name}`,
+        text: [
+          `Imię i nazwisko: ${data.name}`,
+          `E-mail: ${data.email}`,
+          `Telefon: ${data.phone || '-'}`,
+          '',
+          data.message,
+        ].join('\n'),
+      }),
+    });
+
+    if (!sent.ok) return json({ ok: false, error: 'send' }, 500);
+    return json({ ok: true });
+  },
+};</code></pre></div>
+    <div class="file"><div class="cap">easystep-form/wrangler.jsonc</div>
+<pre><code>{
+  "name": "easystep-form",
+  "main": "src/index.js",
+  "compatibility_date": "2026-08-01"
+}</code></pre></div>
+    <p><code>reply_to</code> is the detail that makes this pleasant to use: when the notification arrives in Gmail, hitting Reply writes to the customer, not to yourself.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">9.5 — Store the secrets and deploy</span></label>
+    <p>Secrets are stored by Cloudflare, never in your code. Each command prompts you to paste the value:</p>
+    <div class="term"><div class="cap">Type this</div><pre><code>npx wrangler secret put RESEND_API_KEY
+npx wrangler secret put TURNSTILE_SECRET
+npx wrangler deploy</code></pre></div>
+    <div class="box check">
+      <span class="label">You should see</span>
+      <p>A browser opens to authorise Wrangler with your Cloudflare account. Then a deployment URL like <code>https://easystep-form.<em>something</em>.workers.dev</code>. Copy it — the form posts here.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">9.6 — Add the form to your contact page</span></label>
+    <p>This is the one place on the site that ships JavaScript, and that is a deliberate trade.</p>
+    <div class="file"><div class="cap">src/components/ContactForm.astro — replace both placeholder values</div>
+<pre><code>---
+const WORKER_URL = 'https://easystep-form.XXXX.workers.dev';
+const TURNSTILE_SITE_KEY = '0xAAAAAAAAAAAAAAAAA';
+---
+
+&lt;form id="contact-form" class="grid gap-4 max-w-xl"&gt;
+  &lt;label class="grid gap-1"&gt;
+    &lt;span&gt;Imię i nazwisko *&lt;/span&gt;
+    &lt;input name="name" required class="border rounded p-2" /&gt;
+  &lt;/label&gt;
+
+  &lt;label class="grid gap-1"&gt;
+    &lt;span&gt;E-mail *&lt;/span&gt;
+    &lt;input name="email" type="email" required class="border rounded p-2" /&gt;
+  &lt;/label&gt;
+
+  &lt;label class="grid gap-1"&gt;
+    &lt;span&gt;Telefon&lt;/span&gt;
+    &lt;input name="phone" type="tel" class="border rounded p-2" /&gt;
+  &lt;/label&gt;
+
+  &lt;label class="grid gap-1"&gt;
+    &lt;span&gt;Wiadomość *&lt;/span&gt;
+    &lt;textarea name="message" rows="6" required class="border rounded p-2"&gt;&lt;/textarea&gt;
+  &lt;/label&gt;
+
+  &lt;!-- Honeypot: hidden from people, irresistible to bots --&gt;
+  &lt;input name="company" tabindex="-1" autocomplete="off"
+         class="absolute -left-[9999px]" aria-hidden="true" /&gt;
+
+  &lt;div class="cf-turnstile" data-sitekey={TURNSTILE_SITE_KEY}&gt;&lt;/div&gt;
+
+  &lt;button type="submit" class="bg-stone-900 text-white rounded p-3 font-medium"&gt;
+    Wyślij zapytanie
+  &lt;/button&gt;
+
+  &lt;p id="form-status" role="status" aria-live="polite"&gt;&lt;/p&gt;
+&lt;/form&gt;
+
+&lt;script is:inline
+  src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+  async defer&gt;&lt;/script&gt;
+
+&lt;script define:vars={{ WORKER_URL }}&gt;
+  const form = document.getElementById('contact-form');
+  const status = document.getElementById('form-status');
+
+  form.addEventListener('submit', async (event) =&gt; {
+    event.preventDefault();
+    status.textContent = 'Wysyłanie…';
+
+    const formData = new FormData(form);
+    const payload = Object.fromEntries(formData);
+    payload.token = formData.get('cf-turnstile-response');
+
+    try {
+      const response = await fetch(WORKER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json();
+
+      if (result.ok) {
+        form.reset();
+        status.textContent = 'Dziękujemy. Odezwiemy się najszybciej jak to możliwe.';
+      } else {
+        status.textContent =
+          'Nie udało się wysłać wiadomości. Prosimy o kontakt telefoniczny: +48 123 456 789';
+      }
+    } catch {
+      status.textContent =
+        'Brak połączenia. Prosimy o kontakt telefoniczny: +48 123 456 789';
+    }
+  });
+&lt;/script&gt;</code></pre></div>
+    <p>Note the failure messages: they give the visitor a working alternative rather than apologising. If the form breaks, you still get the enquiry by phone.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">9.7 — Commit</span></label>
+    <div class="term"><div class="cap">Type this</div><pre><code>git add .
+git commit -m "feat: contact form via cloudflare worker"
+git push</code></pre></div>
+    <p>The form will not actually send until Part 11, because Resend needs the DNS records first. That is expected — do not spend an evening debugging it.</p>
+  </div>
+</section>
+
+<!-- ═══════════════ PART 10 ═══════════════ -->
+<section class="part" id="p10">
+  <h2 class="part-h"><span class="num">Part 10</span>Automatic quality checks</h2>
+  <p class="part-meta"><span>Time: ~2 hours</span><span>Your professional edge</span></p>
+  <p class="part-goal">Make the site test itself on every change. This is the part that stops a fast site slowly rotting, and it is the part you already understand better than most web developers.</p>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">10.1 — Set a performance budget</span></label>
+    <p>Create <code>lighthouserc.json</code> in the project root:</p>
+    <div class="file"><div class="cap">lighthouserc.json</div>
+<pre><code>{
+  "ci": {
+    "collect": {
+      "staticDistDir": "./dist",
+      "numberOfRuns": 1
+    },
+    "assert": {
+      "assertions": {
+        "categories:performance": ["error", { "minScore": 0.95 }],
+        "categories:accessibility": ["error", { "minScore": 0.95 }],
+        "categories:seo": ["error", { "minScore": 1 }],
+        "largest-contentful-paint": ["error", { "maxNumericValue": 2000 }],
+        "cumulative-layout-shift": ["error", { "maxNumericValue": 0.1 }]
+      }
+    }
+  }
+}</code></pre></div>
+    <p>That 2000 ms figure is Google's current "good" threshold for LCP, tightened from 2500 ms in the March 2026 core update. Asserting it means a change that slows the site down fails the build instead of quietly shipping.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">10.2 — Add the checks workflow</span></label>
+    <p>Create the folders and the file. This runs on every pull request:</p>
+    <div class="term"><div class="cap">Type this</div><pre><code>mkdir .github\workflows</code></pre></div>
+    <div class="file"><div class="cap">.github/workflows/checks.yml</div>
+<pre><code>name: Checks
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Astro caches processed images here. Without this, every build
+      # re-encodes every photo and takes many minutes.
+      - name: Cache processed images
+        uses: actions/cache@v4
+        with:
+          path: node_modules/.astro
+          key: astro-assets-${{ hashFiles('src/assets/**') }}
+          restore-keys: astro-assets-
+
+      - run: npm ci
+
+      - name: Type and content check
+        run: npx astro check
+
+      - name: Build
+        run: npm run build
+
+      - name: Check for broken links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --no-progress --offline dist
+          fail: true
+
+      - name: Lighthouse budget
+        uses: treosh/lighthouse-ci-action@v12
+        with:
+          configPath: ./lighthouserc.json
+          uploadArtifacts: true</code></pre></div>
+    <div class="box tip">
+      <span class="label">The image cache line is not optional</span>
+      <p>AVIF compression is slow. Without that cache step, every build re-encodes every photo from scratch and your two-minute build becomes a fifteen-minute one. With it, only changed photos are reprocessed.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">10.3 — Add Playwright smoke tests</span></label>
+    <p>Playwright is the modern equivalent of Selenide. Same concepts, different language.</p>
+    <div class="term"><div class="cap">Type this</div><pre><code>npm init playwright@latest</code></pre></div>
+    <p>Answer: TypeScript · <code>tests</code> folder · <strong>No</strong> to adding a GitHub Actions workflow (yours already exists) · Yes to installing browsers.</p>
+    <p>Then replace <code>tests/example.spec.ts</code> with <code>tests/smoke.spec.ts</code>:</p>
+    <div class="file"><div class="cap">tests/smoke.spec.ts</div>
+<pre><code>import { test, expect } from '@playwright/test';
+
+test('strona główna się ładuje', async ({ page }) =&gt; {
+  await page.goto('/');
+  await expect(page).toHaveTitle(/EasyStep/);
+});
+
+test('numer telefonu jest widoczny i klikalny', async ({ page }) =&gt; {
+  await page.goto('/');
+  const phone = page.locator('a[href^="tel:"]').first();
+  await expect(phone).toBeVisible();
+});
+
+test('lista realizacji pokazuje projekty', async ({ page }) =&gt; {
+  await page.goto('/realizacje/');
+  await expect(page.locator('article, a[href^="/realizacje/"]').first())
+    .toBeVisible();
+});
+
+test('strona kontaktu ma formularz', async ({ page }) =&gt; {
+  await page.goto('/kontakt/');
+  await expect(page.locator('form#contact-form')).toBeVisible();
+  await expect(page.locator('input[name="email"]')).toBeVisible();
+});
+
+test('każde zdjęcie ma tekst alternatywny', async ({ page }) =&gt; {
+  await page.goto('/realizacje/');
+  const images = page.locator('img');
+  const count = await images.count();
+  expect(count).toBeGreaterThan(0);
+  for (let i = 0; i &lt; count; i++) {
+    const alt = await images.nth(i).getAttribute('alt');
+    expect(alt, `image ${i} is missing alt text`).toBeTruthy();
+  }
+});</code></pre></div>
+    <p>Five tests, not two hundred. They cover the things that would actually cost you money if they broke: the site loads, the phone number works, the portfolio shows, the form exists, and the site stays accessible.</p>
+    <p>Point Playwright at your built site by editing <code>playwright.config.ts</code>:</p>
+    <div class="file"><div class="cap">playwright.config.ts — add or edit these keys</div>
+<pre><code>use: {
+  baseURL: 'http://localhost:4321',
+},
+webServer: {
+  command: 'npm run build &amp;&amp; npm run preview',
+  url: 'http://localhost:4321',
+  reuseExistingServer: !process.env.CI,
+},</code></pre></div>
+    <div class="term"><div class="cap">Run them locally</div><pre><code>npx playwright test</code></pre></div>
+    <div class="box check">
+      <span class="label">You should see</span>
+      <p><code>5 passed</code>. If one fails it tells you which and why, and <code>npx playwright show-report</code> opens a detailed view with screenshots.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">10.4 — Add Playwright to the workflow, then commit</span></label>
+    <p>Append these steps to the end of <code>checks.yml</code>, at the same indentation as the others:</p>
+    <div class="file"><div class="cap">.github/workflows/checks.yml — append</div>
+<pre><code>      - name: Install browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Run smoke tests
+        run: npx playwright test</code></pre></div>
+    <div class="term"><div class="cap">Type this</div><pre><code>git add .
+git commit -m "ci: lighthouse budget, link check, smoke tests"
+git push</code></pre></div>
+    <div class="box tip">
+      <span class="label">Turn on automatic dependency updates</span>
+      <p>In your GitHub repository: <strong>Settings → Code security → Dependabot</strong> → enable version updates. It opens a pull request when a package updates, your checks run on it automatically, and if they pass you merge with one click.</p>
+      <p>This is the answer to the WordPress update-fear problem. You are not deciding whether an update is safe by intuition — the tests decide.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ PART 11 ═══════════════ -->
+<section class="part" id="p11">
+  <h2 class="part-h"><span class="num">Part 11</span>Move DNS — with the site unchanged</h2>
+  <p class="part-meta"><span>Time: ~1 hour + waiting</span><span>The only genuinely risky part</span></p>
+  <p class="part-goal">Move DNS control to Cloudflare while the old WordPress site stays live and email keeps working. If you get this right, Part 12 is trivial.</p>
+
+  <div class="box warn">
+    <span class="label">Understand this before you click anything</span>
+    <p>Cloudflare will import your records and then <strong>default many of them to "Proxied" — the orange cloud icon</strong>. Proxied means Cloudflare handles the traffic. Cloudflare handles websites. It does <strong>not</strong> handle email.</p>
+    <p>If <code>mail.easystep.pl</code> is left orange, three things break the instant your nameservers switch: incoming mail stops, Gmail cannot fetch, and you cannot send. Nothing else in this project can hurt you like this can.</p>
+    <p><strong>The rule: only <code>easystep.pl</code> and <code>www</code> are orange. Everything else is grey.</strong></p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">11.1 — Lower the TTL at cyberfolks, then wait</span></label>
+    <p>TTL is how long the internet is allowed to remember an answer. Yours is currently 3600 seconds (one hour) — meaning a mistake takes an hour to undo. Lower it first.</p>
+    <p>In the cyberfolks DNS editor, set the TTL to <strong>300</strong> on the <code>easystep.pl</code>, <code>www</code> and <code>mail</code> records. Save.</p>
+    <p><strong>Then wait at least one hour</strong> before continuing, so the old one-hour value expires everywhere and the new short one is genuinely in effect. This wait is what makes everything after it reversible in five minutes.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">11.2 — Add the domain to Cloudflare and audit every record</span></label>
+    <p>Cloudflare dashboard → <strong>Add a site</strong> → <code>easystep.pl</code> → <strong>Free</strong> plan. Cloudflare scans your existing DNS and shows what it found.</p>
+    <p><strong>Do not click Continue yet.</strong> Open your text file from step 1.4 and compare it line by line against what Cloudflare found. Its scanner is good but not exhaustive, and anything it missed disappears the moment your nameservers change.</p>
+    <p>Add anything missing by hand. At minimum you must have:</p>
+    <div class="scroller"><table>
+      <thead><tr><th class="num">Type</th><th class="num">Name</th><th class="num">Value</th><th>Proxy</th></tr></thead>
+      <tbody>
+        <tr><td class="num">A</td><td class="num">easystep.pl</td><td class="num">195.78.67.56</td><td><strong>Grey — DNS only</strong> (for now)</td></tr>
+        <tr><td class="num">A</td><td class="num">www</td><td class="num">195.78.67.56</td><td><strong>Grey — DNS only</strong> (for now)</td></tr>
+        <tr><td class="num">A</td><td class="num">mail</td><td class="num">195.78.67.56</td><td><strong>Grey — always</strong></td></tr>
+        <tr><td class="num">MX</td><td class="num">easystep.pl</td><td class="num">mail.easystep.pl (priority 10)</td><td>n/a</td></tr>
+        <tr><td class="num">TXT</td><td class="num">easystep.pl</td><td class="num">v=spf1 mx include:_spf.cyberfolks.pl -all</td><td>n/a</td></tr>
+        <tr><td class="num">TXT</td><td class="num">_dmarc</td><td class="num">v=DMARC1; p=none; sp=none</td><td>n/a</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box tip">
+      <span class="label">Two deliberate changes in that table</span>
+      <p><strong>1.</strong> The website A records stay <strong>grey</strong> and still point at cyberfolks. The old site keeps serving. You are moving <em>who answers DNS questions</em>, not <em>where the site lives</em>. Those are separate changes and doing them separately is the whole point of this part.</p>
+      <p><strong>2.</strong> The SPF record has changed. It was <code>v=spf1 <strong>a</strong> mx include:...</code> — that <code>a</code> means "whatever IP the website is on may send my email." Once the website moves to Cloudflare, that would authorise Cloudflare's shared addresses to send mail as you. Dropping <code>a</code> fixes it. <code>mx</code> and <code>include:</code> still cover your real mail server, so nothing breaks.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">11.3 — Add the Resend records</span></label>
+    <p>From your Resend dashboard (step 9.1), copy the DNS records for <code>send.easystep.pl</code> into Cloudflare. There will be a TXT record for DKIM and usually an MX and TXT for the subdomain.</p>
+    <p>All of them are <strong>grey — DNS only</strong>. Never proxy a mail record.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">11.4 — Check the orange clouds one final time</span></label>
+    <p>Go through every single record in the Cloudflare DNS list. Right now, in this configuration, <strong>every record should be grey</strong>. There is nothing that should be proxied yet.</p>
+    <p>If <code>mail</code> is orange, click it and switch it to DNS only. This is the last chance to catch it cheaply.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">11.5 — Change the nameservers at the registrar</span></label>
+    <p>Cloudflare shows you two nameservers, something like <code>xxx.ns.cloudflare.com</code>. In the cyberfolks <em>domain</em> panel (not the hosting panel), find the nameserver / "serwery nazw" setting and replace the three cyberfolks entries with Cloudflare's two.</p>
+    <p>Save. Cloudflare will email you when it takes effect — usually a few minutes to a few hours.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">11.6 — Verify, thoroughly</span></label>
+    <p>Once Cloudflare says the domain is Active, check all four of these:</p>
+    <div class="term"><div class="cap">Type this in PowerShell</div><pre><code>nslookup -type=NS easystep.pl 8.8.8.8
+nslookup -type=MX easystep.pl 8.8.8.8
+nslookup -type=A mail.easystep.pl 8.8.8.8
+nslookup -type=TXT easystep.pl 8.8.8.8</code></pre></div>
+    <div class="box check">
+      <span class="label">You must see all four of these</span>
+      <ul>
+        <li>NS: two <code>ns.cloudflare.com</code> entries</li>
+        <li>MX: <code>10 mail.easystep.pl</code></li>
+        <li><code>mail.easystep.pl</code> → <strong>195.78.67.56</strong> — if this shows a different IP, the record is proxied. Fix it immediately.</li>
+        <li>TXT: your SPF, now without the <code>a</code></li>
+      </ul>
+    </div>
+    <p>Then the tests that actually matter:</p>
+    <ul>
+      <li><strong>Send an email from an outside address</strong> (your personal Gmail, or ask a friend) <strong>to <code>schody@easystep.pl</code>.</strong> Confirm it arrives.</li>
+      <li><strong>Send an email from <code>schody@easystep.pl</code></strong> to somewhere else. Confirm it arrives and is not in spam.</li>
+      <li><strong>Open <code>https://easystep.pl</code></strong> — the old WordPress site should still load, exactly as before.</li>
+      <li>Run a full check at <a href="https://mxtoolbox.com">mxtoolbox.com</a>.</li>
+    </ul>
+  </div>
+
+  <div class="box check">
+    <span class="label">Now stop for a week</span>
+    <p>Do not proceed to Part 12 today. Live with this for <strong>five to seven days</strong> and use your email normally. Mail problems are sometimes intermittent — a sender whose provider caches aggressively, a mailing list, a supplier's system. A week of ordinary use is the only real test.</p>
+    <p>If anything at all goes wrong: change the nameservers back to <code>ns1/ns2/ns3.cyberfolks.pl</code> at the registrar. Everything returns to exactly how it was.</p>
+    <p>When the week passes uneventfully, the risky part of this entire migration is behind you.</p>
+  </div>
+</section>
+
+<!-- ═══════════════ PART 12 ═══════════════ -->
+<section class="part" id="p12">
+  <h2 class="part-h"><span class="num">Part 12</span>Go live</h2>
+  <p class="part-meta"><span>Time: ~1 hour</span><span>Cannot affect email</span></p>
+  <p class="part-goal">Point the domain at your new site. Because you are only touching website records, email is not involved at all.</p>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">12.1 — Final review on the workers.dev URL</span></label>
+    <p>Open your <code>*.workers.dev</code> address on a <strong>real phone, on mobile data</strong> — not desktop devtools. Check every page, every gallery, and read the Polish text for typos. Ask someone else to read it too; you have stopped seeing your own mistakes by now.</p>
+    <p>Run a final <a href="https://pagespeed.web.dev">PageSpeed</a> test on the workers.dev URL, Mobile. You are looking for LCP under 2.0 seconds and green across the board.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">12.2 — Attach the domain to the Worker</span></label>
+    <p>Cloudflare dashboard → <strong>Compute → Workers &amp; Pages → easystep → Settings → Domains &amp; Routes → Add → Custom domain</strong>.</p>
+    <p>Add <code>easystep.pl</code>. Then add <code>www.easystep.pl</code> as well.</p>
+    <p>Cloudflare updates the DNS records automatically and issues the TLS certificate. This replaces the old grey A records that pointed at cyberfolks.</p>
+    <div class="box tip">
+      <span class="label">If it refuses</span>
+      <p>Cloudflare will not create a custom domain on a hostname that already has a conflicting record. If you get an error, go to <strong>DNS → Records</strong>, delete the existing A record for <code>easystep.pl</code> (and for <code>www</code>), then add the custom domain again.</p>
+      <p>Deleting those two records is safe: they only control the website. Do <strong>not</strong> touch <code>mail</code>, <code>MX</code>, or anything beginning <code>send.</code> or <code>_dmarc</code> — those are your email and they must stay exactly as they are.</p>
+    </div>
+    <div class="box check">
+      <span class="label">You should see</span>
+      <p>Within a couple of minutes, <code>https://easystep.pl</code> shows your new site. The padlock is there and valid.</p>
+      <p>Then immediately re-check email: <code>nslookup -type=MX easystep.pl 8.8.8.8</code> and <code>nslookup -type=A mail.easystep.pl 8.8.8.8</code>. Both should be unchanged. Send yourself a test message.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">12.3 — Turn on the security settings</span></label>
+    <p>In the Cloudflare dashboard for easystep.pl:</p>
+    <ul>
+      <li><strong>SSL/TLS → Overview</strong> → set encryption mode to <strong>Full (strict)</strong></li>
+      <li><strong>SSL/TLS → Edge Certificates</strong> → turn on <strong>Always Use HTTPS</strong></li>
+      <li>Same page → turn on <strong>HSTS</strong> (read the warning; it is safe for a site that is HTTPS-only, which yours is)</li>
+    </ul>
+    <p>Then add security headers. Create <code>public/_headers</code> — Cloudflare reads this file automatically:</p>
+    <div class="file"><div class="cap">public/_headers</div>
+<pre><code>/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), microphone=(), camera=()
+  X-Frame-Options: SAMEORIGIN</code></pre></div>
+    <p>Commit and push. Then test at <a href="https://securityheaders.com">securityheaders.com</a> — you should score an A. It is also a nice thing to show a future client.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">12.4 — Check every old address still works</span></label>
+    <p>Open the spreadsheet from step 1.6 and visit each old URL. Anything that 404s needs a redirect, or Google loses the page's history.</p>
+    <p>Add redirects in <code>public/_redirects</code>:</p>
+    <div class="file"><div class="cap">public/_redirects — one rule per line</div>
+<pre><code>/o-firmie          /o-nas             301
+/galeria           /realizacje        301
+/nasze-realizacje  /realizacje        301
+/kontakt.html      /kontakt           301</code></pre></div>
+    <p>Those are examples — use your real old addresses. <code>301</code> means "permanently moved", which is what transfers the page's search history to the new address.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">12.5 — Test the contact form for real</span></label>
+    <p>Submit the live form as if you were a customer. Confirm the email arrives at <code>schody@easystep.pl</code>, is not in spam, and that clicking Reply addresses the customer.</p>
+    <p>If it fails: check the Worker logs in <strong>Cloudflare → Workers &amp; Pages → easystep-form → Logs</strong>, and confirm Resend shows <code>send.easystep.pl</code> as verified.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">12.6 — Tell Google</span></label>
+    <ul>
+      <li><a href="https://search.google.com/search-console">Google Search Console</a> → add <code>https://easystep.pl</code> → <strong>Sitemaps</strong> → submit <code>sitemap-index.xml</code></li>
+      <li>Use <strong>URL Inspection</strong> on your five most important pages and click "Request indexing"</li>
+      <li>Update the website link on your Google Business Profile</li>
+      <li>Update it on Facebook, in any directory listings, and on your business cards next time you print them</li>
+    </ul>
+  </div>
+
+  <div class="box warn">
+    <span class="label">Do not cancel cyberfolks</span>
+    <p>That hosting plan is still delivering your business email — the MX record points at it. Cancelling it now deletes your mailbox.</p>
+    <p>Keep paying for at least three months. Then either ask cyberfolks for a mail-only plan, or migrate email deliberately as its own small project. Never as an afterthought to a website launch.</p>
+  </div>
+</section>
+
+<!-- ═══════════════ PART 13 ═══════════════ -->
+<section class="part" id="p13">
+  <h2 class="part-h"><span class="num">Part 13</span>The first month</h2>
+  <p class="part-meta"><span>Time: 15 minutes a week</span></p>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">13.1 — Week 1: set up uptime monitoring</span></label>
+    <p>Create a free account at <a href="https://uptimerobot.com">UptimeRobot</a> and add a monitor for <code>https://easystep.pl</code> with email alerts. You want to hear about downtime from a robot, not from a customer who could not reach you.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">13.2 — Weeks 1–4: watch Search Console</span></label>
+    <p>Check <strong>Coverage</strong> and <strong>Core Web Vitals</strong> once a week.</p>
+    <p>Expect a small ranking wobble for two to four weeks. That is normal after any migration and it recovers, provided your redirects are correct. If pages show as "Not found (404)", check them against your Part 12.4 list and add the missing redirect.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">13.3 — Week 4: tighten the settings you loosened</span></label>
+    <ul>
+      <li>Raise DNS TTLs back to 3600 in Cloudflare.</li>
+      <li>Change DMARC from <code>p=none</code> to <code>p=quarantine</code> and add a reporting address:
+        <div class="file"><div class="cap">TXT record: _dmarc</div><pre><code>v=DMARC1; p=quarantine; rua=mailto:schody@easystep.pl</code></pre></div>
+      </li>
+      <li>Ask cyberfolks whether they can enable DKIM signing for your domain. You have none configured, and DKIM plus an enforcing DMARC policy is what keeps your quotes out of customers' spam folders.</li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">13.4 — Week 4: compare against your baseline</span></label>
+    <p>Re-run PageSpeed on Mobile and compare with your screenshot from step 1.5. Save both side by side.</p>
+    <p>This is your portfolio evidence. "I rebuilt a WordPress site and took mobile performance from 45 to 98" is a sentence that wins freelance work.</p>
+  </div>
+</section>
+
+<!-- ═══════════════ PART 14 ═══════════════ -->
+<section class="part" id="p14">
+  <h2 class="part-h"><span class="num">Part 14</span>Turn it into your reusable template</h2>
+  <p class="part-meta"><span>Time: ~1 day</span><span>Do it while everything is fresh</span></p>
+  <p class="part-goal">Convert what you just built into something you can start a client project from in ten minutes. Do this within a month, while you still remember why every file exists.</p>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">14.1 — Fork it and strip the content</span></label>
+    <p>On GitHub, create a new repository <code>website-starter</code>. Copy the easystep project into it, then delete: all files in <code>src/content/projects/</code>, all files in <code>src/assets/projects/</code>, and all the Polish copy on the pages. Keep every component, layout, config and workflow.</p>
+    <p>Add two example project files so the template builds successfully out of the box. A starter that fails on first run is a starter you will not use.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">14.2 — Move all branding into one file</span></label>
+    <p>Create <code>src/site.config.ts</code>. Every client-specific value lives here and nowhere else:</p>
+    <div class="file"><div class="cap">src/site.config.ts</div>
+<pre><code>export const site = {
+  name: 'EasyStep',
+  legalName: 'EasyStep Sp. z o.o.',
+  url: 'https://easystep.pl',
+  description: 'Producent schodów drewnianych i balustrad.',
+  lang: 'pl',
+
+  contact: {
+    phone: '+48123456789',
+    phoneDisplay: '+48 123 456 789',
+    email: 'schody@easystep.pl',
+  },
+
+  address: {
+    street: 'ul. Przykładowa 1',
+    city: 'Kraków',
+    postalCode: '30-000',
+    country: 'PL',
+  },
+
+  legal: {
+    nip: '0000000000',
+    regon: '000000000',
+  },
+
+  schemaType: 'HomeAndConstructionBusiness',
+
+  form: {
+    workerUrl: 'https://easystep-form.XXXX.workers.dev',
+    turnstileSiteKey: '0xAAAAAAAAAAAAAAAAA',
+  },
+} as const;</code></pre></div>
+    <p>Then go through every component and replace hardcoded values with <code>site.contact.phone</code> and friends. A new client becomes: edit this file, add photos, adjust colours. Tedious once, and it is the single thing that makes the template genuinely reusable.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">14.3 — Write the README for a stranger</span></label>
+    <p>In six months, you are that stranger. Cover: how to run it locally, how to add a project, how to change the colours, how to deploy, how to point a domain at it, and what each folder is for.</p>
+    <p>Also update <code>CLAUDE.md</code> to describe the template rather than EasyStep specifically. That file is what makes AI assistance good from minute one on every future project.</p>
+  </div>
+
+  <div class="step">
+    <label><input type="checkbox"><span class="txt">14.4 — Make it a GitHub template repository</span></label>
+    <p>Repository <strong>Settings</strong> → tick <strong>Template repository</strong>. Now "Use this template" creates a fresh project with clean history in one click.</p>
+    <p>Tag a release: <code>git tag v1.0.0 &amp;&amp; git push --tags</code>. When you find a bug in the form handler on client site #3, tags tell you which sites carry it.</p>
+  </div>
+
+  <div class="box tip">
+    <span class="label">Set realistic expectations for reuse</span>
+    <p>This template will save you roughly <strong>three days per client project</strong> — the setup, the pipeline, the image handling, the SEO components, the form. That is genuinely valuable.</p>
+    <p>It will not save you the design, the copywriting, the photography, or the three rounds of client revisions. Those are most of the actual work on a client website, and no template touches them. Price accordingly.</p>
+  </div>
+</section>
+
+<!-- ═══════════════ GLOSSARY ═══════════════ -->
+<section class="part" id="gloss">
+  <h2 class="part-h"><span class="num">Reference</span>Glossary</h2>
+  <p class="part-goal">Every term in this document that might not mean what you expect.</p>
+  <dl class="gloss">
+    <div><dt>Repository (repo)</dt><dd>A folder whose entire history Git tracks. Your project is one repo.</dd></div>
+    <div><dt>Commit</dt><dd>A saved checkpoint. You can always return to any commit.</dd></div>
+    <div><dt>Push</dt><dd>Upload your commits to GitHub.</dd></div>
+    <div><dt>Branch</dt><dd>A parallel copy of your project for trying something without affecting the live site.</dd></div>
+    <div><dt>main</dt><dd>The branch that gets published. What is on main is what visitors see.</dd></div>
+    <div><dt>Build</dt><dd>The process that turns your source files into finished HTML, CSS and optimised images.</dd></div>
+    <div><dt>dist</dt><dd>The folder the build produces. This is what Cloudflare serves. Never edit it by hand.</dd></div>
+    <div><dt>Static site</dt><dd>A site made of pre-built files. No database, no server-side code, nothing to hack.</dd></div>
+    <div><dt>CDN</dt><dd>A worldwide network of servers holding copies of your files, so visitors are served from nearby.</dd></div>
+    <div><dt>Worker</dt><dd>A small program running on Cloudflare's network. Yours handles the contact form.</dd></div>
+    <div><dt>DNS</dt><dd>The internet's address book. Turns <code>easystep.pl</code> into a server address.</dd></div>
+    <div><dt>Nameserver (NS)</dt><dd>The computer that answers DNS questions for your domain. Part 11 changes who that is.</dd></div>
+    <div><dt>A record</dt><dd>Maps a name to an IP address. Controls where the website lives.</dd></div>
+    <div><dt>MX record</dt><dd>Says which server receives email for your domain. Controls where mail goes.</dd></div>
+    <div><dt>TTL</dt><dd>How long the internet may cache a DNS answer. Lower = changes take effect faster.</dd></div>
+    <div><dt>SPF</dt><dd>A TXT record listing who is allowed to send email as your domain.</dd></div>
+    <div><dt>DKIM</dt><dd>A cryptographic signature proving an email genuinely came from you.</dd></div>
+    <div><dt>DMARC</dt><dd>Tells other mail servers what to do when SPF or DKIM fails.</dd></div>
+    <div><dt>Proxied (orange cloud)</dt><dd>Cloudflare handles this traffic. Correct for websites, <strong>fatal for mail records</strong>.</dd></div>
+    <div><dt>DNS only (grey cloud)</dt><dd>Cloudflare just answers the question and gets out of the way.</dd></div>
+    <div><dt>LCP</dt><dd>Largest Contentful Paint — how long until the main image or heading appears. Target: under 2.0s.</dd></div>
+    <div><dt>CLS</dt><dd>Cumulative Layout Shift — how much the page jumps around while loading. Target: under 0.1.</dd></div>
+    <div><dt>Island</dt><dd>A component that ships JavaScript on an otherwise static page. Use sparingly.</dd></div>
+    <div><dt>Frontmatter</dt><dd>The block between <code>---</code> lines at the top of a Markdown file, holding structured data.</dd></div>
+  </dl>
+</section>
+
+<!-- ═══════════════ HELP ═══════════════ -->
+<section class="part" id="help">
+  <h2 class="part-h"><span class="num">Reference</span>When something breaks</h2>
+
+  <div class="scroller"><table>
+    <thead><tr><th>Symptom</th><th>Most likely cause and fix</th></tr></thead>
+    <tbody>
+      <tr><td>PowerShell: "npm is not recognized"</td><td>Close PowerShell and open a new window. Installers only update the PATH for new windows. If it persists, reinstall Node.</td></tr>
+      <tr><td>Build fails: "Cannot find module"</td><td>Run <code>npm ci</code>. If that fails, delete the <code>node_modules</code> folder and run <code>npm install</code>.</td></tr>
+      <tr><td><code>astro check</code> errors on a project file</td><td>Read the message — it names the file and the field. Usually a missing photo, a typo in a path, or alt text shorter than 15 characters.</td></tr>
+      <tr><td>An image does not appear</td><td>The path in the frontmatter is wrong. From <code>src/content/projects/x.md</code> it must start <code>../../assets/</code>.</td></tr>
+      <tr><td>Cloudflare build fails but it works locally</td><td>Check the Node version in the Cloudflare build settings matches yours (<code>node -v</code>). Set it in <strong>Settings → Build → Environment variables</strong> as <code>NODE_VERSION</code>.</td></tr>
+      <tr><td>Build takes 10+ minutes</td><td>The image cache step in <code>checks.yml</code> is missing or its key is wrong. Re-check step 10.2.</td></tr>
+      <tr><td>Lighthouse fails on performance</td><td>Almost always more than one image marked <code>loading="eager"</code>. There must be exactly one per page.</td></tr>
+      <tr><td><strong>Email stops after the DNS move</strong></td><td>Check <code>nslookup -type=A mail.easystep.pl 8.8.8.8</code>. If it is not <code>195.78.67.56</code>, the record is proxied — set it to DNS only in Cloudflare. If that does not fix it within 15 minutes, revert the nameservers to cyberfolks.</td></tr>
+      <tr><td>Contact form does nothing</td><td>Open the browser console (F12). A CORS error means <code>ALLOWED_ORIGIN</code> in the Worker does not match the site address. A 400 means Turnstile failed. A 500 means Resend rejected it — check that <code>send.easystep.pl</code> is verified.</td></tr>
+      <tr><td>Form emails go to spam</td><td>Confirm <code>send.easystep.pl</code> is fully verified in Resend, all its DNS records exist in Cloudflare, and they are grey-clouded.</td></tr>
+      <tr><td>Google shows the old pages</td><td>Normal for 2–4 weeks. Confirm your redirects work and that the sitemap is submitted. Do not panic and do not change anything.</td></tr>
+      <tr><td>Something is badly wrong and you want out</td><td>Change the nameservers at cyberfolks back to <code>ns1/ns2/ns3.cyberfolks.pl</code>. Everything returns to how it was. Nothing you have done is irreversible.</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="box check">
+    <span class="label">The three commands you will use forever</span>
+    <div class="term"><div class="cap">Publish a change</div><pre><code>git add .
+git commit -m "opis zmiany"
+git push</code></pre></div>
+    <p>That is the entire deployment process, permanently. Everything else in this document is setup you do once.</p>
+  </div>
+</section>
+
+<footer class="end">
+  <p>Companion to the EasyStep Architecture Review · Commands verified against Astro 6, Cloudflare Workers and Resend documentation, August 2026 · DNS values measured live on easystep.pl.</p>
+  <p>Nothing here is irreversible except losing your photographs. Part 1 first.</p>
+</footer>
+
+    </article>
+  </div>
+</div>
+
+<script>
+(function () {
+  var KEY = 'easystep-runbook-progress-v1';
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.step input[type="checkbox"]'));
+  var fill = document.getElementById('fill');
+  var pct = document.getElementById('pct');
+  var count = document.getElementById('count');
+  var resetBtn = document.getElementById('reset');
+
+  boxes.forEach(function (box, i) { box.dataset.idx = String(i); });
+
+  function load() {
+    var saved;
+    try { saved = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { saved = []; }
+    if (!Array.isArray(saved)) saved = [];
+    boxes.forEach(function (box, i) { box.checked = saved.indexOf(i) !== -1; });
+  }
+
+  function save() {
+    var checked = boxes.reduce(function (acc, box, i) {
+      if (box.checked) acc.push(i);
+      return acc;
+    }, []);
+    try { localStorage.setItem(KEY, JSON.stringify(checked)); } catch (e) {}
+  }
+
+  function markTocParts() {
+    document.querySelectorAll('section.part').forEach(function (section) {
+      var inputs = section.querySelectorAll('.step input[type="checkbox"]');
+      var link = document.querySelector('.toc a[href="#' + section.id + '"]');
+      if (!link) return;
+      var done = inputs.length > 0 &&
+        Array.prototype.every.call(inputs, function (i) { return i.checked; });
+      link.classList.toggle('done', done);
+    });
+  }
+
+  function render() {
+    var done = boxes.filter(function (b) { return b.checked; }).length;
+    var total = boxes.length;
+    var percent = total ? Math.round((done / total) * 100) : 0;
+    fill.style.width = percent + '%';
+    pct.textContent = percent + '%';
+    count.textContent = done + ' / ' + total + ' steps';
+    markTocParts();
+  }
+
+  boxes.forEach(function (box) {
+    box.addEventListener('change', function () { save(); render(); });
+  });
+
+  resetBtn.addEventListener('click', function () {
+    if (!window.confirm('Clear all ticked steps?')) return;
+    boxes.forEach(function (box) { box.checked = false; });
+    save();
+    render();
+  });
+
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
