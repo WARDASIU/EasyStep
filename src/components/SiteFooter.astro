@@ -100,7 +100,9 @@ const year = new Date().getFullYear();
 											</svg>
 										</span>
 										{platform.name}
-										<span class="text-xs">({platform.reviewCount && displayCount(platform.reviewCount)})</span>
+										{platform.reviewCount && (
+											<span class="text-xs">({displayCount(platform.reviewCount)})</span>
+										)}
 										<span class="sr-only">— otwiera się w nowej karcie</span>
 									</a>
 								</li>

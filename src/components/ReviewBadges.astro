@@ -98,10 +98,12 @@ const { variant = 'band' } = Astro.props;
 							</span>
 							<span class="text-sm">
 								<b class="font-medium text-foreground">{platform.name}</b>
-								<span class="ml-2 text-muted-foreground">
-									{platform.rating && `${platform.rating} · `}
-									{platform.reviewCount && displayCount(platform.reviewCount)} opinii
-								</span>
+								{(platform.rating || platform.reviewCount) && (
+									<span class="ml-2 text-muted-foreground">
+										{platform.rating && `${platform.rating} · `}
+										{platform.reviewCount && `${displayCount(platform.reviewCount)} opinii`}
+									</span>
+								)}
 							</span>
 						</span>
 						<svg

@@ -11,6 +11,14 @@ import { findCategory } from '../data/categories';
  * The <script> below layers on interaction: swipe, click-to-jump on the
  * progress rail, hover-to-pause, arrow-key navigation. It only ships on the
  * homepage, since Astro scopes component scripts to the pages that use them.
+ *
+ * Only the first slide loads eagerly. An earlier version marked all five
+ * `loading="eager"` on the reasoning that they're all visually "on screen"
+ * from first paint — true, but it meant fetching and decoding five full-bleed
+ * photos (up to 1920px wide) at once on page load, which is real, unnecessary
+ * work on a mid-range phone competing with the actual LCP image. Slides 2–5
+ * aren't seen for several seconds (each holds for DURATION_MS), so there is no
+ * cost to letting the browser fetch them at its own pace instead.
  */
 const slides = heroProjects.map((project) => ({
 	project,
@@ -22,7 +30,7 @@ const DURATION_MS = 6500;
 <section id="top" class="relative h-[100svh] w-full overflow-hidden bg-primary">
 	<div
 		data-hero-carousel
-		class="group/hero relative h-full w-full outline-none"
+		class="group/hero relative h-full w-full touch-pan-y outline-none"
 		style={`--hero-duration:${DURATION_MS}ms`}
 		role="region"
 		aria-roledescription="carousel"
@@ -37,7 +45,7 @@ const DURATION_MS = 6500;
 						alt=""
 						widths={[768, 1280, 1920]}
 						sizes="100vw"
-						loading="eager"
+						loading={i === 0 ? 'eager' : 'lazy'}
 						fetchpriority={i === 0 ? 'high' : undefined}
 						class="h-full w-full object-cover"
 					/>
@@ -237,17 +245,31 @@ const DURATION_MS = 6500;
 		let dragStartX: number | null = null;
 		const SWIPE_THRESHOLD = 40;
 
-		root.addEventListener('pointerdown', (e) => {
-			dragStartX = e.clientX;
-			stop();
-		});
-		root.addEventListener('pointerup', (e) => {
-			if (dragStartX === null) return;
-			const delta = e.clientX - dragStartX;
-			dragStartX = null;
-			if (Math.abs(delta) > SWIPE_THRESHOLD) show(index + (delta < 0 ? 1 : -1));
-			play();
-		});
+		// passive: true — these never call preventDefault, and saying so up
+		// front lets the browser start scrolling immediately on touch instead
+		// of waiting to find out. touch-pan-y on the element (below) is the
+		// half of this that actually matters on mobile: without it, a large
+		// swipeable region with pointer listeners can make the browser hesitate
+		// on ordinary vertical scrolling, which reads as the page "hanging".
+		root.addEventListener(
+			'pointerdown',
+			(e) => {
+				dragStartX = e.clientX;
+				stop();
+			},
+			{ passive: true },
+		);
+		root.addEventListener(
+			'pointerup',
+			(e) => {
+				if (dragStartX === null) return;
+				const delta = e.clientX - dragStartX;
+				dragStartX = null;
+				if (Math.abs(delta) > SWIPE_THRESHOLD) show(index + (delta < 0 ? 1 : -1));
+				play();
+			},
+			{ passive: true },
+		);
 
 		if (canHover) {
 			root.addEventListener('mouseenter', stop);

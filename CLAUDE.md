@@ -47,13 +47,16 @@ and image APIs have changed across recent majors.
   gets `loading="eager"`. Everything else is `loading="lazy"`. Multiple high-priority
   images compete for bandwidth and all of them arrive slower. Pages whose LCP is text
   (404, kontakt, o-nas) correctly have none.
-  Two deliberate `loading="eager"` exceptions exist, neither carries `fetchpriority`, so
-  neither competes with the page's one high-priority image:
-  - The site logo in `SiteNav` — ~2 KB; lazy-loading it makes it pop in on every navigation.
-  - The four non-first slides in `Hero`'s CSS-only crossfade — they sit in the same
-    on-screen box as the hero from first paint (only their opacity changes), so they are
-    never actually off-screen and "lazy" would be the wrong semantics for them.
-  Do not "fix" either back to lazy.
+  One deliberate `loading="eager"` exception exists, and it carries no `fetchpriority`,
+  so it never competes with the page's one high-priority image: the site logo in
+  `SiteNav` — ~2 KB; lazy-loading it makes it pop in on every navigation. Do not "fix"
+  it back to lazy.
+  `Hero`'s crossfade is the opposite case, and it is a real mobile bug we shipped once —
+  don't repeat it. Only slide 1 is `eager`; slides 2–5 are `lazy` even though they sit in
+  the same on-screen box from first paint (only their opacity changes). Marking all five
+  eager forces the browser to fetch and decode five full-bleed photos at once on page
+  load, which visibly janked/hung the page on mobile. Slides 2–5 aren't seen for several
+  seconds each — there is no cost to letting the browser fetch them at its own pace.
 - **Every image needs real Polish alt text.** The content schema enforces ≥15 chars.
   Required under the European Accessibility Act, not just good manners.
 - **Strip EXIF before committing any photo.** These are customers' homes; GPS
