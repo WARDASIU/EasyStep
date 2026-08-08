@@ -4,9 +4,10 @@
 # only takes effect on whatever host serves this build (today: *.workers.dev).
 # It is kept in version control so the map is reviewed before cutover, not after.
 #
-# Cloudflare's _redirects supports 301/302/303/307/308/404 — not 410. The
-# Elementor junk URLs below therefore return 404; if a hard 410 is wanted for
-# faster de-indexing, it needs a Worker route.
+# Cloudflare's _redirects only accepts 200/301/302/303/307/308 - no 404, no 410.
+# Genuinely dead URLs are redirected to the nearest live parent (301) instead of
+# the true 410 Gone the migration skill calls for. A real 410 needs a Worker
+# route, which we're avoiding while this stays a static-assets-only Worker.
 
 /index.php/galeria/                        /realizacje/                       301
 /index.php/galeria-ogolna/                 /realizacje/                       301
@@ -16,10 +17,10 @@
 /index.php/kontakt/                        /kontakt/                          301
 /index.php/o-firmie/                       /o-nas/                            301
 
-# Anything else still carrying the old /index.php/ prefix goes to the gallery hub
-# rather than the homepage — a mass redirect to / reads as a soft 404.
-/index.php/elementskit-content/*           /realizacje/                       404
+# Anything else still carrying the old /index.php/ prefix (including the
+# Elementor megamenu junk) goes to the gallery hub rather than the homepage —
+# a mass redirect to / reads as a soft 404.
 /index.php/*                               /realizacje/                       301
 
-# Elementor leftovers that are currently indexed and should not be.
-/dd/                                       /                                  404
+# Elementor leftover, currently indexed and should not be.
+/dd/                                       /realizacje/                       301
