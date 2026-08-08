@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { defineConfig, fontProviders } from 'astro/config';
 
 import tailwindcss from '@tailwindcss/vite';
 
@@ -22,4 +22,27 @@ export default defineConfig({
     // Emit the CSS that keeps optimised images resizing correctly in their container.
     responsiveStyles: true,
   },
+
+  // Self-hosted at build time — no font CDN, no third-party request, no GDPR question.
+  // 'latin-ext' is required: 'latin' alone drops ą ć ę ł ń ó ś ź ż.
+  fonts: [
+    {
+      name: 'Fraunces',
+      cssVariable: '--font-display',
+      provider: fontProviders.google(),
+      weights: [400, 500, 600],
+      styles: ['normal', 'italic'],
+      subsets: ['latin', 'latin-ext'],
+      fallbacks: ['Georgia', 'serif'],
+    },
+    {
+      name: 'Inter',
+      cssVariable: '--font-body',
+      provider: fontProviders.google(),
+      weights: [400, 500],
+      styles: ['normal'],
+      subsets: ['latin', 'latin-ext'],
+      fallbacks: ['system-ui', 'sans-serif'],
+    },
+  ],
 });

@@ -1,0 +1,140 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo-easystep.png';
+import { categories } from '../data/categories';
+
+const links = [
+	{ label: 'Strona główna', href: '/' },
+	{ label: 'Realizacje', href: '/realizacje/' },
+	{ label: 'O nas', href: '/o-nas/' },
+	{ label: 'Kontakt', href: '/kontakt/' },
+];
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+
+<header
+	data-nav
+	class="site-nav fixed inset-x-0 top-0 z-50 border-b border-transparent transition-all duration-500"
+>
+	<nav
+		class="mx-auto flex h-16 max-w-[110rem] items-center justify-between gap-6 px-5 sm:px-8 lg:px-12"
+		aria-label="Nawigacja główna"
+	>
+		<a href="/" class="flex shrink-0 items-center gap-3" aria-label="EasyStep — strona główna">
+			<Image src={logo} alt="EasyStep" widths={[160, 320]} sizes="160px" loading="eager" class="h-8 w-auto" />
+			<span
+				class="hidden text-[0.6rem] font-medium uppercase tracking-[0.35em] text-muted-foreground lg:inline"
+				>Zawoja</span
+			>
+		</a>
+
+		<ul class="hidden items-center gap-8 md:flex">
+			{
+				links.map((link) => (
+					<li>
+						<a
+							href={link.href}
+							aria-current={isActive(link.href) ? 'page' : undefined}
+							class="group relative text-sm font-medium text-foreground/80 transition-colors hover:text-foreground aria-[current=page]:text-foreground"
+						>
+							{link.label}
+							<span class="absolute -bottom-1 left-0 h-px w-0 bg-accent transition-all duration-300 group-hover:w-full group-aria-[current=page]:w-full" />
+						</a>
+					</li>
+				))
+			}
+		</ul>
+
+		<div class="flex items-center gap-3">
+			<!-- The conversion event for this business is a phone call, so the
+			     primary CTA is the number itself, not a form link. -->
+			<a
+				href="tel:+48782335370"
+				class="hidden rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-transform duration-300 hover:-translate-y-0.5 lg:inline-block"
+			>
+				+48 782 335 370
+			</a>
+			<a
+				href="tel:+48782335370"
+				aria-label="Zadzwoń: +48 782 335 370"
+				class="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground lg:hidden"
+			>
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4" aria-hidden="true">
+					<path
+						d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"
+						stroke-linecap="round"
+						stroke-linejoin="round"></path>
+				</svg>
+			</a>
+			<button
+				type="button"
+				data-menu-toggle
+				aria-expanded="false"
+				aria-controls="mobile-menu"
+				aria-label="Otwórz menu"
+				class="flex h-10 w-10 items-center justify-center rounded-full border border-border text-foreground md:hidden"
+			>
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-5 w-5" aria-hidden="true">
+					<path d="M3 6h18M3 12h18M3 18h18" stroke-linecap="round"></path>
+				</svg>
+			</button>
+		</div>
+	</nav>
+
+	<div
+		id="mobile-menu"
+		data-menu-sheet
+		hidden
+		class="fixed inset-0 top-16 z-40 overflow-y-auto bg-background/95 backdrop-blur-xl md:hidden"
+	>
+		<div class="flex flex-col gap-1 px-6 py-8">
+			{
+				links.map((link) => (
+					<a href={link.href} class="border-b border-border/60 py-4 font-serif text-2xl text-foreground">
+						{link.label}
+					</a>
+				))
+			}
+			<p class="mt-6 text-xs uppercase tracking-[0.25em] text-muted-foreground">Kategorie</p>
+			{
+				categories.map((category) => (
+					<a
+						href={`/realizacje/${category.slug}/`}
+						class="border-b border-border/40 py-3 text-base text-muted-foreground"
+					>
+						{category.name}
+					</a>
+				))
+			}
+			<a
+				href="tel:+48782335370"
+				class="mt-6 rounded-full bg-primary px-6 py-4 text-center text-base font-medium text-primary-foreground"
+			>
+				Zadzwoń: +48 782 335 370
+			</a>
+		</div>
+	</div>
+</header>
+
+<style>
+	/*
+	 * A permanent, light frosted-glass scrim from the very first frame — not
+	 * only once scrolled. The hero behind it is now a full-bleed photograph of
+	 * unpredictable local brightness, and a fully transparent header let the
+	 * dark nav text disappear against light wood or a bright sky. The scrim
+	 * tints toward --background regardless of what photo sits behind it, so
+	 * the dark ink text and logo stay readable without needing a second,
+	 * light-coloured logo variant.
+	 */
+	.site-nav {
+		background: color-mix(in oklab, var(--background) 34%, transparent);
+		backdrop-filter: blur(10px);
+	}
+	.site-nav.is-scrolled {
+		border-bottom-color: color-mix(in oklab, var(--border) 60%, transparent);
+		background: color-mix(in oklab, var(--background) 80%, transparent);
+		backdrop-filter: blur(16px);
+	}
+</style>

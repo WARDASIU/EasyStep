@@ -1,0 +1,270 @@
+---
+import { Image } from 'astro:assets';
+import { heroProjects } from '../data/projects';
+import { findCategory } from '../data/categories';
+
+/**
+ * Full-bleed, editorial-style photo sequence — the entire viewport is the
+ * photograph, not a boxed image beside the text. CSS alone drives the default
+ * autoplay/crossfade/Ken-Burns/progress-rail (so it works with JS disabled:
+ * the first photo just shows, static, which is a perfectly good fallback).
+ * The <script> below layers on interaction: swipe, click-to-jump on the
+ * progress rail, hover-to-pause, arrow-key navigation. It only ships on the
+ * homepage, since Astro scopes component scripts to the pages that use them.
+ */
+const slides = heroProjects.map((project) => ({
+	project,
+	category: findCategory(project.categorySlug),
+}));
+const DURATION_MS = 6500;
+---
+
+<section id="top" class="relative h-[100svh] w-full overflow-hidden bg-primary">
+	<div
+		data-hero-carousel
+		class="group/hero relative h-full w-full outline-none"
+		style={`--hero-duration:${DURATION_MS}ms`}
+		role="region"
+		aria-roledescription="carousel"
+		aria-label="Wybrane realizacje EasyStep"
+		tabindex="0"
+	>
+		{
+			slides.map(({ project }, i) => (
+				<figure data-hero-slide class="hero-slide absolute inset-0 m-0">
+					<Image
+						src={project.cover.src}
+						alt=""
+						widths={[768, 1280, 1920]}
+						sizes="100vw"
+						loading="eager"
+						fetchpriority={i === 0 ? 'high' : undefined}
+						class="h-full w-full object-cover"
+					/>
+				</figure>
+			))
+		}
+
+		<!-- Concentrated near the text only — most of each photograph stays clean. -->
+		<div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+		<div class="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/30 to-transparent" />
+
+		<div class="absolute inset-x-0 bottom-0 z-10 px-5 pb-8 sm:px-8 sm:pb-10 lg:px-12 lg:pb-12">
+			<div class="mx-auto max-w-[110rem]">
+				<!-- Per-slide caption — the one element that visibly changes with the
+				     photo, independent of the fixed headline below it. -->
+				<div class="relative mb-5 h-5 overflow-hidden sm:mb-6">
+					{
+						slides.map(({ project, category }, i) => (
+							<p
+								data-hero-caption
+								class={`hero-caption text-xs font-medium uppercase tracking-[0.25em] text-primary-foreground/80 ${i === 0 ? 'is-active' : ''}`}
+							>
+								{category?.shortName} <span class="text-accent">·</span> {project.title}
+							</p>
+						))
+					}
+				</div>
+
+				<div class="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+					<div class="max-w-2xl">
+						<h1
+							class="font-serif text-[clamp(2.5rem,7vw,5.5rem)] font-medium leading-[0.98] tracking-tight text-primary-foreground text-balance"
+						>
+							Schody, które<br />zostają<br /><span class="italic text-accent">na pokolenia.</span>
+						</h1>
+						<p class="mt-6 max-w-md text-pretty text-base leading-relaxed text-primary-foreground/75 sm:text-lg">
+							Projektujemy i wykonujemy schody drewniane, balustrady oraz stoły żywiczne w naszej
+							pracowni stolarskiej w Zawoi.
+						</p>
+					</div>
+
+					<div class="flex flex-col gap-5 lg:items-end">
+						<div class="flex flex-wrap items-center gap-5">
+							<a
+								href="tel:+48782335370"
+								class="inline-flex items-center gap-2 rounded-full bg-primary-foreground px-7 py-3.5 text-sm font-medium text-primary transition-transform duration-300 hover:-translate-y-0.5"
+							>
+								Zadzwoń: +48 782 335 370
+							</a>
+							<a
+								href="/realizacje/"
+								class="group inline-flex items-center gap-1.5 text-sm font-medium text-primary-foreground transition-colors hover:text-accent"
+							>
+								Zobacz realizacje
+								<span class="transition-transform duration-300 group-hover:translate-x-1">→</span>
+							</a>
+						</div>
+
+						<!-- Thin progress rail — replaces dots/arrows. Each segment is a real
+						     button, so it stays keyboard- and screen-reader-operable. -->
+						<div data-hero-progress class="flex w-full max-w-xs gap-2 lg:max-w-[16rem]" role="group" aria-label="Wybierz realizację">
+							{
+								slides.map(({ project }, i) => (
+									<button
+										type="button"
+										data-hero-progress-btn
+										aria-current={i === 0 ? 'true' : 'false'}
+										aria-label={`Realizacja ${i + 1} z ${slides.length}: ${project.title}`}
+										class={`hero-progress-btn h-[3px] flex-1 overflow-hidden rounded-full bg-primary-foreground/25 ${i === 0 ? 'is-active' : ''}`}
+									>
+										<span class="hero-progress-fill block h-full w-full origin-left rounded-full bg-primary-foreground" />
+									</button>
+								))
+							}
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	.hero-slide {
+		opacity: 0;
+		transition: opacity 1.2s ease;
+	}
+	.hero-slide :global(img) {
+		transform: scale(1.08);
+		transition: opacity 1.2s ease;
+	}
+	.hero-slide.is-active,
+	.hero-slide:first-child {
+		opacity: 1;
+	}
+	.hero-slide.is-active :global(img) {
+		transition:
+			opacity 1.2s ease,
+			transform var(--hero-duration) linear;
+		transform: scale(1);
+	}
+
+	.hero-caption {
+		position: absolute;
+		top: 0;
+		left: 0;
+		opacity: 0;
+		transform: translateY(6px);
+		transition:
+			opacity 0.6s ease,
+			transform 0.6s ease;
+	}
+	.hero-caption.is-active {
+		position: static;
+		opacity: 1;
+		transform: translateY(0);
+	}
+
+	.hero-progress-fill {
+		transform: scaleX(0);
+	}
+	.hero-progress-btn.is-active .hero-progress-fill {
+		transform: scaleX(1);
+		transition: transform var(--hero-duration) linear;
+	}
+	.hero-progress-btn:hover {
+		background: color-mix(in oklab, var(--primary-foreground) 40%, transparent);
+	}
+
+	/* No-JS / reduced-motion fallback: first photo and caption show, static. */
+	:global(html:not(.js-hero)) .hero-slide:not(:first-child),
+	:global(html:not(.js-hero)) .hero-caption:not(:first-child) {
+		display: none;
+	}
+	:global(html:not(.js-hero)) [data-hero-progress] {
+		display: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.hero-slide,
+		.hero-slide :global(img),
+		.hero-caption {
+			transition: none !important;
+		}
+		.hero-slide.is-active :global(img) {
+			transform: scale(1.02);
+		}
+	}
+</style>
+
+<script>
+	// Scoped to this component — ships only on pages that render <Hero>.
+	const root = document.querySelector<HTMLElement>('[data-hero-carousel]');
+
+	if (root) {
+		document.documentElement.classList.add('js-hero');
+
+		const slides = [...root.querySelectorAll<HTMLElement>('[data-hero-slide]')];
+		const captions = [...root.querySelectorAll<HTMLElement>('[data-hero-caption]')];
+		const progressBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-hero-progress-btn]')];
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const canHover = window.matchMedia('(hover: hover)').matches;
+		const durationMs = Number.parseInt(root.style.getPropertyValue('--hero-duration')) || 6500;
+
+		let index = 0;
+		let timer: ReturnType<typeof setInterval> | null = null;
+
+		function show(next: number) {
+			index = (next + slides.length) % slides.length;
+			slides.forEach((slide, i) => slide.classList.toggle('is-active', i === index));
+			captions.forEach((caption, i) => caption.classList.toggle('is-active', i === index));
+			progressBtns.forEach((btn, i) => {
+				btn.classList.toggle('is-active', i === index);
+				btn.setAttribute('aria-current', i === index ? 'true' : 'false');
+			});
+		}
+
+		function stop() {
+			if (timer) clearInterval(timer);
+			timer = null;
+		}
+
+		function play() {
+			if (reduceMotion || slides.length < 2) return;
+			stop();
+			timer = setInterval(() => show(index + 1), durationMs);
+		}
+
+		progressBtns.forEach((btn, i) =>
+			btn.addEventListener('click', () => {
+				show(i);
+				play();
+			}),
+		);
+
+		// Swipe (touch and mouse-drag alike, via pointer events).
+		let dragStartX: number | null = null;
+		const SWIPE_THRESHOLD = 40;
+
+		root.addEventListener('pointerdown', (e) => {
+			dragStartX = e.clientX;
+			stop();
+		});
+		root.addEventListener('pointerup', (e) => {
+			if (dragStartX === null) return;
+			const delta = e.clientX - dragStartX;
+			dragStartX = null;
+			if (Math.abs(delta) > SWIPE_THRESHOLD) show(index + (delta < 0 ? 1 : -1));
+			play();
+		});
+
+		if (canHover) {
+			root.addEventListener('mouseenter', stop);
+			root.addEventListener('mouseleave', play);
+		}
+
+		root.addEventListener('keydown', (e) => {
+			if (e.key === 'ArrowRight') {
+				show(index + 1);
+				play();
+			} else if (e.key === 'ArrowLeft') {
+				show(index - 1);
+				play();
+			}
+		});
+
+		show(0);
+		play();
+	}
+</script>

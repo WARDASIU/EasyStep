@@ -1,0 +1,118 @@
+---
+// Answers are deliberately free of specific lead times, prices and guarantees —
+// those are business claims only Paweł can confirm. See the note in index.astro.
+const faqs = [
+	{
+		q: 'Ile trwa wykonanie schodów?',
+		a: 'Termin zależy od gatunku drewna, konstrukcji i tego, ile realizacji mamy akurat w pracowni. Konkretny termin podajemy po pomiarze, razem z wyceną — i się go trzymamy.',
+	},
+	{
+		q: 'Czy przyjeżdżacie na pomiar?',
+		a: 'Tak. Pomiar na miejscu to podstawa — z rysunku budowlanego rzadko wychodzi to samo co z rzeczywistej klatki. Umawiamy się telefonicznie.',
+	},
+	{
+		q: 'Czy da się dopasować schody do istniejącej podłogi?',
+		a: 'Zwykle tak. Dobieramy gatunek, a odcień dostrajamy olejem lub bejcą. Przed decyzją przywozimy próbki, żeby można było je zobaczyć przy własnym świetle.',
+	},
+	{
+		q: 'Ile to kosztuje?',
+		a: 'Każda realizacja jest inna, więc cena wychodzi z projektu — z rozpiętości klatki, gatunku drewna i rodzaju balustrady. Po pomiarze dostajesz wycenę rozbitą na pozycje.',
+	},
+	{
+		q: 'Jak dbać o drewno po montażu?',
+		a: 'Powierzchnie olejowane wystarczy przecierać wilgotną ściereczką, a co jakiś czas odświeżyć olejem. Przy odbiorze tłumaczymy, jak to robić.',
+	},
+];
+---
+
+<section class="border-t border-border/60 bg-secondary/40 py-24 sm:py-32">
+	<div class="mx-auto max-w-[110rem] px-5 sm:px-8 lg:px-12">
+		<div class="grid gap-14 lg:grid-cols-12 lg:gap-16">
+			<div data-reveal class="lg:col-span-4">
+				<p class="mb-4 text-xs font-medium uppercase tracking-[0.35em] text-accent">Pytania</p>
+				<h2
+					class="font-serif text-[clamp(2rem,4vw,3.25rem)] font-medium leading-[1.08] tracking-tight text-foreground text-balance"
+				>
+					O co pytają klienci, zanim zaczniemy.
+				</h2>
+			</div>
+
+			<div class="lg:col-span-8">
+				<ul class="border-t border-border/60">
+					{
+						faqs.map((item) => (
+							<li data-reveal class="border-b border-border/60">
+								{/* Native <details> — an accordion that needs no JavaScript to
+								    function at all (keyboard, screen readers and no-JS visitors
+								    get a working accordion regardless). The smooth open/close
+								    height animation is the one thing that needs a JS assist: CSS
+								    keyed off the native [open] attribute selector — the standard,
+								    normally-reliable way to animate this — did not reliably
+								    trigger a restyle in testing, so a tiny toggle-event listener
+								    drives a plain class instead. See the script at the bottom of
+								    this file. */}
+								<details class="faq-item group -mx-4 rounded-xl px-4 transition-colors duration-300 hover:bg-background/70">
+									<summary
+										class="flex cursor-pointer list-none items-center justify-between gap-6 py-6 font-serif text-lg font-medium text-foreground transition-colors duration-300 group-hover:text-accent sm:text-xl"
+									>
+										{item.q}
+										<svg
+											viewBox="0 0 24 24"
+											fill="none"
+											stroke="currentColor"
+											stroke-width="1.8"
+											class="faq-icon h-5 w-5 shrink-0 text-accent transition-transform duration-300"
+											aria-hidden="true"
+										>
+											<path d="M12 5v14M5 12h14" stroke-linecap="round" />
+										</svg>
+									</summary>
+									<div class="faq-answer overflow-hidden">
+										<p class="max-w-2xl pb-7 text-sm leading-relaxed text-muted-foreground">{item.a}</p>
+									</div>
+								</details>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	summary::-webkit-details-marker {
+		display: none;
+	}
+
+	/* Keyed off .is-open (set by the script below), not [open] — see the
+	   comment above the <details> markup for why. */
+	.faq-answer {
+		max-height: 0;
+		transition: max-height 0.4s ease;
+	}
+	.faq-item.is-open .faq-answer {
+		max-height: 30rem;
+	}
+	.faq-item.is-open .faq-icon {
+		transform: rotate(45deg);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.faq-answer {
+			transition: none;
+		}
+	}
+</style>
+
+<script>
+	// Purely a smooth-height assist — every <details> already opens and closes
+	// correctly without this. The native `toggle` event fires whenever the
+	// element's open state changes, by any means (click, keyboard, or a
+	// script), so this stays in sync no matter how it was triggered.
+	document.querySelectorAll<HTMLDetailsElement>('.faq-item').forEach((item) => {
+		item.addEventListener('toggle', () => {
+			item.classList.toggle('is-open', item.open);
+		});
+	});
+</script>

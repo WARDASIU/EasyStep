@@ -1,0 +1,25 @@
+# Old WordPress URLs -> new structure. Measured live on easystep.pl, 2026-08-05.
+#
+# NOT ACTIVE ON THE LIVE DOMAIN YET: easystep.pl still serves WordPress. This file
+# only takes effect on whatever host serves this build (today: *.workers.dev).
+# It is kept in version control so the map is reviewed before cutover, not after.
+#
+# Cloudflare's _redirects supports 301/302/303/307/308/404 — not 410. The
+# Elementor junk URLs below therefore return 404; if a hard 410 is wanted for
+# faster de-indexing, it needs a Worker route.
+
+/index.php/galeria/                        /realizacje/                       301
+/index.php/galeria-ogolna/                 /realizacje/                       301
+/index.php/galeria-schodow-na-beton/       /realizacje/schody-na-beton/       301
+/index.php/galeria-schodow-z-konstrukcja/  /realizacje/schody-z-konstrukcja/  301
+/index.php/galeria-stolow/                 /realizacje/stoly-zywiczne/        301
+/index.php/kontakt/                        /kontakt/                          301
+/index.php/o-firmie/                       /o-nas/                            301
+
+# Anything else still carrying the old /index.php/ prefix goes to the gallery hub
+# rather than the homepage — a mass redirect to / reads as a soft 404.
+/index.php/elementskit-content/*           /realizacje/                       404
+/index.php/*                               /realizacje/                       301
+
+# Elementor leftovers that are currently indexed and should not be.
+/dd/                                       /                                  404

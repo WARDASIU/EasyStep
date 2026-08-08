@@ -228,7 +228,7 @@
         <li><a href="#p7"><span>07</span> Build the pages</a></li>
         <li><a href="#p8"><span>08</span> SEO &amp; Google</a></li>
         <li><a href="#p9"><span>09</span> Contact form</a></li>
-        <li><a href="#p10"><span>10</span> Automatic checks</a></li>
+        <li><a href="#p10"><span>10</span> Automatic checks (skipped)</a></li>
         <li><a href="#p11"><span>11</span> Move DNS (site unchanged)</a></li>
         <li><a href="#p12"><span>12</span> Go live</a></li>
         <li><a href="#p13"><span>13</span> First month</a></li>
@@ -1280,8 +1280,14 @@ git push</code></pre></div>
 <!-- ═══════════════ PART 10 ═══════════════ -->
 <section class="part" id="p10">
   <h2 class="part-h"><span class="num">Part 10</span>Automatic quality checks</h2>
-  <p class="part-meta"><span>Time: ~2 hours</span><span>Your professional edge</span></p>
+  <p class="part-meta"><span>Time: ~2 hours</span><span>Descoped — see note</span></p>
   <p class="part-goal">Make the site test itself on every change. This is the part that stops a fast site slowly rotting, and it is the part you already understand better than most web developers.</p>
+
+  <div class="box warn">
+    <span class="label">Skipped for this build</span>
+    <p>We have deliberately decided <strong>not</strong> to set up the automated test suite for this site — no Lighthouse CI budget, no GitHub Actions <code>checks.yml</code>, and no Playwright smoke tests. The steps below are kept as reference only; treat this part as optional.</p>
+    <p>The manual definition of done still stands: run <code>npx astro check &amp;&amp; npm run build</code> before anything ships. If we ever want the site to guard its own performance and accessibility again, this part is the recipe to turn back on.</p>
+  </div>
 
   <div class="step">
     <label><input type="checkbox"><span class="txt">10.1 — Set a performance budget</span></label>
