@@ -59,7 +59,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 			<a
 				href="tel:+48782335370"
 				aria-label="Zadzwoń: +48 782 335 370"
-				class="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground lg:hidden"
+				class="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground lg:hidden"
 			>
 				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4" aria-hidden="true">
 					<path
@@ -74,7 +74,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 				aria-expanded="false"
 				aria-controls="mobile-menu"
 				aria-label="Otwórz menu"
-				class="flex h-10 w-10 items-center justify-center rounded-full border border-border text-foreground md:hidden"
+				class="flex h-11 w-11 items-center justify-center rounded-full border border-border text-foreground md:hidden"
 			>
 				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-5 w-5" aria-hidden="true">
 					<path d="M3 6h18M3 12h18M3 18h18" stroke-linecap="round"></path>
@@ -82,51 +82,100 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 			</button>
 		</div>
 	</nav>
+</header>
 
-	<div
-		id="mobile-menu"
-		data-menu-sheet
-		hidden
-		class="fixed inset-0 top-16 z-40 overflow-y-auto bg-background/95 backdrop-blur-xl md:hidden"
-	>
-		<div class="flex flex-col gap-1 px-6 py-8">
+{/*
+	The panel and its backdrop deliberately live OUTSIDE <header>, as siblings.
+
+	<header> carries `backdrop-filter`, and per the CSS spec a filter (or
+	transform, perspective, contain, or will-change on those) makes an element
+	the containing block for its `position: fixed` descendants. While the panel
+	was a child of the header, `fixed inset-0 top-16` therefore resolved against
+	the 64px-tall header box instead of the viewport — the panel rendered
+	0px tall, so it was invisible and untappable even though it had "opened".
+	Keep these two elements out of any filtered/transformed ancestor.
+*/}
+<div
+	data-menu-backdrop
+	class="menu-backdrop fixed inset-0 z-[60] bg-primary/50"
+	aria-hidden="true"
+>
+</div>
+
+<aside
+	id="mobile-menu"
+	data-menu-panel
+	inert
+	aria-label="Menu główne"
+	class="menu-panel fixed inset-y-0 right-0 z-[70] w-[min(21rem,86vw)] flex-col bg-background shadow-2xl"
+>
+	<div class="flex h-16 shrink-0 items-center justify-between border-b border-border/60 px-6">
+		<span class="font-serif text-lg font-medium text-foreground">Menu</span>
+		<button
+			type="button"
+			data-menu-close
+			aria-label="Zamknij menu"
+			class="-mr-2 flex h-11 w-11 items-center justify-center rounded-full text-foreground transition-colors hover:bg-secondary"
+		>
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-5 w-5" aria-hidden="true">
+				<path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"></path>
+			</svg>
+		</button>
+	</div>
+
+	<nav class="flex-1 overflow-y-auto overscroll-contain px-6 py-6" aria-label="Nawigacja mobilna">
+		<ul class="flex flex-col">
 			{
 				links.map((link) => (
-					<a href={link.href} class="border-b border-border/60 py-4 font-serif text-2xl text-foreground">
-						{link.label}
-					</a>
+					<li>
+						<a
+							href={link.href}
+							aria-current={isActive(link.href) ? 'page' : undefined}
+							class="block border-b border-border/60 py-4 font-serif text-2xl text-foreground aria-[current=page]:text-accent"
+						>
+							{link.label}
+						</a>
+					</li>
 				))
 			}
-			<p class="mt-6 text-xs uppercase tracking-[0.25em] text-muted-foreground">Kategorie</p>
+		</ul>
+
+		<p class="mt-8 text-xs uppercase tracking-[0.25em] text-muted-foreground">Kategorie</p>
+		<ul class="mt-3 flex flex-col">
 			{
 				categories.map((category) => (
-					<a
-						href={`/realizacje/${category.slug}/`}
-						class="border-b border-border/40 py-3 text-base text-muted-foreground"
-					>
-						{category.name}
-					</a>
+					<li>
+						<a
+							href={`/realizacje/${category.slug}/`}
+							class="block border-b border-border/40 py-3 text-base text-muted-foreground"
+						>
+							{category.name}
+						</a>
+					</li>
 				))
 			}
-			<a
-				href="tel:+48782335370"
-				class="mt-6 rounded-full bg-primary px-6 py-4 text-center text-base font-medium text-primary-foreground"
-			>
-				Zadzwoń: +48 782 335 370
-			</a>
-		</div>
+		</ul>
+	</nav>
+
+	<div class="shrink-0 border-t border-border/60 p-6">
+		<a
+			href="tel:+48782335370"
+			class="block rounded-full bg-primary px-6 py-4 text-center text-base font-medium text-primary-foreground"
+		>
+			Zadzwoń: +48 782 335 370
+		</a>
 	</div>
-</header>
+</aside>
 
 <style>
 	/*
 	 * A permanent, light frosted-glass scrim from the very first frame — not
-	 * only once scrolled. The hero behind it is now a full-bleed photograph of
+	 * only once scrolled. The hero behind it is a full-bleed photograph of
 	 * unpredictable local brightness, and a fully transparent header let the
-	 * dark nav text disappear against light wood or a bright sky. The scrim
-	 * tints toward --background regardless of what photo sits behind it, so
-	 * the dark ink text and logo stay readable without needing a second,
-	 * light-coloured logo variant.
+	 * dark nav text disappear against light wood or a bright sky.
+	 *
+	 * NOTE: this backdrop-filter is exactly why the menu panel must not be a
+	 * descendant of this element. See the comment above the panel markup.
 	 */
 	.site-nav {
 		background: color-mix(in oklab, var(--background) 34%, transparent);
@@ -137,4 +186,98 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 		background: color-mix(in oklab, var(--background) 80%, transparent);
 		backdrop-filter: blur(16px);
 	}
+
+	/*
+	 * Visibility is driven by `display`, never by a transitioned/animated
+	 * property. That is deliberate: an earlier version slid the panel in with
+	 * `transform` + `transition`, which meant that if the animation failed to
+	 * run for any reason the panel stayed parked at translateX(100%) — present
+	 * in the DOM, "open" according to every attribute, and completely invisible
+	 * off-screen. `display` cannot get stuck mid-way, so the worst case here is
+	 * an un-animated panel rather than an unusable one. The slide is a
+	 * decorative keyframe layered on top; if it never runs, the panel simply
+	 * appears in its final position.
+	 *
+	 * These rules also own the breakpoint entirely (no Tailwind `md:hidden` on
+	 * the elements), so there is no specificity race between the two.
+	 */
+	.menu-backdrop,
+	.menu-panel {
+		display: none;
+	}
+
+	@media (max-width: 767.98px) {
+		.menu-backdrop.is-open {
+			display: block;
+		}
+		.menu-panel.is-open {
+			display: flex;
+		}
+	}
+
+	/*
+	 * There is deliberately NO entrance animation here — not a transition, not
+	 * a keyframe. Both were tried and both share the same failure mode: if the
+	 * animation does not actually advance, the panel stays pinned at its
+	 * starting transform (off-screen) while every attribute reports it as open,
+	 * which is precisely the "menu opens but nothing appears" bug this file has
+	 * already been through twice. `display` is not animatable, so it cannot
+	 * strand the panel half-applied. The primary navigation control on mobile
+	 * is worth more than a 350ms flourish; if an animation is ever added back,
+	 * it must be on a property whose failure still leaves the panel usable.
+	 */
+
+	/* Stop the page behind the panel from scrolling while it is open. */
+	:global(html.has-menu-open),
+	:global(html.has-menu-open body) {
+		overflow: hidden;
+	}
 </style>
+
+<script>
+	const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+	const panel = document.querySelector<HTMLElement>('[data-menu-panel]');
+	const backdrop = document.querySelector<HTMLElement>('[data-menu-backdrop]');
+	const closeButton = document.querySelector<HTMLButtonElement>('[data-menu-close]');
+
+	if (toggle && panel && backdrop) {
+		const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+
+		const setOpen = (open: boolean) => {
+			// Guard against no-op calls: without it, the resize handler below
+			// would steal focus back to the toggle on every desktop resize.
+			if (open === isOpen()) return;
+
+			toggle.setAttribute('aria-expanded', String(open));
+			toggle.setAttribute('aria-label', open ? 'Zamknij menu' : 'Otwórz menu');
+			panel.classList.toggle('is-open', open);
+			backdrop.classList.toggle('is-open', open);
+			// `inert` keeps the closed panel out of the tab order and deaf to
+			// pointer events, so an off-screen panel can never swallow a tap.
+			panel.toggleAttribute('inert', !open);
+			document.documentElement.classList.toggle('has-menu-open', open);
+
+			if (open) closeButton?.focus();
+			else toggle.focus();
+		};
+
+		toggle.addEventListener('click', () => setOpen(!isOpen()));
+		closeButton?.addEventListener('click', () => setOpen(false));
+		backdrop.addEventListener('click', () => setOpen(false));
+
+		// Navigating away should not leave the panel open behind the new page.
+		panel.querySelectorAll('a').forEach((link) => {
+			link.addEventListener('click', () => setOpen(false));
+		});
+
+		document.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape') setOpen(false);
+		});
+
+		// Rotating a phone to landscape can cross the md breakpoint, which hides
+		// the panel via CSS while the open state would otherwise persist.
+		window.matchMedia('(min-width: 768px)').addEventListener('change', (event) => {
+			if (event.matches) setOpen(false);
+		});
+	}
+</script>
