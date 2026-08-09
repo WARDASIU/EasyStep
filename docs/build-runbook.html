@@ -228,7 +228,7 @@
         <li><a href="#p7"><span>07</span> Build the pages</a></li>
         <li><a href="#p8"><span>08</span> SEO &amp; Google</a></li>
         <li><a href="#p9"><span>09</span> Contact form</a></li>
-        <li><a href="#p10"><span>10</span> Automatic checks</a></li>
+        <li><a href="#p10"><span>10</span> Automatic checks (skipped)</a></li>
         <li><a href="#p11"><span>11</span> Move DNS (site unchanged)</a></li>
         <li><a href="#p12"><span>12</span> Go live</a></li>
         <li><a href="#p13"><span>13</span> First month</a></li>
@@ -1279,167 +1279,14 @@ git push</code></pre></div>
 
 <!-- ═══════════════ PART 10 ═══════════════ -->
 <section class="part" id="p10">
-  <h2 class="part-h"><span class="num">Part 10</span>Automatic quality checks</h2>
-  <p class="part-meta"><span>Time: ~2 hours</span><span>Your professional edge</span></p>
-  <p class="part-goal">Make the site test itself on every change. This is the part that stops a fast site slowly rotting, and it is the part you already understand better than most web developers.</p>
+  <h2 class="part-h"><span class="num">Part 10</span>Automatic quality checks — skipped</h2>
+  <p class="part-meta"><span>Deliberately not doing this</span></p>
+  <p class="part-goal">This part originally covered a Lighthouse CI budget, a GitHub Actions workflow, and Playwright smoke tests. A conscious decision was made not to build automated testing infrastructure for this site — it is a small, low-traffic brochure site, and the manual checks already required elsewhere carry the weight instead.</p>
 
-  <div class="step">
-    <label><input type="checkbox"><span class="txt">10.1 — Set a performance budget</span></label>
-    <p>Create <code>lighthouserc.json</code> in the project root:</p>
-    <div class="file"><div class="cap">lighthouserc.json</div>
-<pre><code>{
-  "ci": {
-    "collect": {
-      "staticDistDir": "./dist",
-      "numberOfRuns": 1
-    },
-    "assert": {
-      "assertions": {
-        "categories:performance": ["error", { "minScore": 0.95 }],
-        "categories:accessibility": ["error", { "minScore": 0.95 }],
-        "categories:seo": ["error", { "minScore": 1 }],
-        "largest-contentful-paint": ["error", { "maxNumericValue": 2000 }],
-        "cumulative-layout-shift": ["error", { "maxNumericValue": 0.1 }]
-      }
-    }
-  }
-}</code></pre></div>
-    <p>That 2000 ms figure is Google's current "good" threshold for LCP, tightened from 2500 ms in the March 2026 core update. Asserting it means a change that slows the site down fails the build instead of quietly shipping.</p>
-  </div>
-
-  <div class="step">
-    <label><input type="checkbox"><span class="txt">10.2 — Add the checks workflow</span></label>
-    <p>Create the folders and the file. This runs on every pull request:</p>
-    <div class="term"><div class="cap">Type this</div><pre><code>mkdir .github\workflows</code></pre></div>
-    <div class="file"><div class="cap">.github/workflows/checks.yml</div>
-<pre><code>name: Checks
-
-on:
-  pull_request:
-  workflow_dispatch:
-
-jobs:
-  verify:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      # Astro caches processed images here. Without this, every build
-      # re-encodes every photo and takes many minutes.
-      - name: Cache processed images
-        uses: actions/cache@v4
-        with:
-          path: node_modules/.astro
-          key: astro-assets-${{ hashFiles('src/assets/**') }}
-          restore-keys: astro-assets-
-
-      - run: npm ci
-
-      - name: Type and content check
-        run: npx astro check
-
-      - name: Build
-        run: npm run build
-
-      - name: Check for broken links
-        uses: lycheeverse/lychee-action@v2
-        with:
-          args: --no-progress --offline dist
-          fail: true
-
-      - name: Lighthouse budget
-        uses: treosh/lighthouse-ci-action@v12
-        with:
-          configPath: ./lighthouserc.json
-          uploadArtifacts: true</code></pre></div>
-    <div class="box tip">
-      <span class="label">The image cache line is not optional</span>
-      <p>AVIF compression is slow. Without that cache step, every build re-encodes every photo from scratch and your two-minute build becomes a fifteen-minute one. With it, only changed photos are reprocessed.</p>
-    </div>
-  </div>
-
-  <div class="step">
-    <label><input type="checkbox"><span class="txt">10.3 — Add Playwright smoke tests</span></label>
-    <p>Playwright is the modern equivalent of Selenide. Same concepts, different language.</p>
-    <div class="term"><div class="cap">Type this</div><pre><code>npm init playwright@latest</code></pre></div>
-    <p>Answer: TypeScript · <code>tests</code> folder · <strong>No</strong> to adding a GitHub Actions workflow (yours already exists) · Yes to installing browsers.</p>
-    <p>Then replace <code>tests/example.spec.ts</code> with <code>tests/smoke.spec.ts</code>:</p>
-    <div class="file"><div class="cap">tests/smoke.spec.ts</div>
-<pre><code>import { test, expect } from '@playwright/test';
-
-test('strona główna się ładuje', async ({ page }) =&gt; {
-  await page.goto('/');
-  await expect(page).toHaveTitle(/EasyStep/);
-});
-
-test('numer telefonu jest widoczny i klikalny', async ({ page }) =&gt; {
-  await page.goto('/');
-  const phone = page.locator('a[href^="tel:"]').first();
-  await expect(phone).toBeVisible();
-});
-
-test('lista realizacji pokazuje projekty', async ({ page }) =&gt; {
-  await page.goto('/realizacje/');
-  await expect(page.locator('article, a[href^="/realizacje/"]').first())
-    .toBeVisible();
-});
-
-test('strona kontaktu ma formularz', async ({ page }) =&gt; {
-  await page.goto('/kontakt/');
-  await expect(page.locator('form#contact-form')).toBeVisible();
-  await expect(page.locator('input[name="email"]')).toBeVisible();
-});
-
-test('każde zdjęcie ma tekst alternatywny', async ({ page }) =&gt; {
-  await page.goto('/realizacje/');
-  const images = page.locator('img');
-  const count = await images.count();
-  expect(count).toBeGreaterThan(0);
-  for (let i = 0; i &lt; count; i++) {
-    const alt = await images.nth(i).getAttribute('alt');
-    expect(alt, `image ${i} is missing alt text`).toBeTruthy();
-  }
-});</code></pre></div>
-    <p>Five tests, not two hundred. They cover the things that would actually cost you money if they broke: the site loads, the phone number works, the portfolio shows, the form exists, and the site stays accessible.</p>
-    <p>Point Playwright at your built site by editing <code>playwright.config.ts</code>:</p>
-    <div class="file"><div class="cap">playwright.config.ts — add or edit these keys</div>
-<pre><code>use: {
-  baseURL: 'http://localhost:4321',
-},
-webServer: {
-  command: 'npm run build &amp;&amp; npm run preview',
-  url: 'http://localhost:4321',
-  reuseExistingServer: !process.env.CI,
-},</code></pre></div>
-    <div class="term"><div class="cap">Run them locally</div><pre><code>npx playwright test</code></pre></div>
-    <div class="box check">
-      <span class="label">You should see</span>
-      <p><code>5 passed</code>. If one fails it tells you which and why, and <code>npx playwright show-report</code> opens a detailed view with screenshots.</p>
-    </div>
-  </div>
-
-  <div class="step">
-    <label><input type="checkbox"><span class="txt">10.4 — Add Playwright to the workflow, then commit</span></label>
-    <p>Append these steps to the end of <code>checks.yml</code>, at the same indentation as the others:</p>
-    <div class="file"><div class="cap">.github/workflows/checks.yml — append</div>
-<pre><code>      - name: Install browsers
-        run: npx playwright install --with-deps chromium
-
-      - name: Run smoke tests
-        run: npx playwright test</code></pre></div>
-    <div class="term"><div class="cap">Type this</div><pre><code>git add .
-git commit -m "ci: lighthouse budget, link check, smoke tests"
-git push</code></pre></div>
-    <div class="box tip">
-      <span class="label">Turn on automatic dependency updates</span>
-      <p>In your GitHub repository: <strong>Settings → Code security → Dependabot</strong> → enable version updates. It opens a pull request when a package updates, your checks run on it automatically, and if they pass you merge with one click.</p>
-      <p>This is the answer to the WordPress update-fear problem. You are not deciding whether an update is safe by intuition — the tests decide.</p>
-    </div>
+  <div class="box tip">
+    <span class="label">What still applies instead</span>
+    <p>Before shipping any change, run <code>npx astro check &amp;&amp; npm run build</code> by hand — both must pass with zero errors. This is already required by <code>CLAUDE.md</code>. There is no CI workflow enforcing it automatically, so it relies on actually running it every time, not on a bot catching a skipped step.</p>
+    <p>If this changes later — more contributors, more risk of silent regressions — the removed content (Lighthouse budget, GitHub Actions, Playwright) is recoverable from git history on this file.</p>
   </div>
 </section>
 
@@ -1767,8 +1614,7 @@ nslookup -type=TXT easystep.pl 8.8.8.8</code></pre></div>
       <tr><td><code>astro check</code> errors on a project file</td><td>Read the message — it names the file and the field. Usually a missing photo, a typo in a path, or alt text shorter than 15 characters.</td></tr>
       <tr><td>An image does not appear</td><td>The path in the frontmatter is wrong. From <code>src/content/projects/x.md</code> it must start <code>../../assets/</code>.</td></tr>
       <tr><td>Cloudflare build fails but it works locally</td><td>Check the Node version in the Cloudflare build settings matches yours (<code>node -v</code>). Set it in <strong>Settings → Build → Environment variables</strong> as <code>NODE_VERSION</code>.</td></tr>
-      <tr><td>Build takes 10+ minutes</td><td>The image cache step in <code>checks.yml</code> is missing or its key is wrong. Re-check step 10.2.</td></tr>
-      <tr><td>Lighthouse fails on performance</td><td>Almost always more than one image marked <code>loading="eager"</code>. There must be exactly one per page.</td></tr>
+      <tr><td>Site feels slow / Lighthouse score is poor</td><td>Almost always more than one image marked <code>loading="eager"</code>. There must be exactly one per page.</td></tr>
       <tr><td><strong>Email stops after the DNS move</strong></td><td>Check <code>nslookup -type=A mail.easystep.pl 8.8.8.8</code>. If it is not <code>195.78.67.56</code>, the record is proxied — set it to DNS only in Cloudflare. If that does not fix it within 15 minutes, revert the nameservers to cyberfolks.</td></tr>
       <tr><td>Contact form does nothing</td><td>Open the browser console (F12). A CORS error means <code>ALLOWED_ORIGIN</code> in the Worker does not match the site address. A 400 means Turnstile failed. A 500 means Resend rejected it — check that <code>send.easystep.pl</code> is verified.</td></tr>
       <tr><td>Form emails go to spam</td><td>Confirm <code>send.easystep.pl</code> is fully verified in Resend, all its DNS records exist in Cloudflare, and they are grey-clouded.</td></tr>
