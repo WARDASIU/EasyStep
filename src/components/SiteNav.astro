@@ -238,6 +238,22 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 		opacity: 0;
 	}
 
+	/*
+	 * Closing keeps `.is-open` (so the panel stays rendered) and fades out via
+	 * `.is-leaving`; a timer then strips both classes. Slower than the entrance
+	 * on purpose — an exit that lingers reads as deliberate, while a fast one
+	 * reads as a glitch. The timer is what guarantees the panel actually
+	 * disappears: if the transition never advances, the classes still come off
+	 * on schedule, so a stalled fade degrades to an instant close rather than
+	 * a menu stuck over the page.
+	 */
+	.menu-backdrop.is-leaving,
+	.menu-panel.is-leaving {
+		opacity: 0;
+		pointer-events: none;
+		transition-duration: 0.4s;
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.menu-backdrop,
 		.menu-panel {
@@ -261,35 +277,58 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 	if (toggle && panel && backdrop) {
 		const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
 
+		/** Long enough for the fade to finish; see the `.is-leaving` CSS. */
+		const LEAVE_MS = 420;
+		/** One tick — just enough for the browser to register the start state. */
+		const ENTER_MS = 20;
+		let phaseTimer: number | undefined;
+
 		const setOpen = (open: boolean) => {
 			// Guard against no-op calls: without it, the resize handler below
 			// would steal focus back to the toggle on every desktop resize.
 			if (open === isOpen()) return;
 
+			// A pending phase from the previous state would otherwise fire mid-way
+			// through this one and strip the classes it just set.
+			if (phaseTimer) clearTimeout(phaseTimer);
+
 			toggle.setAttribute('aria-expanded', String(open));
 			toggle.setAttribute('aria-label', open ? 'Zamknij menu' : 'Otwórz menu');
-			panel.classList.toggle('is-open', open);
-			backdrop.classList.toggle('is-open', open);
-			// `inert` keeps the closed panel out of the tab order and deaf to
-			// pointer events, so an off-screen panel can never swallow a tap.
+			// `inert` keeps the panel out of the tab order and deaf to pointer
+			// events the moment it starts closing, so a fading panel can never
+			// swallow a tap meant for the page underneath.
 			panel.toggleAttribute('inert', !open);
 			document.documentElement.classList.toggle('has-menu-open', open);
 
 			if (open) {
+				panel.classList.remove('is-leaving');
+				backdrop.classList.remove('is-leaving');
+				panel.classList.add('is-open', 'is-entering');
+				backdrop.classList.add('is-open', 'is-entering');
+
 				// Start transparent, then hand back to the resting opacity on a
 				// timer so the browser transitions between the two. A timer (not
 				// requestAnimationFrame) on purpose: timers fire even when the
 				// page is not painting, so the panel cannot be left stuck
 				// invisible if frames stall. See the CSS comment.
-				panel.classList.add('is-entering');
-				backdrop.classList.add('is-entering');
-				window.setTimeout(() => {
+				phaseTimer = window.setTimeout(() => {
 					panel.classList.remove('is-entering');
 					backdrop.classList.remove('is-entering');
-				}, 20);
+					phaseTimer = undefined;
+				}, ENTER_MS);
 			} else {
+				// Keep `.is-open` (and so `display`) until the fade has run, then
+				// strip both classes together.
 				panel.classList.remove('is-entering');
 				backdrop.classList.remove('is-entering');
+				panel.classList.add('is-leaving');
+				backdrop.classList.add('is-leaving');
+
+				phaseTimer = window.setTimeout(() => {
+					panel.classList.remove('is-open', 'is-leaving');
+					backdrop.classList.remove('is-open', 'is-leaving');
+					phaseTimer = undefined;
+				}, LEAVE_MS);
 			}
 
 			if (open) closeButton?.focus();

@@ -76,30 +76,37 @@ const DURATION_MS = 6500;
 		<div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
 		<div class="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/30 to-transparent" />
 
-		<!-- Discreet edge controls. Swipe covers touch; these make the same
-		     affordance discoverable with a mouse, where there is no gesture. -->
+		<!--
+			Invisible navigation zones rather than drawn arrows: on a full-bleed
+			photograph, chevron buttons read as chrome bolted onto the picture.
+			These are still real <button>s, so keyboard and screen-reader users
+			get the same labelled controls — only the visual treatment is gone.
+
+			They are generously wide (a third of the viewport each) because
+			there is nothing to aim at; the cursor is the only affordance, so
+			the target has to be forgiving. The copy block below sits above
+			them and re-enables pointer events on its own links, so a click
+			near the headline or the phone number is never swallowed.
+		-->
 		<button
 			type="button"
 			data-hero-prev
 			aria-label="Poprzednia realizacja"
-			class="hero-arrow absolute left-4 top-1/2 z-20 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-primary-foreground/25 text-primary-foreground backdrop-blur-sm transition-colors hover:bg-primary-foreground/15 sm:flex lg:left-8"
-		>
-			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-5 w-5" aria-hidden="true">
-				<path d="M15 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round"></path>
-			</svg>
-		</button>
+			class="hero-zone absolute inset-y-0 left-0 z-10 w-1/3 min-w-20"
+		></button>
 		<button
 			type="button"
 			data-hero-next
 			aria-label="Następna realizacja"
-			class="hero-arrow absolute right-4 top-1/2 z-20 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-primary-foreground/25 text-primary-foreground backdrop-blur-sm transition-colors hover:bg-primary-foreground/15 sm:flex lg:right-8"
-		>
-			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-5 w-5" aria-hidden="true">
-				<path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"></path>
-			</svg>
-		</button>
+			class="hero-zone absolute inset-y-0 right-0 z-10 w-1/3 min-w-20"
+		></button>
 
-		<div class="absolute inset-x-0 bottom-0 z-10 px-5 pb-8 sm:px-8 sm:pb-10 lg:px-12 lg:pb-12">
+		<!-- Sits above the navigation zones but transparent to clicks: only the
+		     genuinely interactive children below re-enable pointer events, so
+		     the dead space around the copy still navigates the carousel. -->
+		<div
+			class="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-5 pb-8 sm:px-8 sm:pb-10 lg:px-12 lg:pb-12"
+		>
 			<div class="mx-auto max-w-[110rem]">
 				<!-- Stacked in a single grid cell rather than absolutely positioned:
 				     the container then sizes itself to the tallest variant, so the
@@ -146,13 +153,13 @@ const DURATION_MS = 6500;
 						<div class="flex flex-wrap items-center gap-5">
 							<a
 								href="tel:+48782335370"
-								class="inline-flex items-center gap-2 rounded-full bg-primary-foreground px-7 py-3.5 text-sm font-medium text-primary transition-transform duration-300 hover:-translate-y-0.5"
+								class="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-primary-foreground px-7 py-3.5 text-sm font-medium text-primary transition-transform duration-300 hover:-translate-y-0.5"
 							>
 								Zadzwoń: +48 782 335 370
 							</a>
 							<a
 								href="/realizacje/"
-								class="group inline-flex items-center gap-1.5 text-sm font-medium text-primary-foreground transition-colors hover:text-accent"
+								class="group pointer-events-auto inline-flex items-center gap-1.5 text-sm font-medium text-primary-foreground transition-colors hover:text-accent"
 							>
 								Zobacz realizacje
 								<span class="transition-transform duration-300 group-hover:translate-x-1">→</span>
@@ -161,7 +168,12 @@ const DURATION_MS = 6500;
 
 						<!-- Thin progress rail — replaces dots/arrows. Each segment is a real
 						     button, so it stays keyboard- and screen-reader-operable. -->
-						<div data-hero-progress class="flex w-full max-w-xs gap-2 lg:max-w-[16rem]" role="group" aria-label="Wybierz realizację">
+						<div
+							data-hero-progress
+							class="pointer-events-auto flex w-full max-w-xs gap-2 lg:max-w-[16rem]"
+							role="group"
+							aria-label="Wybierz realizację"
+						>
 							{
 								slides.map(({ project }, i) => (
 									<button
@@ -212,18 +224,42 @@ const DURATION_MS = 6500;
 		grid-area: 1 / 1;
 	}
 
+	/*
+	 * No `pointer-events` here on purpose. The whole copy block is
+	 * `pointer-events: none` and only its real links opt back in, so these
+	 * paragraphs must stay transparent to clicks — re-enabling them made the
+	 * caption a full-width invisible shield over the navigation zone behind it.
+	 */
 	.hero-swap {
 		opacity: 0;
 		transform: translateY(8px);
 		transition:
 			opacity 0.55s ease,
 			transform 0.55s ease;
-		pointer-events: none;
 	}
 	.hero-swap.is-active {
 		opacity: 1;
 		transform: translateY(0);
-		pointer-events: auto;
+	}
+
+	/*
+	 * Deliberately no background, border or icon — the photograph is the hero,
+	 * and drawn chevrons sat on top of it like bolted-on chrome. The cursor is
+	 * the whole affordance, so it is directional rather than a generic pointer:
+	 * it says "this moves the photos sideways" without painting anything.
+	 * Keyboard focus still gets a visible ring from the global :focus-visible
+	 * rule, so invisible-to-the-mouse does not mean invisible to everyone.
+	 */
+	.hero-zone {
+		cursor: pointer;
+		background: none;
+		border: 0;
+	}
+	.hero-zone[data-hero-prev] {
+		cursor: w-resize;
+	}
+	.hero-zone[data-hero-next] {
+		cursor: e-resize;
 	}
 
 	.hero-progress-fill {
@@ -249,7 +285,7 @@ const DURATION_MS = 6500;
 		display: none;
 	}
 	:global(html:not(.js-hero)) [data-hero-progress],
-	:global(html:not(.js-hero)) .hero-arrow {
+	:global(html:not(.js-hero)) .hero-zone {
 		display: none;
 	}
 
