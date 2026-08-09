@@ -1,0 +1,169 @@
+---
+/**
+ * A full-screen photo viewer built on the native <dialog> element — no library.
+ *
+ * Usage: put this component once on a page, then mark any number of triggers
+ * with `data-lightbox-src` (the large image URL) and `data-lightbox-alt`.
+ * The script collects them in document order, so prev/next follow the page's
+ * own reading order.
+ *
+ * `showModal()` puts the dialog in the browser's top layer, which escapes every
+ * ancestor stacking context, transform and filter on the page. That matters
+ * here: the site header carries a backdrop-filter, and a filtered ancestor
+ * becomes the containing block for `position: fixed` descendants — the exact
+ * trap that once rendered the mobile menu 0px tall. The top layer sidesteps it
+ * entirely, and brings focus trapping, Escape-to-close and an inert background
+ * along for free.
+ */
+---
+
+<dialog
+	data-lightbox
+	aria-label="Powiększone zdjęcie"
+	class="lightbox m-0 h-full max-h-none w-full max-w-none bg-transparent p-0 backdrop:bg-black/85"
+>
+	<div class="relative flex h-full w-full items-center justify-center p-4 sm:p-8">
+		<!-- Clicking the empty space around the photo closes, like every other
+		     photo viewer. The <img> stops the click so the photo itself doesn't. -->
+		<button
+			type="button"
+			data-lightbox-dismiss
+			aria-label="Zamknij powiększenie"
+			class="absolute inset-0 h-full w-full cursor-zoom-out"
+		></button>
+
+		<img data-lightbox-image alt="" class="relative max-h-full max-w-full object-contain" />
+
+		<button
+			type="button"
+			data-lightbox-close
+			aria-label="Zamknij"
+			class="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-sm transition-colors hover:bg-black/70 sm:right-6 sm:top-6"
+		>
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-5 w-5" aria-hidden="true">
+				<path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"></path>
+			</svg>
+		</button>
+
+		<button
+			type="button"
+			data-lightbox-prev
+			aria-label="Poprzednie zdjęcie"
+			class="absolute left-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-sm transition-colors hover:bg-black/70 sm:left-6"
+		>
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-5 w-5" aria-hidden="true">
+				<path d="M15 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round"></path>
+			</svg>
+		</button>
+
+		<button
+			type="button"
+			data-lightbox-next
+			aria-label="Następne zdjęcie"
+			class="absolute right-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-sm transition-colors hover:bg-black/70 sm:right-6"
+		>
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-5 w-5" aria-hidden="true">
+				<path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"></path>
+			</svg>
+		</button>
+
+		<p
+			data-lightbox-counter
+			class="absolute bottom-4 left-1/2 z-10 -translate-x-1/2 rounded-full bg-black/50 px-4 py-1.5 font-mono text-xs text-white backdrop-blur-sm sm:bottom-6"
+		>
+		</p>
+	</div>
+</dialog>
+
+<style>
+	/* Opacity only, with no fill mode: if the animation never runs the dialog
+	   still rests at full opacity rather than stranding invisible. */
+	.lightbox[open] {
+		animation: lightbox-in 0.2s ease;
+	}
+	@keyframes lightbox-in {
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.lightbox[open] {
+			animation: none;
+		}
+	}
+</style>
+
+<script>
+	const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+	const image = document.querySelector<HTMLImageElement>('[data-lightbox-image]');
+	const counter = document.querySelector<HTMLElement>('[data-lightbox-counter]');
+	const triggers = [...document.querySelectorAll<HTMLElement>('[data-lightbox-src]')];
+
+	if (dialog && image && triggers.length > 0) {
+		let index = 0;
+
+		const multiple = triggers.length > 1;
+		for (const selector of ['[data-lightbox-prev]', '[data-lightbox-next]']) {
+			document.querySelector<HTMLElement>(selector)?.toggleAttribute('hidden', !multiple);
+		}
+		counter?.toggleAttribute('hidden', !multiple);
+
+		function render() {
+			const trigger = triggers[index];
+			image!.src = trigger.dataset.lightboxSrc ?? '';
+			image!.alt = trigger.dataset.lightboxAlt ?? '';
+			if (counter) counter.textContent = `${index + 1} / ${triggers.length}`;
+		}
+
+		function open(at: number) {
+			index = at;
+			render();
+			// showModal() rather than show(): it is the modal variant that traps
+			// focus, makes the rest of the page inert and enables ::backdrop.
+			if (!dialog!.open) dialog!.showModal();
+		}
+
+		function step(by: number) {
+			index = (index + by + triggers.length) % triggers.length;
+			render();
+		}
+
+		triggers.forEach((trigger, i) => {
+			trigger.addEventListener('click', () => open(i));
+		});
+
+		document.querySelector('[data-lightbox-close]')?.addEventListener('click', () => dialog.close());
+		document.querySelector('[data-lightbox-dismiss]')?.addEventListener('click', () => dialog.close());
+		document.querySelector('[data-lightbox-prev]')?.addEventListener('click', () => step(-1));
+		document.querySelector('[data-lightbox-next]')?.addEventListener('click', () => step(1));
+
+		dialog.addEventListener('keydown', (event) => {
+			if (event.key === 'ArrowRight') step(1);
+			else if (event.key === 'ArrowLeft') step(-1);
+			// A modal <dialog> already closes on Escape natively; handling it
+			// explicitly costs two lines and removes the dependency on that.
+			else if (event.key === 'Escape') dialog!.close();
+		});
+
+		// Swipe between photos on touch.
+		let startX: number | null = null;
+		dialog.addEventListener('pointerdown', (e) => (startX = e.clientX), { passive: true });
+		dialog.addEventListener(
+			'pointerup',
+			(e) => {
+				if (startX === null) return;
+				const delta = e.clientX - startX;
+				startX = null;
+				if (Math.abs(delta) > 40) step(delta < 0 ? 1 : -1);
+			},
+			{ passive: true },
+		);
+
+		// Return focus to the thumbnail that opened the viewer.
+		dialog.addEventListener('close', () => triggers[index]?.focus());
+	}
+</script>

@@ -5,12 +5,10 @@ import { findCategory } from '../data/categories';
 
 /**
  * Full-bleed, editorial-style photo sequence — the entire viewport is the
- * photograph, not a boxed image beside the text. CSS alone drives the default
- * autoplay/crossfade/Ken-Burns/progress-rail (so it works with JS disabled:
- * the first photo just shows, static, which is a perfectly good fallback).
- * The <script> below layers on interaction: swipe, click-to-jump on the
- * progress rail, hover-to-pause, arrow-key navigation. It only ships on the
- * homepage, since Astro scopes component scripts to the pages that use them.
+ * photograph, not a boxed image beside the text. The <script> below layers on
+ * interaction: swipe, arrows, click-to-jump on the progress rail,
+ * hover-to-pause, arrow-key navigation. It only ships on the homepage, since
+ * Astro scopes component scripts to the pages that use them.
  *
  * Only the first slide loads eagerly. An earlier version marked all five
  * `loading="eager"` on the reasoning that they're all visually "on screen"
@@ -20,9 +18,30 @@ import { findCategory } from '../data/categories';
  * aren't seen for several seconds (each holds for DURATION_MS), so there is no
  * cost to letting the browser fetch them at its own pace instead.
  */
+
+/**
+ * One line of copy per slide, written to match the photograph it sits on —
+ * a resin table must not be described as a staircase. Keyed by project id so
+ * reordering HERO_IDS can't silently pair the wrong text with the wrong photo;
+ * anything without an entry falls back to its category lead.
+ */
+const SLIDE_COPY: Record<string, string> = {
+	'schody-z-konstrukcja-loft-dab-balustrada-pozioma':
+		'Rodzinna pracownia stolarska z Zawoi, w której drewno wciąż obrabia się ręcznie. Schody, balustrady i stoły — każde na wymiar, od pomiaru po montaż.',
+	'stoly-zywiczne-dab-zywica-niebieska':
+		'Blaty z litego dębu łączone z ręcznie barwioną żywicą. Rysunek słojów jest za każdym razem inny — dwóch identycznych nie zrobimy.',
+	'schody-drewniane-balustrada-galezie-led':
+		'Balustrada z motywem gałęzi, podświetlona wpuszczonym w ścianę LED-em. Takie detale projektujemy pod konkretne wnętrze.',
+	'schody-drewniane-dab-bielony-balustrada-szklana-led':
+		'Bielony dąb, szklana balustrada i podświetlone stopnie. Szkło nie zabiera przestrzeni, więc wnętrze zostaje jasne i otwarte.',
+	'schody-na-beton-dab-prety-stalowe':
+		'Istniejącą konstrukcję betonową obkładamy litym dębem. Trwałość betonu zostaje, chłód znika.',
+};
+
 const slides = heroProjects.map((project) => ({
 	project,
 	category: findCategory(project.categorySlug),
+	copy: SLIDE_COPY[project.id] ?? findCategory(project.categorySlug)?.lead ?? '',
 }));
 const DURATION_MS = 6500;
 ---
@@ -57,16 +76,40 @@ const DURATION_MS = 6500;
 		<div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
 		<div class="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/30 to-transparent" />
 
+		<!-- Discreet edge controls. Swipe covers touch; these make the same
+		     affordance discoverable with a mouse, where there is no gesture. -->
+		<button
+			type="button"
+			data-hero-prev
+			aria-label="Poprzednia realizacja"
+			class="hero-arrow absolute left-4 top-1/2 z-20 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-primary-foreground/25 text-primary-foreground backdrop-blur-sm transition-colors hover:bg-primary-foreground/15 sm:flex lg:left-8"
+		>
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-5 w-5" aria-hidden="true">
+				<path d="M15 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round"></path>
+			</svg>
+		</button>
+		<button
+			type="button"
+			data-hero-next
+			aria-label="Następna realizacja"
+			class="hero-arrow absolute right-4 top-1/2 z-20 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-primary-foreground/25 text-primary-foreground backdrop-blur-sm transition-colors hover:bg-primary-foreground/15 sm:flex lg:right-8"
+		>
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-5 w-5" aria-hidden="true">
+				<path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"></path>
+			</svg>
+		</button>
+
 		<div class="absolute inset-x-0 bottom-0 z-10 px-5 pb-8 sm:px-8 sm:pb-10 lg:px-12 lg:pb-12">
 			<div class="mx-auto max-w-[110rem]">
-				<!-- Per-slide caption — the one element that visibly changes with the
-				     photo, independent of the fixed headline below it. -->
-				<div class="relative mb-5 h-5 overflow-hidden sm:mb-6">
+				<!-- Stacked in a single grid cell rather than absolutely positioned:
+				     the container then sizes itself to the tallest variant, so the
+				     layout never jumps as the copy changes length. -->
+				<div class="hero-stack mb-5 sm:mb-6">
 					{
 						slides.map(({ project, category }, i) => (
 							<p
 								data-hero-caption
-								class={`hero-caption text-xs font-medium uppercase tracking-[0.25em] text-primary-foreground/80 ${i === 0 ? 'is-active' : ''}`}
+								class={`hero-swap text-xs font-medium uppercase tracking-[0.25em] text-primary-foreground/80 ${i === 0 ? 'is-active' : ''}`}
 							>
 								{category?.shortName} <span class="text-accent">·</span> {project.title}
 							</p>
@@ -76,15 +119,27 @@ const DURATION_MS = 6500;
 
 				<div class="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
 					<div class="max-w-2xl">
+						{/* Fixed, so it stays true over every photograph and the page keeps
+						    exactly one <h1>. The rotating line below is what matches the
+						    specific photo on screen. */}
 						<h1
 							class="font-serif text-[clamp(2.5rem,7vw,5.5rem)] font-medium leading-[0.98] tracking-tight text-primary-foreground text-balance"
 						>
-							Schody, które<br />zostają<br /><span class="italic text-accent">na pokolenia.</span>
+							Schody i stoły,<br />które zostają<br /><span class="italic text-accent">na pokolenia.</span>
 						</h1>
-						<p class="mt-6 max-w-md text-pretty text-base leading-relaxed text-primary-foreground/75 sm:text-lg">
-							Projektujemy i wykonujemy schody drewniane, balustrady oraz stoły żywiczne w naszej
-							pracowni stolarskiej w Zawoi.
-						</p>
+
+						<div class="hero-stack mt-6 max-w-md">
+							{
+								slides.map(({ copy }, i) => (
+									<p
+										data-hero-copy
+										class={`hero-swap text-pretty text-base leading-relaxed text-primary-foreground/75 sm:text-lg ${i === 0 ? 'is-active' : ''}`}
+									>
+										{copy}
+									</p>
+								))
+							}
+						</div>
 					</div>
 
 					<div class="flex flex-col gap-5 lg:items-end">
@@ -148,20 +203,27 @@ const DURATION_MS = 6500;
 		transform: scale(1);
 	}
 
-	.hero-caption {
-		position: absolute;
-		top: 0;
-		left: 0;
-		opacity: 0;
-		transform: translateY(6px);
-		transition:
-			opacity 0.6s ease,
-			transform 0.6s ease;
+	/* Every child occupies the same grid cell, so they overlap without absolute
+	   positioning and the parent still reserves the tallest one's height. */
+	.hero-stack {
+		display: grid;
 	}
-	.hero-caption.is-active {
-		position: static;
+	.hero-stack > * {
+		grid-area: 1 / 1;
+	}
+
+	.hero-swap {
+		opacity: 0;
+		transform: translateY(8px);
+		transition:
+			opacity 0.55s ease,
+			transform 0.55s ease;
+		pointer-events: none;
+	}
+	.hero-swap.is-active {
 		opacity: 1;
 		transform: translateY(0);
+		pointer-events: auto;
 	}
 
 	.hero-progress-fill {
@@ -175,19 +237,26 @@ const DURATION_MS = 6500;
 		background: color-mix(in oklab, var(--primary-foreground) 40%, transparent);
 	}
 
-	/* No-JS / reduced-motion fallback: first photo and caption show, static. */
-	:global(html:not(.js-hero)) .hero-slide:not(:first-child),
-	:global(html:not(.js-hero)) .hero-caption:not(:first-child) {
+	/* No-JS fallback: show the first slide and its copy, static. */
+	:global(html:not(.js-hero)) .hero-slide:not(:first-child) {
 		display: none;
 	}
-	:global(html:not(.js-hero)) [data-hero-progress] {
+	:global(html:not(.js-hero)) .hero-swap {
+		opacity: 1;
+		transform: none;
+	}
+	:global(html:not(.js-hero)) .hero-stack > *:not(:first-child) {
+		display: none;
+	}
+	:global(html:not(.js-hero)) [data-hero-progress],
+	:global(html:not(.js-hero)) .hero-arrow {
 		display: none;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
 		.hero-slide,
 		.hero-slide :global(img),
-		.hero-caption {
+		.hero-swap {
 			transition: none !important;
 		}
 		.hero-slide.is-active :global(img) {
@@ -205,7 +274,10 @@ const DURATION_MS = 6500;
 
 		const slides = [...root.querySelectorAll<HTMLElement>('[data-hero-slide]')];
 		const captions = [...root.querySelectorAll<HTMLElement>('[data-hero-caption]')];
+		const copies = [...root.querySelectorAll<HTMLElement>('[data-hero-copy]')];
 		const progressBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-hero-progress-btn]')];
+		const prevBtn = root.querySelector<HTMLButtonElement>('[data-hero-prev]');
+		const nextBtn = root.querySelector<HTMLButtonElement>('[data-hero-next]');
 		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		const canHover = window.matchMedia('(hover: hover)').matches;
 		const durationMs = Number.parseInt(root.style.getPropertyValue('--hero-duration')) || 6500;
@@ -216,7 +288,8 @@ const DURATION_MS = 6500;
 		function show(next: number) {
 			index = (next + slides.length) % slides.length;
 			slides.forEach((slide, i) => slide.classList.toggle('is-active', i === index));
-			captions.forEach((caption, i) => caption.classList.toggle('is-active', i === index));
+			captions.forEach((el, i) => el.classList.toggle('is-active', i === index));
+			copies.forEach((el, i) => el.classList.toggle('is-active', i === index));
 			progressBtns.forEach((btn, i) => {
 				btn.classList.toggle('is-active', i === index);
 				btn.setAttribute('aria-current', i === index ? 'true' : 'false');
@@ -234,12 +307,15 @@ const DURATION_MS = 6500;
 			timer = setInterval(() => show(index + 1), durationMs);
 		}
 
-		progressBtns.forEach((btn, i) =>
-			btn.addEventListener('click', () => {
-				show(i);
-				play();
-			}),
-		);
+		/** Any manual navigation restarts the timer, so the new slide gets a full turn. */
+		function goTo(next: number) {
+			show(next);
+			play();
+		}
+
+		progressBtns.forEach((btn, i) => btn.addEventListener('click', () => goTo(i)));
+		prevBtn?.addEventListener('click', () => goTo(index - 1));
+		nextBtn?.addEventListener('click', () => goTo(index + 1));
 
 		// Swipe (touch and mouse-drag alike, via pointer events).
 		let dragStartX: number | null = null;
@@ -247,10 +323,10 @@ const DURATION_MS = 6500;
 
 		// passive: true — these never call preventDefault, and saying so up
 		// front lets the browser start scrolling immediately on touch instead
-		// of waiting to find out. touch-pan-y on the element (below) is the
-		// half of this that actually matters on mobile: without it, a large
-		// swipeable region with pointer listeners can make the browser hesitate
-		// on ordinary vertical scrolling, which reads as the page "hanging".
+		// of waiting to find out. touch-pan-y on the element is the half of this
+		// that actually matters on mobile: without it, a large swipeable region
+		// with pointer listeners can make the browser hesitate on ordinary
+		// vertical scrolling, which reads as the page "hanging".
 		root.addEventListener(
 			'pointerdown',
 			(e) => {
@@ -270,6 +346,16 @@ const DURATION_MS = 6500;
 			},
 			{ passive: true },
 		);
+		// A pointer leaving the element never fires pointerup on it, which would
+		// otherwise leave the carousel paused for good.
+		root.addEventListener(
+			'pointercancel',
+			() => {
+				dragStartX = null;
+				play();
+			},
+			{ passive: true },
+		);
 
 		if (canHover) {
 			root.addEventListener('mouseenter', stop);
@@ -277,13 +363,8 @@ const DURATION_MS = 6500;
 		}
 
 		root.addEventListener('keydown', (e) => {
-			if (e.key === 'ArrowRight') {
-				show(index + 1);
-				play();
-			} else if (e.key === 'ArrowLeft') {
-				show(index - 1);
-				play();
-			}
+			if (e.key === 'ArrowRight') goTo(index + 1);
+			else if (e.key === 'ArrowLeft') goTo(index - 1);
 		});
 
 		show(0);

@@ -188,15 +188,13 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 	}
 
 	/*
-	 * Visibility is driven by `display`, never by a transitioned/animated
-	 * property. That is deliberate: an earlier version slid the panel in with
-	 * `transform` + `transition`, which meant that if the animation failed to
-	 * run for any reason the panel stayed parked at translateX(100%) — present
-	 * in the DOM, "open" according to every attribute, and completely invisible
-	 * off-screen. `display` cannot get stuck mid-way, so the worst case here is
-	 * an un-animated panel rather than an unusable one. The slide is a
-	 * decorative keyframe layered on top; if it never runs, the panel simply
-	 * appears in its final position.
+	 * Visibility is driven by `display`, never by an animated property. An
+	 * earlier version slid the panel in with `transform` + `transition`: when
+	 * the animation failed to advance, the panel stayed parked at
+	 * translateX(100%) — present in the DOM, "open" according to every
+	 * attribute, and completely invisible off-screen. `display` cannot get
+	 * stuck mid-way. The fade below is layered on separately and is written so
+	 * that it cannot strand the panel either.
 	 *
 	 * These rules also own the breakpoint entirely (no Tailwind `md:hidden` on
 	 * the elements), so there is no specificity race between the two.
@@ -216,16 +214,36 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 	}
 
 	/*
-	 * There is deliberately NO entrance animation here — not a transition, not
-	 * a keyframe. Both were tried and both share the same failure mode: if the
-	 * animation does not actually advance, the panel stays pinned at its
-	 * starting transform (off-screen) while every attribute reports it as open,
-	 * which is precisely the "menu opens but nothing appears" bug this file has
-	 * already been through twice. `display` is not animatable, so it cannot
-	 * strand the panel half-applied. The primary navigation control on mobile
-	 * is worth more than a 350ms flourish; if an animation is ever added back,
-	 * it must be on a property whose failure still leaves the panel usable.
+	 * The fade is a *transition away from* a temporary starting state, not a
+	 * keyframe animation — and that distinction is the whole point.
+	 *
+	 * The resting style is opacity 1. On open, JS adds `.is-entering`
+	 * (opacity 0) and removes it on a timer, so the element transitions up to
+	 * its resting value. Because a `setTimeout` fires whether or not the
+	 * browser is painting, the class always comes off: the worst case is an
+	 * un-faded panel, never an invisible one.
+	 *
+	 * A plain `animation: fade-in` looks equivalent but is not — if the
+	 * animation clock stalls, the element stays pinned at the `from` keyframe
+	 * (opacity 0) with no timer to rescue it. Same trap as the earlier
+	 * `transform: translateX(100%)` version, which parked the panel off-screen
+	 * while every attribute reported it as open. Do not "simplify" this back.
 	 */
+	.menu-backdrop,
+	.menu-panel {
+		transition: opacity 0.25s ease;
+	}
+	.menu-backdrop.is-entering,
+	.menu-panel.is-entering {
+		opacity: 0;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.menu-backdrop,
+		.menu-panel {
+			transition: none;
+		}
+	}
 
 	/* Stop the page behind the panel from scrolling while it is open. */
 	:global(html.has-menu-open),
@@ -256,6 +274,23 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 			// pointer events, so an off-screen panel can never swallow a tap.
 			panel.toggleAttribute('inert', !open);
 			document.documentElement.classList.toggle('has-menu-open', open);
+
+			if (open) {
+				// Start transparent, then hand back to the resting opacity on a
+				// timer so the browser transitions between the two. A timer (not
+				// requestAnimationFrame) on purpose: timers fire even when the
+				// page is not painting, so the panel cannot be left stuck
+				// invisible if frames stall. See the CSS comment.
+				panel.classList.add('is-entering');
+				backdrop.classList.add('is-entering');
+				window.setTimeout(() => {
+					panel.classList.remove('is-entering');
+					backdrop.classList.remove('is-entering');
+				}, 20);
+			} else {
+				panel.classList.remove('is-entering');
+				backdrop.classList.remove('is-entering');
+			}
 
 			if (open) closeButton?.focus();
 			else toggle.focus();

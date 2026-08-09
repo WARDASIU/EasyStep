@@ -1,9 +1,10 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import Layout from '../../../layouts/Layout.astro';
 import SiteNav from '../../../components/SiteNav.astro';
 import ProjectGrid from '../../../components/ProjectGrid.astro';
 import ContactCta from '../../../components/ContactCta.astro';
+import Lightbox from '../../../components/Lightbox.astro';
 import SiteFooter from '../../../components/SiteFooter.astro';
 import { findCategory } from '../../../data/categories';
 import { projects, projectsByCategory } from '../../../data/projects';
@@ -31,6 +32,21 @@ const isPortrait = project.cover.src.height > project.cover.src.width;
 const heroFrame = isPortrait
 	? 'mx-auto max-w-3xl aspect-[3/4]'
 	: 'aspect-[16/10] lg:aspect-[16/9]';
+
+/**
+ * Full-size variants for the lightbox, built at build time like every other
+ * image on the site — the viewer never loads an unoptimised master. 2000px is
+ * generous for a full-screen view without pushing the file size up needlessly;
+ * `withoutEnlargement` behaviour is implicit since sources are ≤2560px.
+ */
+const photos = [project.cover, ...project.gallery];
+const fullSize = await Promise.all(
+	photos.map((photo) => getImage({ src: photo.src, width: 2000, format: 'webp' })),
+);
+const lightboxSources = photos.map((photo, i) => ({
+	src: fullSize[i].src,
+	alt: photo.alt,
+}));
 
 const title = `${project.title} — ${category.name} | EasyStep`;
 const description = project.productShot
@@ -81,18 +97,27 @@ const description = project.productShot
 			<section class="bg-background px-5 sm:px-8 lg:px-12">
 				<div class="mx-auto max-w-[110rem]">
 					<div class={`relative overflow-hidden rounded-[2rem] bg-secondary ${heroFrame}`}>
-						<!-- The one eager photograph on this page. -->
-						<Image
-							src={project.cover.src}
-							alt={project.cover.alt}
-							widths={[640, 1024, 1600]}
-							sizes={isPortrait ? '(max-width: 768px) 100vw, 48rem' : '(max-width: 1400px) 100vw, 85rem'}
-							loading="eager"
-							fetchpriority="high"
-							class="h-full w-full object-cover"
-						/>
+						{/* A real <button>, so the viewer opens from the keyboard too. */}
+						<button
+							type="button"
+							data-lightbox-src={lightboxSources[0].src}
+							data-lightbox-alt={lightboxSources[0].alt}
+							aria-label="Powiększ zdjęcie"
+							class="group block h-full w-full cursor-zoom-in"
+						>
+							<!-- The one eager photograph on this page. -->
+							<Image
+								src={project.cover.src}
+								alt={project.cover.alt}
+								widths={[640, 1024, 1600]}
+								sizes={isPortrait ? '(max-width: 768px) 100vw, 48rem' : '(max-width: 1400px) 100vw, 85rem'}
+								loading="eager"
+								fetchpriority="high"
+								class="h-full w-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.03]"
+							/>
+						</button>
 						{project.cover.isVisualisation && (
-							<span class="absolute left-5 top-5 rounded-full bg-background/85 px-4 py-1.5 text-xs font-medium uppercase tracking-[0.15em] text-foreground backdrop-blur">
+							<span class="pointer-events-none absolute left-5 top-5 rounded-full bg-background/85 px-4 py-1.5 text-xs font-medium uppercase tracking-[0.15em] text-foreground backdrop-blur">
 								Wizualizacja
 							</span>
 						)}
@@ -105,26 +130,35 @@ const description = project.productShot
 					<section class="bg-background px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
 						<div class="mx-auto max-w-[110rem]">
 							<ul class="grid items-start gap-5 sm:grid-cols-2">
-								{project.gallery.map((photo) => (
+								{project.gallery.map((photo, i) => (
 									<li data-reveal class="overflow-hidden rounded-[1.5rem] bg-secondary">
 										{/* Match the frame to the photo: cropping a 1:2 stairwell shot into
 										    4:3 throws away most of the staircase. */}
 										<figure
-											class={`relative ${
+											class={`group relative ${
 												photo.src.height > photo.src.width ? 'aspect-[3/4]' : 'aspect-[4/3]'
 											}`}
 										>
-											<Image
-												src={photo.src}
-												alt={photo.alt}
-												widths={[480, 768, 1100]}
-												sizes="(max-width: 640px) 100vw, 45vw"
-												loading="lazy"
-												decoding="async"
-												class="h-full w-full object-cover"
-											/>
+											{/* +1 because the cover occupies index 0 of the lightbox set. */}
+											<button
+												type="button"
+												data-lightbox-src={lightboxSources[i + 1].src}
+												data-lightbox-alt={lightboxSources[i + 1].alt}
+												aria-label="Powiększ zdjęcie"
+												class="block h-full w-full cursor-zoom-in"
+											>
+												<Image
+													src={photo.src}
+													alt={photo.alt}
+													widths={[480, 768, 1100]}
+													sizes="(max-width: 640px) 100vw, 45vw"
+													loading="lazy"
+													decoding="async"
+													class="h-full w-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.04]"
+												/>
+											</button>
 											{photo.isVisualisation && (
-												<figcaption class="absolute left-4 top-4 rounded-full bg-background/85 px-3 py-1 text-[0.65rem] font-medium uppercase tracking-[0.15em] text-foreground backdrop-blur">
+												<figcaption class="pointer-events-none absolute left-4 top-4 rounded-full bg-background/85 px-3 py-1 text-[0.65rem] font-medium uppercase tracking-[0.15em] text-foreground backdrop-blur">
 													Wizualizacja
 												</figcaption>
 											)}
@@ -172,4 +206,5 @@ const description = project.productShot
 		/>
 	</main>
 	<SiteFooter />
+	<Lightbox />
 </Layout>
