@@ -1,0 +1,94 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SiteNav from '../../components/SiteNav.astro';
+import CategoryGrid from '../../components/CategoryGrid.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { categoriesInGroup, categoryGroups } from '../../data/categories';
+import { projects, projectsByCategory } from '../../data/projects';
+
+const anchors: Record<string, string> = { stairs: 'schody', interiors: 'balustrady-i-stoly' };
+
+const groupSummaries = categoryGroups.map((group) => ({
+	group,
+	anchor: anchors[group.id],
+	count: categoriesInGroup(group.id).reduce(
+		(total, category) => total + projectsByCategory(category.slug).length,
+		0,
+	),
+}));
+
+const countLabel = (n: number) => (n === 1 ? 'realizacja' : n < 5 ? 'realizacje' : 'realizacji');
+---
+
+<Layout
+	title="Realizacje — schody, balustrady i stoły żywiczne | EasyStep Zawoja"
+	description="Galeria realizacji EasyStep: schody drewniane, schody na beton, schody z konstrukcją, balustrady oraz stoły z żywicy. Pracownia stolarska w Zawoi."
+>
+	<SiteNav />
+	<main id="main-content">
+		<section class="bg-background px-5 pb-12 pt-32 sm:px-8 lg:px-12">
+			<div class="mx-auto max-w-[110rem]">
+				<nav aria-label="Okruszki" class="mb-8 text-xs uppercase tracking-[0.2em] text-muted-foreground">
+					<a href="/" class="transition-colors hover:text-foreground">Strona główna</a>
+					<span class="mx-2" aria-hidden="true">/</span>
+					<span class="text-foreground">Realizacje</span>
+				</nav>
+
+				<p class="mb-4 text-xs font-medium uppercase tracking-[0.35em] text-accent">Galeria</p>
+				<h1
+					class="max-w-4xl font-serif text-[clamp(2.25rem,6vw,4.5rem)] font-medium leading-[1.02] tracking-tight text-foreground text-balance"
+				>
+					Odkryj wyjątkowe dzieła stolarskie.
+				</h1>
+				<p class="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+					{projects.length} realizacji z naszej pracowni — od schodów przez balustrady po blaty z żywicy.
+					Zacznij od tego, co Cię interesuje.
+				</p>
+
+				<nav aria-label="Rodzaje realizacji" class="mt-10">
+					<ul class="flex flex-wrap gap-3">
+						{
+							groupSummaries.map(({ group, anchor, count }) => (
+								<li>
+									<a
+										href={`#${anchor}`}
+										class="inline-flex items-baseline gap-2 rounded-full border border-border bg-background px-5 py-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+									>
+										{group.name}
+										<span class="font-mono text-xs text-muted-foreground">
+											{count} {countLabel(count)}
+										</span>
+									</a>
+								</li>
+							))
+						}
+					</ul>
+				</nav>
+			</div>
+		</section>
+
+		<CategoryGrid
+			id="schody"
+			group="stairs"
+			eyebrow="Schody"
+			heading="Trzy sposoby na to samo piętro."
+			intro="Różnią się konstrukcją, nie starannością. Wybierz tę, która pasuje do Twojej klatki schodowej — a jeśli nie wiesz która, zadzwoń, podpowiemy po pomiarze."
+			eagerFirst
+		/>
+
+		<CategoryGrid
+			id="balustrady-i-stoly"
+			group="interiors"
+			eyebrow="Poza schodami"
+			heading="Balustrady i blaty z żywicy."
+			intro="Elementy, które robimy niezależnie od schodów — same balustrady do istniejącej klatki oraz stoły łączone z żywicą epoksydową."
+		/>
+
+		<ContactCta
+			heading="Zobaczyłeś coś, co Ci się podoba?"
+			body="Zadzwoń i powiedz, która realizacja Cię zainteresowała — resztą, łącznie z pomiarem, zajmiemy się my."
+		/>
+	</main>
+	<SiteFooter />
+</Layout>

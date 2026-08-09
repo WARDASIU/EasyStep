@@ -1,0 +1,100 @@
+---
+const fields = [
+	{ label: 'Imię i nazwisko', name: 'imie', type: 'text', required: true, placeholder: 'Jan Kowalski' },
+	{ label: 'E-mail', name: 'email', type: 'email', required: true, placeholder: 'jan@example.pl' },
+	{ label: 'Telefon', name: 'telefon', type: 'tel', required: false, placeholder: 'Opcjonalnie' },
+] as const;
+---
+
+<section id="kontakt" class="scroll-mt-16 bg-primary py-24 text-primary-foreground sm:py-32">
+	<div class="mx-auto max-w-[110rem] px-5 sm:px-8 lg:px-12">
+		<div class="grid gap-14 lg:grid-cols-12 lg:gap-16">
+			<div data-reveal class="lg:col-span-6">
+				<p class="mb-6 text-xs font-medium uppercase tracking-[0.35em] text-accent">Kontakt</p>
+				<h2
+					class="max-w-xl font-serif text-[clamp(2.25rem,5vw,4.25rem)] font-medium leading-[1.02] tracking-tight text-balance"
+				>
+					Opowiedz nam, co planujesz.
+				</h2>
+				<p class="mt-6 max-w-md leading-relaxed text-primary-foreground/70">
+					Skontaktuj się z nami, aby poznać szczegóły i zamówić schody dopasowane do Twoich potrzeb.
+					Najszybciej odpowiadamy na telefon.
+				</p>
+
+				<div class="mt-12 space-y-6 border-t border-primary-foreground/15 pt-10">
+					<a href="tel:+48782335370" class="group block border-b border-primary-foreground/15 pb-6">
+						<span class="block text-xs uppercase tracking-[0.2em] text-primary-foreground/50">
+							Telefon
+						</span>
+						<span class="mt-1 block font-serif text-2xl transition-colors group-hover:text-accent">
+							+48 782 335 370
+						</span>
+					</a>
+					<a href="mailto:schody@easystep.pl" class="group block border-b border-primary-foreground/15 pb-6">
+						<span class="block text-xs uppercase tracking-[0.2em] text-primary-foreground/50">
+							E-mail
+						</span>
+						<span class="mt-1 block font-serif text-xl transition-colors group-hover:text-accent">
+							schody@easystep.pl
+						</span>
+					</a>
+					<div>
+						<span class="block text-xs uppercase tracking-[0.2em] text-primary-foreground/50">
+							Obszar działania
+						</span>
+						<span class="mt-1 block font-serif text-xl">Małopolska, Śląsk i okolice</span>
+					</div>
+				</div>
+			</div>
+
+			<div data-reveal class="lg:col-span-6">
+				<!-- Not wired up yet: the handler is a Cloudflare Worker + Resend + Turnstile
+				     (runbook Part 9). Until then the note below says so plainly rather than
+				     silently swallowing enquiries. -->
+				<form class="rounded-[2rem] bg-background p-6 text-foreground sm:p-10">
+					<div class="grid gap-5">
+						{
+							fields.map((f) => (
+								<label class="block">
+									<span class="mb-2 block text-xs uppercase tracking-[0.2em] text-muted-foreground">
+										{f.label}
+									</span>
+									<input
+										type={f.type}
+										name={f.name}
+										required={f.required}
+										placeholder={f.placeholder}
+										class="w-full rounded-xl border border-border bg-secondary/50 px-4 py-3 text-sm outline-none transition-colors focus:border-accent"
+									/>
+								</label>
+							))
+						}
+						<label class="block">
+							<span class="mb-2 block text-xs uppercase tracking-[0.2em] text-muted-foreground">
+								Co planujesz?
+							</span>
+							<textarea
+								name="wiadomosc"
+								required
+								rows="4"
+								placeholder="Schody dębowe na konstrukcji betonowej, stół z żywicy…"
+								class="w-full resize-none rounded-xl border border-border bg-secondary/50 px-4 py-3 text-sm outline-none transition-colors focus:border-accent"
+							></textarea>
+						</label>
+						<button
+							type="submit"
+							disabled
+							class="mt-2 inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-full bg-primary px-7 py-4 text-sm font-medium text-primary-foreground opacity-60"
+						>
+							Wyślij zapytanie
+						</button>
+						<p class="text-xs leading-relaxed text-muted-foreground">
+							Formularz uruchomimy przed startem strony. Na razie najszybciej złapiesz nas pod
+							numerem <a href="tel:+48782335370" class="underline">+48 782 335 370</a>.
+						</p>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+</section>

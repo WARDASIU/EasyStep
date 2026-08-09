@@ -1,0 +1,122 @@
+---
+import { Image } from 'astro:assets';
+import { categories, categoriesInGroup, type CategoryGroupId } from '../data/categories';
+import { categoryCover, projectsByCategory } from '../data/projects';
+
+interface Props {
+	heading: string;
+	eyebrow: string;
+	intro?: string;
+	/** Restrict to one family of categories. Omit to show all of them. */
+	group?: CategoryGroupId;
+	/** Anchor target, so the hub can jump straight to a group. */
+	id?: string;
+	/**
+	 * Set on pages where this grid holds the LCP element (i.e. no hero image sits
+	 * above it). Keeps "one high-priority photograph per page" true: on the
+	 * homepage the hero owns it, so this stays false.
+	 */
+	eagerFirst?: boolean;
+}
+
+const { heading, eyebrow, intro, group, id, eagerFirst = false } = Astro.props;
+
+const shown = group ? categoriesInGroup(group) : categories;
+
+/**
+ * Tile proportions per group size. A uniform grid reads as a product listing;
+ * leading with one tall tile makes the section look composed instead.
+ *
+ * The row-spanning tile goes `lg:absolute lg:inset-0` so it fills the grid area
+ * the other tiles define. Left to size itself it takes the photo's intrinsic
+ * height — a 1244×2560 staircase then rendered ~2000px tall and tore the section
+ * apart. Never give a tile an unconstrained ratio.
+ */
+const FILL = 'aspect-[4/5] lg:absolute lg:inset-0 lg:aspect-auto';
+
+const layouts: Record<number, { span: string; ratio: string }[]> = {
+	1: [{ span: 'lg:col-span-12', ratio: 'aspect-[16/9]' }],
+	2: [
+		{ span: 'lg:col-span-6', ratio: 'aspect-[4/3]' },
+		{ span: 'lg:col-span-6', ratio: 'aspect-[4/3]' },
+	],
+	3: [
+		{ span: 'lg:col-span-7 lg:row-span-2', ratio: FILL },
+		{ span: 'lg:col-span-5', ratio: 'aspect-[3/2]' },
+		{ span: 'lg:col-span-5', ratio: 'aspect-[3/2]' },
+	],
+	5: [
+		{ span: 'lg:col-span-7 lg:row-span-2', ratio: FILL },
+		{ span: 'lg:col-span-5', ratio: 'aspect-[3/2]' },
+		{ span: 'lg:col-span-5', ratio: 'aspect-[3/2]' },
+		{ span: 'lg:col-span-6', ratio: 'aspect-[3/2]' },
+		{ span: 'lg:col-span-6', ratio: 'aspect-[3/2]' },
+	],
+};
+
+const fallback = { span: 'lg:col-span-6', ratio: 'aspect-[3/2]' };
+const layout = layouts[shown.length];
+
+const countLabel = (n: number) => (n === 1 ? 'realizacja' : n < 5 ? 'realizacje' : 'realizacji');
+
+const tiles = shown.map((category, index) => ({
+	category,
+	cover: categoryCover(category.slug),
+	count: projectsByCategory(category.slug).length,
+	...(layout?.[index] ?? fallback),
+}));
+---
+
+<section id={id} class="scroll-mt-20 border-t border-border/60 bg-secondary/40 py-20 sm:py-28">
+	<div class="mx-auto max-w-[110rem] px-5 sm:px-8 lg:px-12">
+		<div data-reveal class="mb-12 max-w-2xl">
+			<p class="mb-4 text-xs font-medium uppercase tracking-[0.35em] text-accent">{eyebrow}</p>
+			<h2
+				class="font-serif text-[clamp(2rem,4.5vw,3.5rem)] font-medium leading-[1.05] tracking-tight text-foreground text-balance"
+			>
+				{heading}
+			</h2>
+			{intro && <p class="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground">{intro}</p>}
+		</div>
+
+		<ul class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+			{
+				tiles.map(({ category, cover, count, span, ratio }, index) => (
+					<li data-reveal class={`group relative overflow-hidden rounded-[1.75rem] ${span}`}>
+						<a href={`/realizacje/${category.slug}/`} class="block h-full">
+							<div class={`relative w-full overflow-hidden ${ratio}`}>
+								{cover && (
+									<Image
+										src={cover.cover.src}
+										alt={cover.cover.alt}
+										widths={[480, 768, 1200]}
+										sizes="(max-width: 1024px) 100vw, 40rem"
+										loading={eagerFirst && index === 0 ? 'eager' : 'lazy'}
+										fetchpriority={eagerFirst && index === 0 ? 'high' : undefined}
+										decoding="async"
+										class="h-full w-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-105"
+									/>
+								)}
+								<div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+								{cover?.cover.isVisualisation && (
+									<span class="absolute left-5 top-5 rounded-full bg-background/85 px-3 py-1 text-[0.65rem] font-medium uppercase tracking-[0.15em] text-foreground backdrop-blur">
+										Wizualizacja
+									</span>
+								)}
+								<div class="absolute inset-x-0 bottom-0 p-6 text-primary-foreground sm:p-8">
+									<span class="font-mono text-xs text-accent">
+										{count} {countLabel(count)}
+									</span>
+									<h3 class="mt-2 font-serif text-2xl font-medium sm:text-3xl">{category.name}</h3>
+									<p class="mt-2 max-w-md text-sm leading-relaxed text-primary-foreground/80">
+										{category.lead}
+									</p>
+								</div>
+							</div>
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</section>

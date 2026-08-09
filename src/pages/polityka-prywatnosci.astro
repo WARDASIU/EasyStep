@@ -1,0 +1,168 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SiteNav from '../components/SiteNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+
+// Last substantive review of this policy. Bump when the wording changes.
+const updated = '7 sierpnia 2026';
+---
+
+<Layout
+	title="Polityka prywatności — EasyStep"
+	description="Jak pracownia EasyStep w Zawoi przetwarza dane osobowe: formularz kontaktowy, podstawa prawna, okres przechowywania i Twoje prawa zgodnie z RODO."
+>
+	<SiteNav />
+	<main id="main-content">
+		<section class="bg-background px-5 pb-8 pt-32 sm:px-8 lg:px-12">
+			<div class="mx-auto max-w-[110rem]">
+				<nav aria-label="Okruszki" class="mb-8 text-xs uppercase tracking-[0.2em] text-muted-foreground">
+					<a href="/" class="transition-colors hover:text-foreground">Strona główna</a>
+					<span class="mx-2" aria-hidden="true">/</span>
+					<span class="text-foreground">Polityka prywatności</span>
+				</nav>
+				<h1
+					class="max-w-4xl font-serif text-[clamp(2.25rem,6vw,4.5rem)] font-medium leading-[1.02] tracking-tight text-foreground text-balance"
+				>
+					Polityka prywatności
+				</h1>
+				<p class="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+					Wyjaśniamy, jakie dane osobowe zbieramy, w jakim celu i na jakiej podstawie prawnej, jak
+					długo je przechowujemy oraz jakie prawa Ci przysługują. Ostatnia aktualizacja: {updated}.
+				</p>
+			</div>
+		</section>
+
+		<section class="bg-background px-5 pb-24 sm:px-8 lg:px-12">
+			<div class="mx-auto max-w-3xl space-y-12 text-base leading-relaxed text-muted-foreground">
+				<!-- Full registered company name, address and NIP are still unknown — the same
+				     gap flagged in SiteFooter. RODO requires the controller's identity and contact
+				     data, which the e-mail and phone below satisfy; add the registration details here
+				     once Paweł supplies them, keeping them byte-identical with the footer. -->
+				<section>
+					<h2 class="mb-4 font-serif text-2xl font-medium text-foreground">1. Administrator danych</h2>
+					<p>
+						Administratorem Twoich danych osobowych jest <strong class="text-foreground">EasyStep</strong>
+						— pracownia stolarska z siedzibą w Zawoi, woj. małopolskie. W sprawach dotyczących
+						ochrony danych skontaktujesz się z nami pod adresem
+						<a href="mailto:schody@easystep.pl" class="text-foreground underline">schody@easystep.pl</a>
+						lub telefonicznie:
+						<a href="tel:+48782335370" class="text-foreground underline">+48 782 335 370</a>.
+					</p>
+				</section>
+
+				<section>
+					<h2 class="mb-4 font-serif text-2xl font-medium text-foreground">
+						2. Jakie dane zbieramy i w jakim celu
+					</h2>
+					<p>
+						Przetwarzamy wyłącznie dane, które sam przekażesz nam, kontaktując się w sprawie zamówienia
+						lub wyceny:
+					</p>
+					<ul class="mt-4 list-disc space-y-2 pl-6">
+						<li>
+							<strong class="text-foreground">Formularz kontaktowy</strong> — imię i nazwisko, adres
+							e-mail, opcjonalnie numer telefonu oraz treść wiadomości. Używamy ich, aby odpowiedzieć
+							na Twoje zapytanie i przygotować ofertę.
+						</li>
+						<li>
+							<strong class="text-foreground">Kontakt bezpośredni</strong> — jeśli napiszesz na nasz
+							adres e-mail lub zadzwonisz, przetwarzamy dane zawarte w tej korespondencji w celu
+							udzielenia odpowiedzi.
+						</li>
+					</ul>
+					<p class="mt-4">
+						Podanie danych jest dobrowolne, ale niezbędne, abyśmy mogli się z Tobą skontaktować.
+					</p>
+				</section>
+
+				<section>
+					<h2 class="mb-4 font-serif text-2xl font-medium text-foreground">3. Podstawa prawna</h2>
+					<p>Dane przetwarzamy na podstawie ogólnego rozporządzenia o ochronie danych (RODO):</p>
+					<ul class="mt-4 list-disc space-y-2 pl-6">
+						<li>
+							art. 6 ust. 1 lit. b RODO — podjęcie działań na Twoje żądanie przed zawarciem umowy
+							(przygotowanie oferty, ustalenie szczegółów realizacji);
+						</li>
+						<li>
+							art. 6 ust. 1 lit. f RODO — nasz prawnie uzasadniony interes polegający na obsłudze
+							zapytań, prowadzeniu korespondencji oraz ustaleniu i dochodzeniu ewentualnych roszczeń.
+						</li>
+					</ul>
+				</section>
+
+				<section>
+					<h2 class="mb-4 font-serif text-2xl font-medium text-foreground">4. Jak długo przechowujemy dane</h2>
+					<p>
+						Dane z korespondencji przechowujemy przez czas potrzebny do obsługi zapytania, a następnie
+						przez okres przedawnienia ewentualnych roszczeń związanych z realizacją. Po tym czasie dane
+						usuwamy lub anonimizujemy.
+					</p>
+				</section>
+
+				<section>
+					<h2 class="mb-4 font-serif text-2xl font-medium text-foreground">5. Komu przekazujemy dane</h2>
+					<p>
+						Nie sprzedajemy ani nie udostępniamy Twoich danych w celach marketingowych. Powierzamy je
+						wyłącznie dostawcom usług IT, którzy działają na nasze zlecenie i wyłącznie w zakresie
+						niezbędnym do prowadzenia strony:
+					</p>
+					<ul class="mt-4 list-disc space-y-2 pl-6">
+						<li>
+							dostawcy hostingu i sieci dostarczającej stronę (Cloudflare, Inc.) — obsługa serwera i
+							ruchu sieciowego;
+						</li>
+						<li>
+							dostawcy usługi wysyłki wiadomości z formularza kontaktowego — dostarczenie zgłoszenia na
+							naszą skrzynkę.
+						</li>
+					</ul>
+					<p class="mt-4">
+						Część dostawców może przetwarzać dane poza Europejskim Obszarem Gospodarczym. W takim
+						przypadku odbywa się to na podstawie mechanizmów przewidzianych w RODO, w szczególności
+						standardowych klauzul umownych zapewniających odpowiedni poziom ochrony.
+					</p>
+				</section>
+
+				<section>
+					<h2 class="mb-4 font-serif text-2xl font-medium text-foreground">6. Pliki cookies i analityka</h2>
+					<p>
+						Strona nie używa plików cookies do celów marketingowych ani śledzących. Nie korzystamy z
+						Google Analytics, nie osadzamy map Google, filmów ani innych elementów zewnętrznych
+						ustawiających pliki cookies stron trzecich. Dzięki temu do korzystania z serwisu nie jest
+						potrzebna zgoda na cookies.
+					</p>
+				</section>
+
+				<section>
+					<h2 class="mb-4 font-serif text-2xl font-medium text-foreground">7. Twoje prawa</h2>
+					<p>W związku z przetwarzaniem danych przysługuje Ci prawo do:</p>
+					<ul class="mt-4 list-disc space-y-2 pl-6">
+						<li>dostępu do swoich danych oraz otrzymania ich kopii;</li>
+						<li>sprostowania (poprawienia) danych;</li>
+						<li>usunięcia danych;</li>
+						<li>ograniczenia przetwarzania;</li>
+						<li>wniesienia sprzeciwu wobec przetwarzania opartego na uzasadnionym interesie;</li>
+						<li>przenoszenia danych;</li>
+						<li>
+							wniesienia skargi do Prezesa Urzędu Ochrony Danych Osobowych (ul. Stawki 2, 00-193
+							Warszawa), jeśli uznasz, że przetwarzamy dane niezgodnie z prawem.
+						</li>
+					</ul>
+					<p class="mt-4">
+						Aby skorzystać ze swoich praw, napisz do nas na
+						<a href="mailto:schody@easystep.pl" class="text-foreground underline">schody@easystep.pl</a>.
+					</p>
+				</section>
+
+				<section>
+					<h2 class="mb-4 font-serif text-2xl font-medium text-foreground">8. Zmiany polityki</h2>
+					<p>
+						Możemy aktualizować tę politykę, gdy zmienią się przepisy lub sposób działania strony.
+						Aktualna wersja jest zawsze dostępna pod tym adresem, wraz z datą ostatniej aktualizacji.
+					</p>
+				</section>
+			</div>
+		</section>
+	</main>
+	<SiteFooter />
+</Layout>

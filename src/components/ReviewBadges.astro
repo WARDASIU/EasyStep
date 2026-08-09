@@ -1,0 +1,125 @@
+---
+import { displayCount, platforms, totalReviewCount } from '../data/reviews';
+
+interface Props {
+	/** `band` sits inside a section; `inline` is a compact strip for a sidebar. */
+	variant?: 'band' | 'inline';
+}
+
+const { variant = 'band' } = Astro.props;
+
+// Platform wordmarks are set in type rather than reproduced as logo files: using
+// someone else's logo means following their brand guidelines, and a name plus a
+// verified rating carries the same trust without the licensing question.
+---
+
+{
+	variant === 'band' ? (
+		<section class="border-t border-border/60 bg-background py-16 sm:py-20">
+			<div class="mx-auto max-w-[110rem] px-5 sm:px-8 lg:px-12">
+				<div data-reveal class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+					<div>
+						<p class="mb-3 text-xs font-medium uppercase tracking-[0.35em] text-accent">Zaufali nam</p>
+						<h2 class="max-w-2xl font-serif text-[clamp(1.6rem,3vw,2.5rem)] font-medium leading-[1.1] tracking-tight text-foreground text-balance">
+							{displayCount(totalReviewCount)} opinii w niezależnych serwisach.
+						</h2>
+					</div>
+					<p class="max-w-sm text-sm leading-relaxed text-muted-foreground">
+						Nie zbieramy opinii u siebie — wystawiają je klienci na Oferteo i Fixly. Kliknij, żeby
+						zobaczyć je u źródła.
+					</p>
+				</div>
+
+				<ul data-reveal class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+					{platforms.map((platform) => (
+						<li>
+							<a
+								href={platform.url}
+								target="_blank"
+								rel="noopener"
+								class="group flex h-full items-center justify-between gap-5 rounded-[1.5rem] border border-border bg-card p-6 transition-colors hover:border-accent sm:p-7"
+							>
+								<span class="flex items-center gap-5">
+									<span
+										class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent"
+										aria-hidden="true"
+									>
+										<svg viewBox="0 0 24 24" fill="currentColor" class="h-6 w-6">
+											<path d="m12 2.5 2.9 5.9 6.6.9-4.8 4.6 1.2 6.5-5.9-3.1-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9L12 2.5Z" />
+										</svg>
+									</span>
+									<span>
+										<span class="block font-serif text-xl font-medium text-foreground">
+											{platform.name}
+										</span>
+										<span class="mt-1 flex flex-wrap items-baseline gap-x-2 text-sm text-muted-foreground">
+											{platform.rating && (
+												<b class="font-mono text-base font-medium text-foreground">
+													{platform.rating}
+												</b>
+											)}
+											{platform.reviewCount && <span>{displayCount(platform.reviewCount)} opinii</span>}
+										</span>
+										<span class="mt-1 block text-xs text-muted-foreground">{platform.note}</span>
+									</span>
+								</span>
+								<svg
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="1.8"
+									class="h-5 w-5 shrink-0 text-accent transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+									aria-hidden="true"
+								>
+									<path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" />
+								</svg>
+								<span class="sr-only">(otwiera się w nowej karcie)</span>
+							</a>
+						</li>
+					))}
+				</ul>
+			</div>
+		</section>
+	) : (
+		<ul class="space-y-3">
+			{platforms.map((platform) => (
+				<li>
+					<a
+						href={platform.url}
+						target="_blank"
+						rel="noopener"
+						class="group flex items-center justify-between gap-4 rounded-2xl border border-border bg-card px-5 py-4 transition-colors hover:border-accent"
+					>
+						<span class="flex items-center gap-3">
+							<span class="text-accent" aria-hidden="true">
+								<svg viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5">
+									<path d="m12 2.5 2.9 5.9 6.6.9-4.8 4.6 1.2 6.5-5.9-3.1-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9L12 2.5Z" />
+								</svg>
+							</span>
+							<span class="text-sm">
+								<b class="font-medium text-foreground">{platform.name}</b>
+								{(platform.rating || platform.reviewCount) && (
+									<span class="ml-2 text-muted-foreground">
+										{platform.rating && `${platform.rating} · `}
+										{platform.reviewCount && `${displayCount(platform.reviewCount)} opinii`}
+									</span>
+								)}
+							</span>
+						</span>
+						<svg
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.8"
+							class="h-4 w-4 shrink-0 text-accent transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+							aria-hidden="true"
+						>
+							<path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" />
+						</svg>
+						<span class="sr-only">(otwiera się w nowej karcie)</span>
+					</a>
+				</li>
+			))}
+		</ul>
+	)
+}

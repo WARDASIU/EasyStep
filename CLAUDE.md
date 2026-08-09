@@ -1,8 +1,13 @@
 # EasyStep — project conventions
 
-Website for a Polish carpentry business in the Kraków area: staircases, balustrades and
-epoxy-resin tables. Image-heavy portfolio, no logged-in users, no cart, no
-per-visitor content. Every visitor gets identical bytes, so every page is prerendered.
+Website for a Polish carpentry business: staircases, balustrades and epoxy-resin tables.
+The workshop is in **Zawoja** (woj. małopolskie); work is installed across Małopolska
+and Śląsk. Image-heavy portfolio, no logged-in users, no cart, no per-visitor content.
+Every visitor gets identical bytes, so every page is prerendered.
+
+Both documents in `docs/` and the v0 design draft assumed Kraków. That is **wrong** —
+the live site says *"Nasza firma stolarska z Zawoi"*. Never reintroduce Kraków as the
+business location; NAP inconsistency measurably damages local ranking.
 
 This repo is also the intended base for a reusable client-website template. Keep
 anything genuinely generic free of EasyStep specifics.
@@ -38,15 +43,31 @@ and image APIs have changed across recent majors.
   and that lead is the cheapest one we have.
 - **All images go through `astro:assets` (`<Image>` / `<Picture>`). Never a raw `<img>`.**
   A raw tag skips optimisation entirely and ships the master file.
-- **Exactly ONE eager image per page** — the hero, with `loading="eager"` and
-  `fetchpriority="high"`. Everything else is lazy. Multiple high-priority images compete
-  for bandwidth and all of them arrive slower.
+- **At most ONE `fetchpriority="high"` image per page** — the LCP candidate, which also
+  gets `loading="eager"`. Everything else is `loading="lazy"`. Multiple high-priority
+  images compete for bandwidth and all of them arrive slower. Pages whose LCP is text
+  (404, kontakt, o-nas) correctly have none.
+  One deliberate `loading="eager"` exception exists, and it carries no `fetchpriority`,
+  so it never competes with the page's one high-priority image: the site logo in
+  `SiteNav` — ~2 KB; lazy-loading it makes it pop in on every navigation. Do not "fix"
+  it back to lazy.
+  `Hero`'s crossfade is the opposite case, and it is a real mobile bug we shipped once —
+  don't repeat it. Only slide 1 is `eager`; slides 2–5 are `lazy` even though they sit in
+  the same on-screen box from first paint (only their opacity changes). Marking all five
+  eager forces the browser to fetch and decode five full-bleed photos at once on page
+  load, which visibly janked/hung the page on mobile. Slides 2–5 aren't seen for several
+  seconds each — there is no cost to letting the browser fetch them at its own pace.
 - **Every image needs real Polish alt text.** The content schema enforces ≥15 chars.
   Required under the European Accessibility Act, not just good manners.
 - **Strip EXIF before committing any photo.** These are customers' homes; GPS
   coordinates must never enter the repo.
-- **Site language is Polish** — `lang="pl"`, UI text, content, alt text, commit-message
-  scope names in English is fine, but nothing user-facing is English.
+- **Site language is Polish; code language is English.** Everything a visitor reads is
+  Polish — `lang="pl"`, UI strings, content, alt text. Everything a developer reads is
+  English: identifiers, props, types, CSS class names, `data-*` attributes, comments,
+  commit messages and thrown error messages. No `const atuty`, no `data-zdjecie`.
+  URL slugs and in-page anchors are the exception — they are addresses a visitor can
+  see and share, so they stay Polish and ASCII (`/realizacje/schody-drewniane/`,
+  `#balustrady-i-stoly`).
 - **File and route slugs are ASCII, lowercase, hyphenated.** No Polish diacritics in
   filenames or URLs. Diacritics belong in content, never in paths.
 
@@ -111,7 +132,9 @@ Full-resolution originals are archival and belong in off-site backup, never in t
   It must be a `tel:` link, visible without scrolling, on every page. The old site has it
   as plain text, which is the single most costly mistake on it.
 - Email: `schody@easystep.pl`
+- Location: pracownia w **Zawoi**, woj. małopolskie. Service area: Małopolska i Śląsk.
 - Tagline: *Tworzymy marzenia z drewna*
+- Existing external profiles: **Fixly** and **Oferteo** (the live site links to both).
 - Categories: `schody-drewniane`, `schody-na-beton`, `schody-z-konstrukcja`,
   `balustrady`, `stoly-zywiczne`. The runbook's schema omits resin tables — it is wrong;
   they are a real product line with their own live gallery.
@@ -121,9 +144,41 @@ Full-resolution originals are archival and belong in off-site backup, never in t
 - NAP (name, address, phone) must be byte-identical across the visible page, the
   JSON-LD, and the Google Business Profile. "ul. Przykładowa 1" ≠ "Przykładowa 1".
 
-## Old URLs → new (for the eventual redirect map)
+## Site structure
 
-Every current URL contains `/index.php/`. Measured live, 2026-08-05:
+Multi-page, not a one-pager: each product category needs its own URL, `<title>` and H1
+to rank for its own search intent, and the redirect map below needs real targets to
+point at.
+
+```
+/                                  strona główna
+/realizacje/                       hub — kategorie w dwóch grupach
+/realizacje/<category>/            5 kategorii, z src/data/categories.ts
+/realizacje/<category>/<project>/  1 strona na realizację, z src/data/projects.ts
+/o-nas/
+/kontakt/                          formularz + JSON-LD HomeAndConstructionBusiness
+/404
+```
+
+Categories are split into two **groups** (`stairs`, `interiors`) declared in
+`categories.ts`. Staircases dominate the portfolio, so a flat list of five buries the
+resin tables. The groups are **presentation only and get no URL** — "realizacje schody"
+is not a query anyone types, so an extra path segment would add a click and push the
+category pages (which do carry search intent) further from the hub. The hub renders one
+section per group with a jump nav; category pages cross-link siblings first.
+
+Projects are discovered from the filesystem: each folder under
+`src/assets/projects/<category-slug>-<project-slug>/` is one realisation, `cover.jpg` is
+its hero, and every folder needs an entry in `PROJECT_DETAILS` or the build fails.
+
+There is deliberately **no separate `/oferta/`**. A service page and a gallery page per
+category would compete for the same phrase; each category page does both jobs instead —
+explanatory text for Google, photographs for the visitor.
+
+## Old URLs → new
+
+Every current URL contains `/index.php/`. Measured live, 2026-08-05. Implemented in
+`public/_redirects` — not active on the live domain, which still serves WordPress.
 
 | Old | New |
 |---|---|
@@ -133,7 +188,7 @@ Every current URL contains `/index.php/`. Measured live, 2026-08-05:
 | `/index.php/galeria-stolow/` | `/realizacje/stoly-zywiczne/` |
 | `/index.php/kontakt/` | `/kontakt/` |
 | `/index.php/o-firmie/` | `/o-nas/` |
-| `/dd/`, `/index.php/elementskit-content/...megamenu-menuitem333/` | 410 — Elementor junk, currently indexed |
+| `/dd/`, `/index.php/elementskit-content/...megamenu-menuitem333/` | 404 — Elementor junk, currently indexed. Cloudflare `_redirects` cannot emit 410; a Worker route would be needed for that |
 
 ## Skills
 

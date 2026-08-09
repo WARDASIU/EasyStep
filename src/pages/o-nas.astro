@@ -1,0 +1,98 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SiteNav from '../components/SiteNav.astro';
+import Studio from '../components/Studio.astro';
+import Reviews from '../components/Reviews.astro';
+import ReviewBadges from '../components/ReviewBadges.astro';
+import Materials from '../components/Materials.astro';
+import Process from '../components/Process.astro';
+import ContactCta from '../components/ContactCta.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+
+// Copy adapted from /index.php/o-firmie/ on the live site.
+const strengths = [
+	'Bogata oferta schodów i elementów drewnianych',
+	'Profesjonalne doradztwo i indywidualne podejście',
+	'Kompleksowa obsługa — od pomiaru po montaż',
+	'Przystępna cena za produkt z prawdziwego drewna',
+];
+---
+
+<Layout
+	title="O firmie — pracownia stolarska EasyStep w Zawoi"
+	description="EasyStep to rodzinna pracownia stolarska z Zawoi. Schody drewniane, balustrady i stoły żywiczne. Kompleksowa obsługa od pomiaru po montaż, Małopolska i Śląsk."
+>
+	<SiteNav />
+	<main id="main-content">
+		<section class="bg-background px-5 pb-20 pt-32 sm:px-8 lg:px-12">
+			<div class="mx-auto max-w-[110rem]">
+				<nav aria-label="Okruszki" class="mb-8 text-xs uppercase tracking-[0.2em] text-muted-foreground">
+					<a href="/" class="transition-colors hover:text-foreground">Strona główna</a>
+					<span class="mx-2" aria-hidden="true">/</span>
+					<span class="text-foreground">O nas</span>
+				</nav>
+
+				<p class="mb-4 text-xs font-medium uppercase tracking-[0.35em] text-accent">O firmie</p>
+				<h1
+					class="max-w-4xl font-serif text-[clamp(2.25rem,6vw,4.5rem)] font-medium leading-[1.02] tracking-tight text-foreground text-balance"
+				>
+					Pasja do drewna spotyka się z profesjonalizmem.
+				</h1>
+
+				<div class="mt-12 grid gap-12 lg:grid-cols-12 lg:gap-16">
+					<div class="space-y-6 lg:col-span-7">
+						<p class="font-serif text-xl leading-relaxed text-foreground text-pretty">
+							Nasza firma stolarska z Zawoi to miejsce, gdzie pasja do drewna i rzemiosła spotyka
+							się z profesjonalizmem.
+						</p>
+						<p class="text-base leading-relaxed text-muted-foreground">
+							Jesteśmy producentem schodów drewnianych oraz schodów na metalowej konstrukcji.
+							Zdobyliśmy reputację solidnego i rzetelnego partnera, oferującego produkty, które
+							spełniają oczekiwania naszych klientów. Nasze schody wyróżniają się nie tylko
+							estetycznym designem, ale także trwałością i funkcjonalnością.
+						</p>
+						<p class="text-base leading-relaxed text-muted-foreground">
+							Oferujemy innowacyjne i funkcjonalne rozwiązania stolarskie, które podnoszą jakość
+							codziennego życia. Zapewniamy kompleksową obsługę od pomiaru po montaż, dbając o
+							każdy detal — na terenie Małopolski, Śląska i okolic.
+						</p>
+					</div>
+
+					<div class="lg:col-span-5">
+						<h2 class="text-xs uppercase tracking-[0.25em] text-muted-foreground">
+							Dlaczego my
+						</h2>
+						<ul class="mt-6 space-y-4 border-t border-border/60 pt-6">
+							{
+								strengths.map((a) => (
+									<li class="flex gap-4 border-b border-border/60 pb-4 text-sm text-foreground">
+										<span class="text-accent" aria-hidden="true">
+											—
+										</span>
+										{a}
+									</li>
+								))
+							}
+						</ul>
+						<h2 class="mt-10 text-xs uppercase tracking-[0.25em] text-muted-foreground">
+							Nasze profile
+						</h2>
+						<div class="mt-5">
+							<ReviewBadges variant="inline" />
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<Studio />
+		<Reviews heading="Ludzie, dla których już to zrobiliśmy." />
+		<Materials />
+		<Process />
+		<ContactCta
+			heading="Porozmawiajmy o Twoim pomyśle."
+			body="Nie mamy cennika w internecie, bo każda realizacja jest inna. Zadzwoń — po pomiarze dostaniesz konkretną wycenę."
+		/>
+	</main>
+	<SiteFooter />
+</Layout>

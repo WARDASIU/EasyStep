@@ -1,23 +1,80 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+
+interface Props {
+	title: string;
+	description: string;
+}
+
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+// Absolute URL required by Open Graph — served from public/ at the site root.
+const ogImage = new URL('/og-default.jpg', Astro.site);
+---
+
 <!doctype html>
-<html lang="en">
+<html lang="pl">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={canonical} />
+
+		<meta property="og:type" content="website" />
+		<meta property="og:locale" content="pl_PL" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:image" content={ogImage} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:image" content={ogImage} />
+
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<meta name="theme-color" content="#f4efe4" />
+
+		<Font cssVariable="--font-display" preload />
+		<Font cssVariable="--font-body" preload />
+
+		<!-- Pages inject JSON-LD and any page-specific tags here. -->
+		<slot name="head" />
 	</head>
 	<body>
+		<a
+			href="#main-content"
+			class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-primary focus:px-5 focus:py-3 focus:text-sm focus:text-primary-foreground"
+		>
+			Przejdź do treści
+		</a>
 		<slot />
+
+		<script>
+			// The site's entire JavaScript budget. No framework, no dependencies.
+			document.documentElement.classList.add('js-reveal');
+
+			// 1. Scroll reveal — one observer for every [data-reveal] on the page.
+			const revealables = document.querySelectorAll('[data-reveal]');
+			const io = new IntersectionObserver(
+				(entries) => {
+					for (const entry of entries) {
+						if (!entry.isIntersecting) continue;
+						entry.target.classList.add('is-visible');
+						io.unobserve(entry.target);
+					}
+				},
+				{ threshold: 0.12, rootMargin: '0px 0px -60px 0px' },
+			);
+			revealables.forEach((el) => io.observe(el));
+
+			// 2. Sticky nav gains a background once scrolled past the hero edge.
+			//    The mobile menu lives in SiteNav.astro, colocated with its markup.
+			const nav = document.querySelector('[data-nav]');
+			if (nav) {
+				const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 24);
+				onScroll();
+				window.addEventListener('scroll', onScroll, { passive: true });
+			}
+		</script>
 	</body>
 </html>
-
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>

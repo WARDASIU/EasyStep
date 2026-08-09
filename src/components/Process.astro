@@ -1,0 +1,54 @@
+---
+const steps = [
+	{
+		n: '01',
+		title: 'Rozmowa i pomiar',
+		body: 'Przyjeżdżamy na miejsce, mierzymy klatkę i rozmawiamy o tym, jak korzystacie z domu. Wycena zawsze po pomiarze.',
+	},
+	{
+		n: '02',
+		title: 'Projekt',
+		body: 'Przygotowujemy rysunek i dobieramy gatunek drewna oraz wykończenie. Ustalamy wszystko przed cięciem pierwszej deski.',
+	},
+	{
+		n: '03',
+		title: 'Pracownia',
+		body: 'Elementy powstają u nas — drewno jest wybierane, cięte, łączone i wykańczane ręcznie.',
+	},
+	{
+		n: '04',
+		title: 'Montaż',
+		body: 'Montujemy własną ekipą, po sobie sprzątamy i tłumaczymy, jak dbać o drewno, żeby ładnie się starzało.',
+	},
+];
+---
+
+<section id="proces" class="scroll-mt-16 bg-background py-24 sm:py-32">
+	<div class="mx-auto max-w-[110rem] px-5 sm:px-8 lg:px-12">
+		<div data-reveal class="mb-16 max-w-2xl">
+			<p class="mb-4 text-xs font-medium uppercase tracking-[0.35em] text-accent">Jak to wygląda</p>
+			<h2
+				class="font-serif text-[clamp(2rem,4.5vw,3.75rem)] font-medium leading-[1.05] tracking-tight text-foreground text-balance"
+			>
+				Od pierwszego pomiaru do ostatniego stopnia.
+			</h2>
+		</div>
+
+		<ol class="grid gap-px overflow-hidden rounded-[2rem] border border-border/70 bg-border/70 sm:grid-cols-2 lg:grid-cols-4">
+			{
+				steps.map((step) => (
+					<li
+						data-reveal
+						class="flex min-h-64 flex-col justify-between bg-card p-8 transition-colors hover:bg-secondary/60"
+					>
+						<span class="font-serif text-5xl font-medium text-accent">{step.n}</span>
+						<div>
+							<h3 class="font-serif text-xl font-medium text-foreground">{step.title}</h3>
+							<p class="mt-3 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
+						</div>
+					</li>
+				))
+			}
+		</ol>
+	</div>
+</section>

@@ -1,0 +1,55 @@
+---
+import { Image } from 'astro:assets';
+import type { Project } from '../data/projects';
+
+interface Props {
+	projects: Project[];
+	/** The first tile carries the LCP on pages with no hero image above it. */
+	eagerFirst?: boolean;
+	emptyMessage?: string;
+}
+
+const {
+	projects,
+	eagerFirst = false,
+	emptyMessage = 'Zdjęcia z tej kategorii dodajemy na bieżąco. Zadzwoń — pokażemy realizacje, których jeszcze tu nie ma.',
+} = Astro.props;
+---
+
+{
+	projects.length === 0 ? (
+		<p class="max-w-xl text-sm leading-relaxed text-muted-foreground">{emptyMessage}</p>
+	) : (
+		<ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+			{projects.map((project, index) => (
+				<li data-reveal class="group overflow-hidden rounded-[1.5rem] bg-card">
+					<a href={project.href} class="block">
+						<div class="relative aspect-[4/3] overflow-hidden">
+							<Image
+								src={project.cover.src}
+								alt={project.cover.alt}
+								widths={[400, 640, 900]}
+								sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 30vw"
+								loading={eagerFirst && index === 0 ? 'eager' : 'lazy'}
+								fetchpriority={eagerFirst && index === 0 ? 'high' : undefined}
+								decoding="async"
+								class="h-full w-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-105"
+							/>
+							{project.cover.isVisualisation && (
+								<span class="absolute left-3 top-3 rounded-full bg-background/85 px-3 py-1 text-[0.65rem] font-medium uppercase tracking-[0.15em] text-foreground backdrop-blur">
+									Wizualizacja
+								</span>
+							)}
+						</div>
+						<div class="flex items-baseline justify-between gap-4 p-5">
+							<h3 class="font-serif text-lg font-medium text-foreground">{project.title}</h3>
+							<span class="shrink-0 font-mono text-xs text-muted-foreground">
+								{project.photoCount} zdj.
+							</span>
+						</div>
+					</a>
+				</li>
+			))}
+		</ul>
+	)
+}

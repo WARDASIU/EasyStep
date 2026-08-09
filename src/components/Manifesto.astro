@@ -1,0 +1,41 @@
+---
+const values = [
+	{
+		title: 'Robota ręczna',
+		body: 'Każdy stopień, złącze i poręcz powstaje w naszej pracowni. Nie podzlecamy montażu ani wykończenia.',
+	},
+	{
+		title: 'Lite drewno, nie okleina',
+		body: 'Pracujemy na litym dębie, jesionie i buku, dobieranym deska po desce, żeby słoje układały się spokojnie.',
+	},
+	{
+		title: 'Zawsze na wymiar',
+		body: 'Nie mamy katalogu gotowych modeli. Każde schody projektujemy pod konkretną klatkę i konkretny dom.',
+	},
+];
+---
+
+<section class="relative border-y border-border/60 bg-secondary/40 py-24 sm:py-32">
+	<div class="mx-auto max-w-[110rem] px-5 sm:px-8 lg:px-12">
+		<p data-reveal class="mb-10 text-xs font-medium uppercase tracking-[0.35em] text-accent">
+			Jak pracujemy
+		</p>
+		<p
+			data-reveal
+			class="max-w-5xl font-serif text-[clamp(1.6rem,3.6vw,3.25rem)] font-medium leading-[1.15] tracking-tight text-foreground text-balance"
+		>
+			Schody to jedyny mebel, z którego korzystasz codziennie, nie myśląc o nim. Poświęcamy miesiące
+			na to, żebyś nigdy nie musiał.
+		</p>
+		<div class="mt-16 grid gap-10 border-t border-border/60 pt-12 sm:grid-cols-2 lg:grid-cols-3">
+			{
+				values.map((item) => (
+					<div data-reveal class="max-w-sm">
+						<h3 class="font-serif text-xl font-medium text-foreground">{item.title}</h3>
+						<p class="mt-3 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
+					</div>
+				))
+			}
+		</div>
+	</div>
+</section>

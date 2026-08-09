@@ -1,0 +1,62 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SiteNav from '../components/SiteNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { categories } from '../data/categories';
+---
+
+<Layout
+	title="Nie znaleziono strony — EasyStep"
+	description="Ta strona nie istnieje. Przejdź do realizacji, oferty lub kontaktu z pracownią EasyStep w Zawoi."
+>
+	<SiteNav />
+	<main id="main-content" class="bg-background px-5 pb-24 pt-40 sm:px-8 lg:px-12">
+		<div class="mx-auto max-w-[110rem]">
+			<p class="mb-4 font-mono text-xs uppercase tracking-[0.35em] text-accent">Błąd 404</p>
+			<h1
+				class="max-w-3xl font-serif text-[clamp(2.25rem,6vw,4.5rem)] font-medium leading-[1.02] tracking-tight text-foreground text-balance"
+			>
+				Tej strony u nas nie ma.
+			</h1>
+			<p class="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground">
+				Możliwe, że adres się zmienił albo zawiera literówkę. Poniżej znajdziesz to, czego
+				najczęściej szukają odwiedzający.
+			</p>
+
+			<ul class="mt-12 grid gap-px overflow-hidden rounded-[1.75rem] border border-border/70 bg-border/70 sm:grid-cols-2 lg:grid-cols-3">
+				<li class="bg-card transition-colors hover:bg-secondary/60">
+					<a href="/" class="block p-7">
+						<span class="font-serif text-lg font-medium text-foreground">Strona główna</span>
+					</a>
+				</li>
+				<li class="bg-card transition-colors hover:bg-secondary/60">
+					<a href="/realizacje/" class="block p-7">
+						<span class="font-serif text-lg font-medium text-foreground">Realizacje</span>
+					</a>
+				</li>
+				{
+					categories.map((category) => (
+						<li class="bg-card transition-colors hover:bg-secondary/60">
+							<a href={`/realizacje/${category.slug}/`} class="block p-7">
+								<span class="font-serif text-lg font-medium text-foreground">{category.name}</span>
+							</a>
+						</li>
+					))
+				}
+				<li class="bg-card transition-colors hover:bg-secondary/60">
+					<a href="/kontakt/" class="block p-7">
+						<span class="font-serif text-lg font-medium text-foreground">Kontakt</span>
+					</a>
+				</li>
+			</ul>
+
+			<a
+				href="tel:+48782335370"
+				class="mt-12 inline-block rounded-full bg-primary px-7 py-3.5 text-sm font-medium text-primary-foreground transition-transform duration-300 hover:-translate-y-0.5"
+			>
+				Zadzwoń: +48 782 335 370
+			</a>
+		</div>
+	</main>
+	<SiteFooter />
+</Layout>
