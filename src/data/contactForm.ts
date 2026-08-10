@@ -22,7 +22,12 @@ export const contactForm = {
 	 * Cloudflare Turnstile *site* key (public). Turnstile → Add widget, domain
 	 * easystep.pl (runbook step 9.2). The matching secret goes in the Worker.
 	 */
-	turnstileSiteKey: '',
+	turnstileSiteKey: '0x4AAAAAAEMhvm6I8ylFVTzn',
+	/**
+	 * Names this widget's surface so the Worker can reject a token minted for
+	 * some other form. Must match ACTION in worker/src/index.js exactly.
+	 */
+	turnstileAction: 'contact',
 } as const;
 
 /** True only when the form has somewhere to submit to and a spam check to run. */

@@ -101,7 +101,11 @@ const labelClass = 'mb-2 block text-xs uppercase tracking-[0.2em] text-muted-for
 										aria-hidden="true"
 										class="absolute -left-[9999px] h-0 w-0 opacity-0"
 									/>
-									<div class="cf-turnstile" data-sitekey={contactForm.turnstileSiteKey} />
+									<div
+										class="cf-turnstile"
+										data-sitekey={contactForm.turnstileSiteKey}
+										data-action={contactForm.turnstileAction}
+									/>
 								</>
 							)
 						}

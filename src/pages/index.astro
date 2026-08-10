@@ -9,6 +9,11 @@ import Reviews from '../components/Reviews.astro';
 import ReviewBadges from '../components/ReviewBadges.astro';
 import ContactCta from '../components/ContactCta.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import { businessSchema } from '../data/business';
+
+const schema = businessSchema(
+	'Pracownia stolarska w Zawoi. Schody drewniane na wymiar, schody na beton, schody z konstrukcją, balustrady i stoły z żywicy epoksydowej. Pomiar i montaż w Małopolsce i na Śląsku.',
+);
 ---
 
 <Layout
@@ -31,4 +36,6 @@ import SiteFooter from '../components/SiteFooter.astro';
 		/>
 	</main>
 	<SiteFooter />
+
+	<script type="application/ld+json" set:html={JSON.stringify(schema)} slot="head" is:inline />
 </Layout>

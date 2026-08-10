@@ -5,26 +5,15 @@ import Contact from '../components/Contact.astro';
 import ReviewBadges from '../components/ReviewBadges.astro';
 import Faq from '../components/Faq.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import { business, businessSchema } from '../data/business';
 
-// Structured data carries only what is verified. The registered address, NIP and
-// opening hours are still unknown — a LocalBusiness node with an invented
-// PostalAddress is worse than one without, so they are omitted until Paweł
-// supplies them. See polish-local-business-seo.
-const schema = {
-	'@context': 'https://schema.org',
-	'@type': 'HomeAndConstructionBusiness',
-	name: 'EasyStep',
-	description:
-		'Pracownia stolarska w Zawoi. Schody drewniane na wymiar, schody na beton, schody z konstrukcją, balustrady i stoły z żywicy epoksydowej.',
-	url: 'https://easystep.pl/',
-	telephone: '+48782335370',
-	email: 'schody@easystep.pl',
-	areaServed: [
-		{ '@type': 'AdministrativeArea', name: 'małopolskie' },
-		{ '@type': 'AdministrativeArea', name: 'śląskie' },
-	],
-	knowsLanguage: 'pl',
-};
+// NIP and opening hours are still unknown — businessSchema() omits `taxID`
+// until Paweł supplies it rather than inventing one. The address is sourced
+// from the live easystep.pl contact page, not invented. See
+// polish-local-business-seo.
+const schema = businessSchema(
+	'Pracownia stolarska w Zawoi. Schody drewniane na wymiar, schody na beton, schody z konstrukcją, balustrady i stoły z żywicy epoksydowej.',
+);
 ---
 
 <Layout
@@ -85,10 +74,12 @@ const schema = {
 						</svg>
 						<div>
 							<p class="text-xs font-medium uppercase tracking-[0.35em] text-accent">Gdzie jesteśmy</p>
-							<p class="mt-2 font-serif text-2xl font-medium text-foreground">Zawoja, woj. małopolskie</p>
+							<p class="mt-2 font-serif text-2xl font-medium text-foreground">
+								{business.address.streetAddress}, {business.address.postalCode} {business.address.addressLocality}
+							</p>
 							<p class="mt-1 max-w-sm text-sm leading-relaxed text-muted-foreground">
-								Dokładny adres pracowni podajemy przy umawianiu pomiaru. Realizacje dowozimy po
-								całej Małopolsce i Śląsku.
+								Realizacje dowozimy po całej Małopolsce i Śląsku, w tym w okolice{' '}
+								{business.nearbyTowns.join(', ')}.
 							</p>
 						</div>
 					</div>

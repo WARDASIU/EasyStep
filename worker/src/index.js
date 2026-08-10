@@ -18,6 +18,23 @@
 // editing this default.
 const DEFAULT_ORIGIN = 'https://easystep.pl';
 
+/**
+ * Turnstile hardening, per developers.cloudflare.com/turnstile. A `success`
+ * token is necessary but not sufficient: it only proves *someone* solved *a*
+ * challenge for this account. Checking `action` stops a token minted on some
+ * other widget being replayed here, and checking `hostname` stops an attacker
+ * embedding our sitekey on their own page to farm valid tokens.
+ */
+const ACTION = 'contact';
+
+const ALLOWED_HOSTNAMES = [
+	'easystep.pl',
+	'www.easystep.pl',
+	// Demo deployments, still live while the domain serves WordPress.
+	'easystep.wardasiu.workers.dev',
+	'test-branch-easystep.wardasiu.workers.dev',
+];
+
 const corsHeaders = (origin) => ({
 	'Access-Control-Allow-Origin': origin,
 	'Access-Control-Allow-Methods': 'POST, OPTIONS',
@@ -67,11 +84,20 @@ export default {
 				body: JSON.stringify({
 					secret: env.TURNSTILE_SECRET,
 					response: data.token,
+					remoteip: request.headers.get('CF-Connecting-IP'),
 				}),
 			},
 		);
 		const outcome = await verify.json();
-		if (!outcome.success) return json({ ok: false, error: 'captcha' }, 400, cors);
+
+		// All three must hold — see ALLOWED_HOSTNAMES above for why `success`
+		// alone is not enough.
+		const verified =
+			outcome.success &&
+			outcome.action === ACTION &&
+			ALLOWED_HOSTNAMES.includes(outcome.hostname);
+
+		if (!verified) return json({ ok: false, error: 'captcha' }, 400, cors);
 
 		// Hand the message to Resend. `reply_to` is the detail that makes this
 		// pleasant: hitting Reply in Gmail writes to the customer, not to us.

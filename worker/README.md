@@ -41,6 +41,31 @@ turnstileSiteKey: '0x...',   // the Turnstile SITE key, not the secret
 That is the whole switch — the form goes live the next build. Leaving either blank
 keeps it in the safe phone-only state.
 
+## Where secrets live — the Cloudflare equivalent of `.env`
+
+There are two places, and neither is ever committed:
+
+| | File / command | Used by | In git? |
+|---|---|---|---|
+| **Production** | `npx wrangler secret put NAME` | the deployed Worker | no — stored encrypted by Cloudflare |
+| **Local dev** | `worker/.dev.vars` | `npx wrangler dev` only | no — gitignored |
+
+`.dev.vars` is literally a `.env` file by another name — same `KEY=value` lines,
+read automatically by `wrangler dev`:
+
+```
+RESEND_API_KEY=re_...
+TURNSTILE_SECRET=0x...
+```
+
+It is in `.gitignore`. Never put these values in `wrangler.jsonc` `vars` — that
+file *is* committed, and `vars` is for non-secret config only (like
+`ALLOWED_ORIGIN`).
+
+Once set with `wrangler secret put`, a secret cannot be read back out of
+Cloudflare — only overwritten. That is deliberate. Keep your own copy in a
+password manager, not in the repo.
+
 ## Notes
 
 - **Secrets never live in code.** `RESEND_API_KEY` and `TURNSTILE_SECRET` are set
