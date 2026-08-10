@@ -17,6 +17,13 @@ pnpm-debug.log*
 .env
 .env.production
 
+# Wrangler's local-dev secrets file — the Cloudflare equivalent of .env.
+# Production secrets live in Cloudflare (`wrangler secret put`), never here
+# and never in the repo. See worker/README.md.
+.dev.vars
+worker/.dev.vars
+.wrangler/
+
 # macOS-specific files
 .DS_Store
 

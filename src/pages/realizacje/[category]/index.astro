@@ -6,6 +6,7 @@ import ContactCta from '../../../components/ContactCta.astro';
 import SiteFooter from '../../../components/SiteFooter.astro';
 import { categories, categoriesInGroup, findGroup } from '../../../data/categories';
 import { projectsByCategory } from '../../../data/projects';
+import { business, businessSchema } from '../../../data/business';
 
 export function getStaticPaths() {
 	return categories.map((category) => ({
@@ -22,6 +23,8 @@ const items = projectsByCategory(category.slug);
 const siblings = categoriesInGroup(category.group).filter((entry) => entry.slug !== category.slug);
 const otherFamily = categories.filter((entry) => entry.group !== category.group);
 const otherFamilyName = findGroup(otherFamily[0]!.group).name;
+
+const schema = businessSchema(category.metaDescription);
 ---
 
 <Layout title={category.title} description={category.metaDescription}>
@@ -46,6 +49,10 @@ const otherFamilyName = findGroup(otherFamily[0]!.group).name;
 						</h1>
 						<p class="mt-6 font-serif text-xl leading-relaxed text-muted-foreground text-pretty">
 							{category.lead}
+						</p>
+						<p class="mt-4 text-sm leading-relaxed text-muted-foreground">
+							Realizacje w Zawoi i okolicy — w tym {business.nearbyTowns.slice(0, 3).join(', ')} — oraz
+							na terenie całej Małopolski i Śląska.
 						</p>
 						<a
 							href="tel:+48782335370"
@@ -135,4 +142,6 @@ const otherFamilyName = findGroup(otherFamily[0]!.group).name;
 		/>
 	</main>
 	<SiteFooter />
+
+	<script type="application/ld+json" set:html={JSON.stringify(schema)} slot="head" is:inline />
 </Layout>

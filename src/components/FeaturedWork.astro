@@ -1,0 +1,78 @@
+---
+import ProjectGrid from './ProjectGrid.astro';
+import { categories } from '../data/categories';
+import { featuredProjects } from '../data/projects';
+import { business } from '../data/business';
+
+/**
+ * One photo section on the homepage, not two.
+ *
+ * This replaces a pair of consecutive grids — category tiles followed by
+ * featured projects — that between them put eleven photographs on screen back
+ * to back. The category grid was effectively a second copy of the /realizacje/
+ * hub, so the page said the same thing twice at considerable length.
+ *
+ * What each half was actually for is different, though, and both jobs still
+ * need doing: the category tiles carried navigation (and the internal links
+ * the category pages rely on), while the project grid showed real finished
+ * work. So navigation survives here as a compact row of text links — no
+ * photographs — and the photographs are spent once, on actual realisations.
+ */
+const chips = categories.map((category) => ({ category }));
+---
+
+<section class="border-t border-border/60 bg-background py-24 sm:py-32">
+	<div class="mx-auto max-w-[110rem] px-5 sm:px-8 lg:px-12">
+		<div data-reveal class="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+			<div>
+				<p class="mb-4 text-xs font-medium uppercase tracking-[0.35em] text-accent">Realizacje</p>
+				<h2
+					class="max-w-2xl font-serif text-[clamp(2rem,4.5vw,3.75rem)] font-medium leading-[1.05] tracking-tight text-foreground text-balance"
+				>
+					Kilka realizacji, z których jesteśmy dumni.
+				</h2>
+				<p class="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground">
+					Każda powstaje na wymiar — nie mamy katalogu gotowych modeli. Wybierz kategorię, żeby
+					zobaczyć wszystkie zdjęcia z danej dziedziny. Pracownia stoi w Zawoi, a montujemy w
+					promieniu całej Małopolski i Śląska — od {business.nearbyTowns[0]} po {business.nearbyTowns[1]}.
+				</p>
+			</div>
+			<a
+				href="/realizacje/"
+				class="group inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-border px-6 py-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary sm:self-auto"
+			>
+				Wszystkie realizacje
+				<span class="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">→</span>
+			</a>
+		</div>
+
+		<!-- Navigation, not decoration: these are the links the category pages
+		     depend on, kept as type so they cost the reader no extra scrolling. -->
+		<nav aria-label="Kategorie realizacji" class="mt-10">
+			<ul data-reveal class="flex flex-wrap gap-2.5">
+				{
+					chips.map(({ category }) => (
+						<li>
+							<a
+								href={`/realizacje/${category.slug}/`}
+								class="group flex items-baseline gap-2 rounded-full border border-border bg-card px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-accent hover:text-accent"
+							>
+								{/* Full names stack one-per-row on a narrow phone, which reads as
+								    a list rather than a row of filters. The short form keeps two
+								    or three to a line; the full name returns as soon as there is
+								    room. Only one is ever in the accessibility tree, since the
+								    other is display:none. */}
+								<span class="sm:hidden">{category.shortName}</span>
+								<span class="hidden sm:inline">{category.name}</span>
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+
+		<div class="mt-10">
+			<ProjectGrid projects={featuredProjects} />
+		</div>
+	</div>
+</section>
