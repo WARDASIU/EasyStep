@@ -3,14 +3,12 @@ import Layout from '../layouts/Layout.astro';
 import SiteNav from '../components/SiteNav.astro';
 import Hero from '../components/Hero.astro';
 import Manifesto from '../components/Manifesto.astro';
-import CategoryGrid from '../components/CategoryGrid.astro';
-import ProjectGrid from '../components/ProjectGrid.astro';
+import FeaturedWork from '../components/FeaturedWork.astro';
 import Process from '../components/Process.astro';
 import Reviews from '../components/Reviews.astro';
 import ReviewBadges from '../components/ReviewBadges.astro';
 import ContactCta from '../components/ContactCta.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import { featuredProjects } from '../data/projects';
 ---
 
 <Layout
@@ -23,36 +21,7 @@ import { featuredProjects } from '../data/projects';
 		<Manifesto />
 		<ReviewBadges />
 
-		<CategoryGrid
-			eyebrow="Co robimy"
-			heading="Pięć rzeczy, które robimy naprawdę dobrze."
-			intro="Każda realizacja powstaje na wymiar — nie mamy katalogu gotowych modeli. Wybierz kategorię, żeby zobaczyć zdjęcia."
-		/>
-
-		<section class="bg-background py-24 sm:py-32">
-			<div class="mx-auto max-w-[110rem] px-5 sm:px-8 lg:px-12">
-				<div data-reveal class="mb-12 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-					<div>
-						<p class="mb-4 text-xs font-medium uppercase tracking-[0.35em] text-accent">
-							Wybrane realizacje
-						</p>
-						<h2
-							class="max-w-2xl font-serif text-[clamp(2rem,4.5vw,3.75rem)] font-medium leading-[1.05] tracking-tight text-foreground text-balance"
-						>
-							Kilka schodów, z których jesteśmy dumni.
-						</h2>
-					</div>
-					<a
-						href="/realizacje/"
-						class="shrink-0 rounded-full border border-border px-6 py-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
-					>
-						Wszystkie realizacje
-					</a>
-				</div>
-
-				<ProjectGrid projects={featuredProjects} />
-			</div>
-		</section>
+		<FeaturedWork />
 
 		<Reviews />
 		<Process />

@@ -1,9 +1,18 @@
 ---
+import { contactForm, isContactFormLive } from '../data/contactForm';
+
+// Visible labels are Polish; field `name`s are English identifiers that must
+// match the Worker's payload (name, email, phone, message + the `company`
+// honeypot). See worker/src/index.js.
 const fields = [
-	{ label: 'Imię i nazwisko', name: 'imie', type: 'text', required: true, placeholder: 'Jan Kowalski' },
+	{ label: 'Imię i nazwisko', name: 'name', type: 'text', required: true, placeholder: 'Jan Kowalski' },
 	{ label: 'E-mail', name: 'email', type: 'email', required: true, placeholder: 'jan@example.pl' },
-	{ label: 'Telefon', name: 'telefon', type: 'tel', required: false, placeholder: 'Opcjonalnie' },
+	{ label: 'Telefon', name: 'phone', type: 'tel', required: false, placeholder: 'Opcjonalnie' },
 ] as const;
+
+const inputClass =
+	'w-full rounded-xl border border-border bg-secondary/50 px-4 py-3 text-sm outline-none transition-colors focus:border-accent';
+const labelClass = 'mb-2 block text-xs uppercase tracking-[0.2em] text-muted-foreground';
 ---
 
 <section id="kontakt" class="scroll-mt-16 bg-primary py-24 text-primary-foreground sm:py-32">
@@ -48,53 +57,145 @@ const fields = [
 			</div>
 
 			<div data-reveal class="lg:col-span-6">
-				<!-- Not wired up yet: the handler is a Cloudflare Worker + Resend + Turnstile
-				     (runbook Part 9). Until then the note below says so plainly rather than
-				     silently swallowing enquiries. -->
-				<form class="rounded-[2rem] bg-background p-6 text-foreground sm:p-10">
+				<form
+					id="contact-form"
+					class="rounded-[2rem] bg-background p-6 text-foreground sm:p-10"
+					novalidate={isContactFormLive}
+				>
 					<div class="grid gap-5">
 						{
 							fields.map((f) => (
 								<label class="block">
-									<span class="mb-2 block text-xs uppercase tracking-[0.2em] text-muted-foreground">
-										{f.label}
-									</span>
+									<span class={labelClass}>{f.label}</span>
 									<input
 										type={f.type}
 										name={f.name}
 										required={f.required}
 										placeholder={f.placeholder}
-										class="w-full rounded-xl border border-border bg-secondary/50 px-4 py-3 text-sm outline-none transition-colors focus:border-accent"
+										disabled={!isContactFormLive}
+										class={inputClass}
 									/>
 								</label>
 							))
 						}
 						<label class="block">
-							<span class="mb-2 block text-xs uppercase tracking-[0.2em] text-muted-foreground">
-								Co planujesz?
-							</span>
+							<span class={labelClass}>Co planujesz?</span>
 							<textarea
-								name="wiadomosc"
+								name="message"
 								required
 								rows="4"
+								disabled={!isContactFormLive}
 								placeholder="Schody dębowe na konstrukcji betonowej, stół z żywicy…"
-								class="w-full resize-none rounded-xl border border-border bg-secondary/50 px-4 py-3 text-sm outline-none transition-colors focus:border-accent"
-							></textarea>
+								class={`resize-none ${inputClass}`}></textarea>
 						</label>
+
+						{
+							isContactFormLive && (
+								<>
+									{/* Honeypot: hidden from people, irresistible to bots. */}
+									<input
+										type="text"
+										name="company"
+										tabindex="-1"
+										autocomplete="off"
+										aria-hidden="true"
+										class="absolute -left-[9999px] h-0 w-0 opacity-0"
+									/>
+									<div class="cf-turnstile" data-sitekey={contactForm.turnstileSiteKey} />
+								</>
+							)
+						}
+
 						<button
 							type="submit"
-							disabled
-							class="mt-2 inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-full bg-primary px-7 py-4 text-sm font-medium text-primary-foreground opacity-60"
+							disabled={!isContactFormLive}
+							class:list={[
+								'mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-7 py-4 text-sm font-medium text-primary-foreground transition-colors',
+								isContactFormLive
+									? 'hover:bg-primary/90'
+									: 'cursor-not-allowed opacity-60',
+							]}
 						>
 							Wyślij zapytanie
 						</button>
-						<p class="text-xs leading-relaxed text-muted-foreground">
-							Formularz uruchomimy przed startem strony. Na razie najszybciej złapiesz nas pod
-							numerem <a href="tel:+48782335370" class="underline">+48 782 335 370</a>.
-						</p>
+
+						{
+							isContactFormLive ? (
+								<p
+									id="form-status"
+									role="status"
+									aria-live="polite"
+									class="min-h-[1.25rem] text-xs leading-relaxed text-muted-foreground"
+								/>
+							) : (
+								<p class="text-xs leading-relaxed text-muted-foreground">
+									Formularz uruchomimy przed startem strony. Na razie najszybciej złapiesz nas
+									pod numerem{' '}
+									<a href="tel:+48782335370" class="underline">
+										+48 782 335 370
+									</a>
+									.
+								</p>
+							)
+						}
 					</div>
 				</form>
 			</div>
 		</div>
 	</div>
 </section>
+
+{
+	/* The site's one JS-carrying feature, and a deliberate trade (runbook Part 9).
+	   Loaded only when the form is actually wired up — until then the page ships
+	   zero JavaScript and makes no third-party request. */
+	isContactFormLive && (
+		<>
+			<script
+				is:inline
+				src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+				async
+				defer
+			/>
+			<script is:inline define:vars={{ workerUrl: contactForm.workerUrl }}>
+				{
+					`(() => {
+						const form = document.getElementById('contact-form');
+						const status = document.getElementById('form-status');
+						const PHONE = '+48 782 335 370';
+
+						form.addEventListener('submit', async (event) => {
+							event.preventDefault();
+							status.textContent = 'Wysyłanie…';
+
+							const formData = new FormData(form);
+							const payload = Object.fromEntries(formData);
+							payload.token = formData.get('cf-turnstile-response');
+
+							try {
+								const response = await fetch(workerUrl, {
+									method: 'POST',
+									headers: { 'Content-Type': 'application/json' },
+									body: JSON.stringify(payload),
+								});
+								const result = await response.json();
+
+								if (result.ok) {
+									form.reset();
+									if (window.turnstile) window.turnstile.reset();
+									status.textContent = 'Dziękujemy. Odezwiemy się najszybciej jak to możliwe.';
+								} else {
+									status.textContent =
+										'Nie udało się wysłać wiadomości. Prosimy o kontakt telefoniczny: ' + PHONE;
+								}
+							} catch (error) {
+								status.textContent =
+									'Brak połączenia. Prosimy o kontakt telefoniczny: ' + PHONE;
+							}
+						});
+					})();`
+				}
+			</script>
+		</>
+	)
+}

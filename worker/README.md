@@ -1,0 +1,52 @@
+# easystep-form — contact-form Worker
+
+Receives the `/kontakt` form as JSON, checks a Turnstile token, drops bots with a
+honeypot, and emails the message to `schody@easystep.pl` via Resend. Deploys
+separately from the website — it is its own Worker so the two never interfere.
+
+This is runbook **Part 9**. Nothing here is live until the DNS records exist
+(runbook Part 11), so expect the form itself to stay in its "call us" state until
+then — that is fine, not a bug.
+
+## One-time setup
+
+1. **Resend** (runbook 9.1) — create an account, add the domain and **use the
+   subdomain `send.easystep.pl`, not the bare domain**. Copy the API key. The DNS
+   records Resend gives you get added later, in Part 11, once DNS is on Cloudflare.
+2. **Turnstile** (runbook 9.2) — Cloudflare dashboard → Turnstile → Add widget,
+   domain `easystep.pl`. You get a **site key** (public) and a **secret key**
+   (private).
+
+## Deploy
+
+```bash
+cd worker
+npm install
+npx wrangler secret put RESEND_API_KEY     # paste the Resend key
+npx wrangler secret put TURNSTILE_SECRET    # paste the Turnstile secret
+npx wrangler deploy
+```
+
+`wrangler deploy` prints a URL like `https://easystep-form.<sub>.workers.dev`.
+
+## Wire it to the site
+
+Open `src/data/contactForm.ts` in the website and fill in **both**:
+
+```ts
+workerUrl: 'https://easystep-form.<sub>.workers.dev',
+turnstileSiteKey: '0x...',   // the Turnstile SITE key, not the secret
+```
+
+That is the whole switch — the form goes live the next build. Leaving either blank
+keeps it in the safe phone-only state.
+
+## Notes
+
+- **Secrets never live in code.** `RESEND_API_KEY` and `TURNSTILE_SECRET` are set
+  with `wrangler secret put` and stored by Cloudflare.
+- **CORS** defaults to `https://easystep.pl`. While the site is still on
+  `*.workers.dev`, set `ALLOWED_ORIGIN` (uncomment `vars` in `wrangler.jsonc` or
+  set it in the dashboard) to that preview origin, or the browser will block the
+  request.
+- **Reply-to** is the customer's address, so replying in Gmail writes to them.

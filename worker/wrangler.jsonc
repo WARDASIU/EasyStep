@@ -1,0 +1,16 @@
+{
+  // Standalone Worker for the contact form. It is intentionally NOT the same
+  // deployment as the site (the site's own wrangler.jsonc lives at the repo
+  // root and serves ./dist). Deploy this one from inside `worker/`:
+  //   cd worker && npx wrangler deploy
+  "name": "easystep-form",
+  "main": "src/index.js",
+  "compatibility_date": "2026-08-05",
+
+  // Override for local/demo testing when the site is still on *.workers.dev.
+  // In production the default (https://easystep.pl) is correct, so leave this
+  // out or point it at your preview origin.
+  // "vars": { "ALLOWED_ORIGIN": "https://easystep.<sub>.workers.dev" },
+
+  "observability": { "enabled": true }
+}
