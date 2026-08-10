@@ -12,10 +12,11 @@
  * See worker/README.md.
  */
 
-// Where the browser is allowed to call this from. During the demo the site is
-// served from *.workers.dev, in production from easystep.pl — override with an
-// ALLOWED_ORIGIN var (wrangler.jsonc "vars" or the dashboard) rather than
-// editing this default.
+// Where the browser is allowed to call this from. The site is served from
+// *.workers.dev during the demo and from easystep.pl after cutover, so this
+// echoes back whichever of the known origins actually made the request rather
+// than naming one. That way the cutover needs no change here — a config flip
+// that has to be remembered at go-live is a config flip that gets forgotten.
 const DEFAULT_ORIGIN = 'https://easystep.pl';
 
 /**
@@ -50,7 +51,9 @@ const json = (body, status, cors) =>
 
 export default {
 	async fetch(request, env) {
-		const origin = env.ALLOWED_ORIGIN || DEFAULT_ORIGIN;
+		const requested = request.headers.get('Origin');
+		const allowed = ALLOWED_HOSTNAMES.map((host) => `https://${host}`);
+		const origin = allowed.includes(requested) ? requested : DEFAULT_ORIGIN;
 		const cors = corsHeaders(origin);
 
 		if (request.method === 'OPTIONS') {

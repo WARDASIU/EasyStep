@@ -7,10 +7,9 @@
   "main": "src/index.js",
   "compatibility_date": "2026-08-05",
 
-  // Override for local/demo testing when the site is still on *.workers.dev.
-  // In production the default (https://easystep.pl) is correct, so leave this
-  // out or point it at your preview origin.
-  // "vars": { "ALLOWED_ORIGIN": "https://easystep.<sub>.workers.dev" },
+  // No "vars" needed: allowed origins are derived from ALLOWED_HOSTNAMES in
+  // src/index.js, which already covers both the demo *.workers.dev URLs and
+  // easystep.pl. Never put secrets here — this file is committed.
 
   "observability": { "enabled": true }
 }

@@ -17,7 +17,7 @@ export const contactForm = {
 	 * (runbook step 9.5). Looks like `https://easystep-form.<sub>.workers.dev`
 	 * at first; swap for a custom route once the domain is on Cloudflare.
 	 */
-	workerUrl: '',
+	workerUrl: 'https://easystep-form.wardasiu.workers.dev',
 	/**
 	 * Cloudflare Turnstile *site* key (public). Turnstile → Add widget, domain
 	 * easystep.pl (runbook step 9.2). The matching secret goes in the Worker.

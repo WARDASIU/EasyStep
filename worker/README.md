@@ -70,8 +70,9 @@ password manager, not in the repo.
 
 - **Secrets never live in code.** `RESEND_API_KEY` and `TURNSTILE_SECRET` are set
   with `wrangler secret put` and stored by Cloudflare.
-- **CORS** defaults to `https://easystep.pl`. While the site is still on
-  `*.workers.dev`, set `ALLOWED_ORIGIN` (uncomment `vars` in `wrangler.jsonc` or
-  set it in the dashboard) to that preview origin, or the browser will block the
-  request.
+- **CORS** needs no configuration. The Worker echoes back whichever of
+  `ALLOWED_HOSTNAMES` (in `src/index.js`) made the request, so the demo
+  `*.workers.dev` origins and `easystep.pl` both work and the cutover requires
+  no change here. Adding a new hostname means editing that array and
+  redeploying — it is also the Turnstile hostname allowlist.
 - **Reply-to** is the customer's address, so replying in Gmail writes to them.
