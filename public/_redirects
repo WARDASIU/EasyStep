@@ -1,8 +1,9 @@
 # Old WordPress URLs -> new structure. Measured live on easystep.pl, 2026-08-05.
 #
-# NOT ACTIVE ON THE LIVE DOMAIN YET: easystep.pl still serves WordPress. This file
-# only takes effect on whatever host serves this build (today: *.workers.dev).
-# It is kept in version control so the map is reviewed before cutover, not after.
+# LIVE on easystep.pl since the 2026-08-11 cutover, and verified there: every rule
+# below was tested against the real domain and returns 301 to its stated target.
+# These rules carry the old site's accumulated search history. Removing one does not
+# just break a link, it discards whatever ranking that URL had earned.
 #
 # Cloudflare's _redirects only accepts 200/301/302/303/307/308 - no 404, no 410.
 # Genuinely dead URLs are redirected to the nearest live parent (301) instead of

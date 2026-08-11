@@ -12,17 +12,31 @@ business location; NAP inconsistency measurably damages local ranking.
 This repo is also the intended base for a reusable client-website template. Keep
 anything genuinely generic free of EasyStep specifics.
 
-## Phase: DEMO — production is untouched
+## Phase: LIVE — this repo serves easystep.pl (cut over 2026-08-11)
 
-`easystep.pl` currently serves the **old WordPress site** and its **business email**.
-Nothing in this repo may affect either until the site is finished and the cutover is
-deliberately scheduled.
+The WordPress site is gone. **`main` is production**: pushing to it rebuilds and deploys
+to `easystep.pl` and `www.easystep.pl` within a couple of minutes, with no further
+approval step. Treat every push as a release.
 
-- The demo lives at the `*.workers.dev` URL. That is the only place this code is served.
-- `site: 'https://easystep.pl'` in `astro.config.mjs` is correct and intentional — it
-  only feeds sitemap/canonical URL generation, not deployment.
-- Do not change DNS, registrar, MX, or anything at cyberfolks. See
-  `wordpress-to-astro-migration` when the cutover is actually scheduled.
+- Both hostnames are Worker custom domains on the `easystep` Worker and serve the same
+  build; `<link rel="canonical">` points at the apex, so the apex is the indexed URL.
+- The contact form is a **separate** Worker, `easystep-form`, in `worker/`. It does not
+  deploy from git — it needs `npx wrangler deploy` run from that directory. Changing
+  `worker/src/index.js` and only pushing changes nothing.
+- Its secrets (`RESEND_API_KEY`, `TURNSTILE_SECRET`) live in Cloudflare, set via
+  `wrangler secret put` or the dashboard, and cannot be read back. Never in the repo.
+- The `*.workers.dev` URLs still work and are the place to check a change before it
+  reaches customers.
+
+**Business email still runs on cyberfolks and is one DNS mistake away from breaking.**
+`easystep.pl MX` → `mail.easystep.pl` → `195.78.67.56`. The `mail`, `pop`, `smtp` and
+`autoconfig` records must stay **grey-clouded (DNS only)** — Cloudflare's proxy forwards
+HTTP and silently drops IMAP/POP/SMTP, which took the mail client offline once already
+during this migration. Do not cancel the cyberfolks plan; it is the mailbox.
+
+SPF is `v=spf1 mx include:_spf.cyberfolks.pl -all`. The `a` mechanism was deliberately
+removed at cutover: it would now authorise Cloudflare's shared anycast IPs, used by
+millions of other sites, to send mail as this domain. Do not put it back.
 
 ## Stack (verified, not assumed)
 
@@ -178,7 +192,8 @@ explanatory text for Google, photographs for the visitor.
 ## Old URLs → new
 
 Every current URL contains `/index.php/`. Measured live, 2026-08-05. Implemented in
-`public/_redirects` — not active on the live domain, which still serves WordPress.
+`public/_redirects`, live and verified on easystep.pl since the 2026-08-11 cutover. These
+carry the old site's search history; deleting a rule drops whatever ranking that URL had.
 
 | Old | New |
 |---|---|
@@ -197,7 +212,8 @@ Load these rather than re-deriving their contents:
 - `astro-image-performance` — image pipeline, formats, galleries, Core Web Vitals
 - `adding-a-project-entry` — adding a realisation end to end
 - `polish-local-business-seo` — metadata, JSON-LD, RODO/NIP, accessibility
-- `wordpress-to-astro-migration` — redirect map and cutover (gated; demo phase)
+- `wordpress-to-astro-migration` — redirect map and cutover (executed 2026-08-11;
+  reference only, but its DNS warnings still apply — email lives in this zone)
 
 ## Development
 
