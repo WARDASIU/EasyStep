@@ -125,7 +125,15 @@ export default {
 			}),
 		});
 
-		if (!sent.ok) return json({ ok: false, error: 'send' }, 500, cors);
+		if (!sent.ok) {
+			// Resend's rejection reason (unverified domain, bad key, blocked
+			// recipient) is the whole diagnosis and is otherwise invisible —
+			// the visitor just sees a generic failure. Log it for `wrangler
+			// tail`; never return it, since it can echo request details back
+			// to whoever is probing the endpoint.
+			console.error('resend rejected', sent.status, await sent.text());
+			return json({ ok: false, error: 'send' }, 500, cors);
+		}
 		return json({ ok: true }, 200, cors);
 	},
 };

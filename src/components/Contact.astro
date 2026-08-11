@@ -15,6 +15,72 @@ const inputClass =
 const labelClass = 'mb-2 block text-xs uppercase tracking-[0.2em] text-muted-foreground';
 ---
 
+<style>
+	/*
+	 * Submit feedback. The old version was one line of muted grey the size of
+	 * the legal small print — a failed enquiry looked identical to a sent one
+	 * at a glance, which on a form whose whole job is generating leads is the
+	 * worst possible thing to get wrong.
+	 *
+	 * Visibility is driven by `display` keyed off data-state, never by a
+	 * transition: a state this important must not be able to get stuck
+	 * half-rendered if the animation clock stalls.
+	 */
+	.form-status {
+		display: none;
+		gap: 0.625rem;
+		align-items: flex-start;
+		border-radius: 0.875rem;
+		border: 1px solid;
+		padding: 0.875rem 1rem;
+		font-size: 0.875rem;
+		line-height: 1.5;
+	}
+
+	.form-status[data-state='sending'],
+	.form-status[data-state='ok'],
+	.form-status[data-state='error'] {
+		display: flex;
+	}
+
+	.form-status::before {
+		flex-shrink: 0;
+		font-weight: 700;
+		line-height: 1.5;
+	}
+
+	.form-status[data-state='sending'] {
+		border-color: var(--border);
+		background: var(--secondary);
+		color: var(--muted-foreground);
+	}
+	.form-status[data-state='sending']::before {
+		content: '…';
+	}
+
+	/* Semantic state colours, deliberately not brand colours — green/red read
+	   as success/failure to everyone. Both pairs clear WCAG AA on their own
+	   background. The icon carries the meaning too, so it does not rely on
+	   colour alone. */
+	.form-status[data-state='ok'] {
+		border-color: #a7f3d0;
+		background: #ecfdf5;
+		color: #065f46;
+	}
+	.form-status[data-state='ok']::before {
+		content: '✓';
+	}
+
+	.form-status[data-state='error'] {
+		border-color: #fecaca;
+		background: #fef2f2;
+		color: #991b1b;
+	}
+	.form-status[data-state='error']::before {
+		content: '!';
+	}
+</style>
+
 <section id="kontakt" class="scroll-mt-16 bg-primary py-24 text-primary-foreground sm:py-32">
 	<div class="mx-auto max-w-[110rem] px-5 sm:px-8 lg:px-12">
 		<div class="grid gap-14 lg:grid-cols-12 lg:gap-16">
@@ -125,12 +191,7 @@ const labelClass = 'mb-2 block text-xs uppercase tracking-[0.2em] text-muted-for
 
 						{
 							isContactFormLive ? (
-								<p
-									id="form-status"
-									role="status"
-									aria-live="polite"
-									class="min-h-[1.25rem] text-xs leading-relaxed text-muted-foreground"
-								/>
+								<p id="form-status" role="status" aria-live="polite" data-state="idle" class="form-status" />
 							) : (
 								<p class="text-xs leading-relaxed text-muted-foreground">
 									Formularz uruchomimy przed startem strony. Na razie najszybciej złapiesz nas
@@ -166,11 +227,20 @@ const labelClass = 'mb-2 block text-xs uppercase tracking-[0.2em] text-muted-for
 					`(() => {
 						const form = document.getElementById('contact-form');
 						const status = document.getElementById('form-status');
+						const button = form.querySelector('button[type="submit"]');
 						const PHONE = '+48 782 335 370';
+
+						const setStatus = (state, message) => {
+							status.dataset.state = state;
+							status.textContent = message;
+						};
 
 						form.addEventListener('submit', async (event) => {
 							event.preventDefault();
-							status.textContent = 'Wysyłanie…';
+							if (button.disabled) return;
+
+							button.disabled = true;
+							setStatus('sending', 'Wysyłanie…');
 
 							const formData = new FormData(form);
 							const payload = Object.fromEntries(formData);
@@ -186,15 +256,19 @@ const labelClass = 'mb-2 block text-xs uppercase tracking-[0.2em] text-muted-for
 
 								if (result.ok) {
 									form.reset();
-									if (window.turnstile) window.turnstile.reset();
-									status.textContent = 'Dziękujemy. Odezwiemy się najszybciej jak to możliwe.';
+									setStatus('ok', 'Dziękujemy — wiadomość wysłana. Odezwiemy się najszybciej jak to możliwe.');
 								} else {
-									status.textContent =
-										'Nie udało się wysłać wiadomości. Prosimy o kontakt telefoniczny: ' + PHONE;
+									setStatus('error', 'Nie udało się wysłać wiadomości. Zadzwoń do nas: ' + PHONE);
 								}
 							} catch (error) {
-								status.textContent =
-									'Brak połączenia. Prosimy o kontakt telefoniczny: ' + PHONE;
+								setStatus('error', 'Brak połączenia. Zadzwoń do nas: ' + PHONE);
+							} finally {
+								// A Turnstile token is redeemed exactly once. Resetting only on
+								// success left a spent token in the field after any failure, so
+								// every retry then failed on a stale token with no way for the
+								// visitor to recover short of reloading. Reset on both paths.
+								if (window.turnstile) window.turnstile.reset();
+								button.disabled = false;
 							}
 						});
 					})();`
