@@ -222,57 +222,63 @@ const labelClass = 'mb-2 block text-xs uppercase tracking-[0.2em] text-muted-for
 				async
 				defer
 			/>
+			{/*
+				Raw JavaScript, NOT wrapped in `{\`...\`}`. Inside an Astro <script>
+				the content is plain JS, so a brace opens a block and a backtick
+				string inside it is an expression that is evaluated and discarded.
+				Written that way the handler below never ran at all: no submit
+				listener was ever registered, the form silently did nothing, and
+				siteverify was never called. Keep this as bare statements.
+			*/}
 			<script is:inline define:vars={{ workerUrl: contactForm.workerUrl }}>
-				{
-					`(() => {
-						const form = document.getElementById('contact-form');
-						const status = document.getElementById('form-status');
-						const button = form.querySelector('button[type="submit"]');
-						const PHONE = '+48 782 335 370';
+				(() => {
+					const form = document.getElementById('contact-form');
+					const status = document.getElementById('form-status');
+					const button = form.querySelector('button[type="submit"]');
+					const PHONE = '+48 782 335 370';
 
-						const setStatus = (state, message) => {
-							status.dataset.state = state;
-							status.textContent = message;
-						};
+					const setStatus = (state, message) => {
+						status.dataset.state = state;
+						status.textContent = message;
+					};
 
-						form.addEventListener('submit', async (event) => {
-							event.preventDefault();
-							if (button.disabled) return;
+					form.addEventListener('submit', async (event) => {
+						event.preventDefault();
+						if (button.disabled) return;
 
-							button.disabled = true;
-							setStatus('sending', 'Wysyłanie…');
+						button.disabled = true;
+						setStatus('sending', 'Wysyłanie…');
 
-							const formData = new FormData(form);
-							const payload = Object.fromEntries(formData);
-							payload.token = formData.get('cf-turnstile-response');
+						const formData = new FormData(form);
+						const payload = Object.fromEntries(formData);
+						payload.token = formData.get('cf-turnstile-response');
 
-							try {
-								const response = await fetch(workerUrl, {
-									method: 'POST',
-									headers: { 'Content-Type': 'application/json' },
-									body: JSON.stringify(payload),
-								});
-								const result = await response.json();
+						try {
+							const response = await fetch(workerUrl, {
+								method: 'POST',
+								headers: { 'Content-Type': 'application/json' },
+								body: JSON.stringify(payload),
+							});
+							const result = await response.json();
 
-								if (result.ok) {
-									form.reset();
-									setStatus('ok', 'Dziękujemy — wiadomość wysłana. Odezwiemy się najszybciej jak to możliwe.');
-								} else {
-									setStatus('error', 'Nie udało się wysłać wiadomości. Zadzwoń do nas: ' + PHONE);
-								}
-							} catch (error) {
-								setStatus('error', 'Brak połączenia. Zadzwoń do nas: ' + PHONE);
-							} finally {
-								// A Turnstile token is redeemed exactly once. Resetting only on
-								// success left a spent token in the field after any failure, so
-								// every retry then failed on a stale token with no way for the
-								// visitor to recover short of reloading. Reset on both paths.
-								if (window.turnstile) window.turnstile.reset();
-								button.disabled = false;
+							if (result.ok) {
+								form.reset();
+								setStatus('ok', 'Dziękujemy — wiadomość wysłana. Odezwiemy się najszybciej jak to możliwe.');
+							} else {
+								setStatus('error', 'Nie udało się wysłać wiadomości. Zadzwoń do nas: ' + PHONE);
 							}
-						});
-					})();`
-				}
+						} catch (error) {
+							setStatus('error', 'Brak połączenia. Zadzwoń do nas: ' + PHONE);
+						} finally {
+							// A Turnstile token is redeemed exactly once. Resetting only on
+							// success left a spent token in the field after any failure, so
+							// every retry then failed on a stale token with no way for the
+							// visitor to recover short of reloading. Reset on both paths.
+							if (window.turnstile) window.turnstile.reset();
+							button.disabled = false;
+						}
+					});
+				})();
 			</script>
 		</>
 	)
