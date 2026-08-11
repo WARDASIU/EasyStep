@@ -158,12 +158,26 @@ const labelClass = 'mb-2 block text-xs uppercase tracking-[0.2em] text-muted-for
 						{
 							isContactFormLive && (
 								<>
-									{/* Honeypot: hidden from people, irresistible to bots. */}
+									{/*
+										Honeypot: hidden from people, irresistible to bots.
+
+										The field is deliberately NOT named `company`. Chrome maps
+										that to "organization" and autofills it — `autocomplete="off"`
+										is ignored for address-type fields — so a real visitor with
+										autofill on silently tripped the trap and got a success
+										message while the Worker discarded the enquiry. A lead lost
+										with no trace anywhere. The name must stay outside the
+										browser's autofill vocabulary (name, email, tel, address,
+										organization, cc-*).
+									*/}
 									<input
 										type="text"
-										name="company"
+										name="ref_code"
 										tabindex="-1"
 										autocomplete="off"
+										data-1p-ignore
+										data-lpignore="true"
+										data-form-type="other"
 										aria-hidden="true"
 										class="absolute -left-[9999px] h-0 w-0 opacity-0"
 									/>

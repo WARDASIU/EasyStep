@@ -72,9 +72,18 @@ export default {
 
 		// Honeypot: bots fill hidden fields, humans never see them. Return a
 		// success so the bot has no signal to retry.
-		if (data.company) return json({ ok: true }, 200, cors);
+		//
+		// Field name must match the input in Contact.astro, and must stay out
+		// of the browser's autofill vocabulary — see the comment there. When
+		// this was `company`, Chrome autofilled it for real visitors and their
+		// enquiries were silently dropped behind a success message.
+		if (data.ref_code) {
+			console.log('rejected: honeypot');
+			return json({ ok: true }, 200, cors);
+		}
 
 		if (!data.name || !data.email || !data.message) {
+			console.log('rejected: missing fields');
 			return json({ ok: false, error: 'missing' }, 400, cors);
 		}
 
@@ -100,7 +109,20 @@ export default {
 			outcome.action === ACTION &&
 			ALLOWED_HOSTNAMES.includes(outcome.hostname);
 
-		if (!verified) return json({ ok: false, error: 'captcha' }, 400, cors);
+		if (!verified) {
+			// Which of the three checks failed is the whole diagnosis, and none
+			// of it is sensitive — no token, no secret, no visitor data.
+			console.log(
+				'rejected: turnstile',
+				JSON.stringify({
+					success: outcome.success,
+					action: outcome.action,
+					hostname: outcome.hostname,
+					errors: outcome['error-codes'],
+				}),
+			);
+			return json({ ok: false, error: 'captcha' }, 400, cors);
+		}
 
 		// Hand the message to Resend. `reply_to` is the detail that makes this
 		// pleasant: hitting Reply in Gmail writes to the customer, not to us.
@@ -134,6 +156,12 @@ export default {
 			console.error('resend rejected', sent.status, await sent.text());
 			return json({ ok: false, error: 'send' }, 500, cors);
 		}
+
+		// Log the message id on the way out. If a visitor says they wrote and
+		// nothing arrived, this is what distinguishes "Resend never got it"
+		// from "Resend accepted it and delivery failed downstream" — two very
+		// different problems that look identical from the inbox.
+		console.log('resend accepted', JSON.stringify(await sent.json()));
 		return json({ ok: true }, 200, cors);
 	},
 };
