@@ -31,7 +31,15 @@ const ogImage = new URL('/og-default.jpg', Astro.site);
 		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="twitter:image" content={ogImage} />
 
+		{/*
+			Three icon formats, because the places that show one disagree about
+			what they accept: modern browsers take the SVG, Google's search
+			results and older browsers fall back to favicon.ico, and iOS
+			home-screen bookmarks read only apple-touch-icon.png.
+		*/}
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<meta name="theme-color" content="#f4efe4" />
 
 		<Font cssVariable="--font-display" preload />

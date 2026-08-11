@@ -136,7 +136,11 @@ export default {
 				from: 'Formularz EasyStep <formularz@send.easystep.pl>',
 				to: ['schody@easystep.pl'],
 				reply_to: data.email,
-				subject: `Nowe zapytanie ze strony — ${data.name}`,
+				// Name first. A phone inbox truncates the subject after roughly
+				// thirty characters, so leading with the fixed prefix made every
+				// enquiry look identical in the list and hid the one piece of
+				// information worth scanning for.
+				subject: `${data.name} — nowe zapytanie ze strony`,
 				text: [
 					`Imię i nazwisko: ${data.name}`,
 					`E-mail: ${data.email}`,
