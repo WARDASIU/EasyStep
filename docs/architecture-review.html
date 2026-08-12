@@ -371,6 +371,22 @@
 
 <div class="wrap">
 
+  <div style="margin:0 0 2rem;padding:1.25rem 1.5rem;border:2px solid #b45309;border-radius:0.75rem;background:#fffbeb;color:#78350f;font:15px/1.6 system-ui,sans-serif">
+    <p style="margin:0 0 .75rem;font-weight:700;font-size:1.05rem">⚠ Superseded in places — read this first</p>
+    <p style="margin:0 0 .75rem">
+      Written before the build. The site went live on <b>easystep.pl on 2026-08-11</b>.
+      <b>CLAUDE.md in the repo root is authoritative</b> where this disagrees.
+    </p>
+    <ul style="margin:0;padding-left:1.25rem">
+      <li><b>Astro 6 is wrong.</b> The project runs <b>Astro 7.1.6</b>.</li>
+      <li><b>Photos live in</b> <code>src/assets/projects/&lt;slug&gt;/</code>, not <code>assets/photos/</code> —
+        Markdown image paths resolve relative to the file.</li>
+      <li><b>§14's Path A does not work.</b> Attaching a custom domain to a Worker requires Cloudflare to
+        manage the DNS zone, so an outside A record cannot point at a Worker. DNS had to move. The
+        runbook's two-stage cutover superseded this section.</li>
+    </ul>
+  </div>
+
   <header class="masthead">
     <p class="eyebrow">Architecture Review · Confidential Working Document</p>
     <h1>Rebuilding easystep.pl without WordPress</h1>

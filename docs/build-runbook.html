@@ -192,6 +192,29 @@
 
 <div class="wrap">
 
+  <div style="max-width:52rem;margin:2rem auto 0;padding:1.25rem 1.5rem;border:2px solid #b45309;border-radius:0.75rem;background:#fffbeb;color:#78350f;font:15px/1.6 system-ui,sans-serif">
+    <p style="margin:0 0 .75rem;font-weight:700;font-size:1.05rem">⚠ Superseded in places — read this first</p>
+    <p style="margin:0 0 .75rem">
+      This runbook was written <b>before</b> the build, and the site went live on
+      <b>easystep.pl on 2026-08-11</b>. It is kept for reference, but reality won where they disagree.
+      <b>CLAUDE.md in the repo root is authoritative.</b>
+    </p>
+    <ul style="margin:0;padding-left:1.25rem">
+      <li><b>Kraków is wrong.</b> This document names Kraków as the location in about ten places. The
+        workshop is in <b>Zawoja</b>, woj. małopolskie. Never reintroduce Kraków anywhere — inconsistent
+        name/address/phone measurably damages local ranking.</li>
+      <li><b>Astro 6 is wrong.</b> The project runs <b>Astro 7.1.6</b>. Verify APIs against
+        docs.astro.build rather than the snippets here; content-collection and image APIs changed.</li>
+      <li><b>The category list is incomplete.</b> It omits <b>stoły żywiczne</b> (resin tables), a real
+        product line with its own gallery. There are five categories, not four.</li>
+      <li><b>Photos live in</b> <code>src/assets/projects/&lt;slug&gt;/</code>, not <code>assets/photos/</code>.</li>
+      <li><b>Parts 11–12 already happened</b>, on the same day rather than a week apart. DNS is on
+        Cloudflare, the domain is attached to the Worker, and business email still runs on cyberfolks —
+        the <code>mail</code>, <code>pop</code>, <code>smtp</code> and <code>autoconfig</code> records
+        must stay grey-clouded (DNS only) or the mail client goes offline.</li>
+    </ul>
+  </div>
+
   <header class="masthead">
     <p class="eyebrow">Build Runbook Â· Companion to the Architecture Review</p>
     <h1>Building the new easystep.pl, step by step</h1>

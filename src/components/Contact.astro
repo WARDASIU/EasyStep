@@ -1,5 +1,6 @@
 ---
 import { contactForm, isContactFormLive } from '../data/contactForm';
+import { business } from '../data/business';
 
 // Visible labels are Polish; field `name`s are English identifiers that must
 // match the Worker's payload (name, email, phone, message + the `company`
@@ -97,20 +98,20 @@ const labelClass = 'mb-2 block text-xs uppercase tracking-[0.2em] text-muted-for
 				</p>
 
 				<div class="mt-12 space-y-6 border-t border-primary-foreground/15 pt-10">
-					<a href="tel:+48782335370" class="group block border-b border-primary-foreground/15 pb-6">
+					<a href={`tel:${business.phoneHref}`} class="group block border-b border-primary-foreground/15 pb-6">
 						<span class="block text-xs uppercase tracking-[0.2em] text-primary-foreground/50">
 							Telefon
 						</span>
 						<span class="mt-1 block font-serif text-2xl transition-colors group-hover:text-accent">
-							+48 782 335 370
+							{business.phone}
 						</span>
 					</a>
-					<a href="mailto:schody@easystep.pl" class="group block border-b border-primary-foreground/15 pb-6">
+					<a href={`mailto:${business.email}`} class="group block border-b border-primary-foreground/15 pb-6">
 						<span class="block text-xs uppercase tracking-[0.2em] text-primary-foreground/50">
 							E-mail
 						</span>
 						<span class="mt-1 block font-serif text-xl transition-colors group-hover:text-accent">
-							schody@easystep.pl
+							{business.email}
 						</span>
 					</a>
 					<div>
@@ -210,8 +211,8 @@ const labelClass = 'mb-2 block text-xs uppercase tracking-[0.2em] text-muted-for
 								<p class="text-xs leading-relaxed text-muted-foreground">
 									Formularz uruchomimy przed startem strony. Na razie najszybciej złapiesz nas
 									pod numerem{' '}
-									<a href="tel:+48782335370" class="underline">
-										+48 782 335 370
+									<a href={`tel:${business.phoneHref}`} class="underline">
+										{business.phone}
 									</a>
 									.
 								</p>
@@ -244,12 +245,14 @@ const labelClass = 'mb-2 block text-xs uppercase tracking-[0.2em] text-muted-for
 				listener was ever registered, the form silently did nothing, and
 				siteverify was never called. Keep this as bare statements.
 			*/}
-			<script is:inline define:vars={{ workerUrl: contactForm.workerUrl }}>
+			<script
+				is:inline
+				define:vars={{ workerUrl: contactForm.workerUrl, PHONE: business.phone }}
+			>
 				(() => {
 					const form = document.getElementById('contact-form');
 					const status = document.getElementById('form-status');
 					const button = form.querySelector('button[type="submit"]');
-					const PHONE = '+48 782 335 370';
 
 					const setStatus = (state, message) => {
 						status.dataset.state = state;

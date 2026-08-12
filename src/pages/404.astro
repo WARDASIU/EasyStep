@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import SiteNav from '../components/SiteNav.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { categories } from '../data/categories';
+import { business } from '../data/business';
 ---
 
 <Layout
@@ -51,10 +52,10 @@ import { categories } from '../data/categories';
 			</ul>
 
 			<a
-				href="tel:+48782335370"
+				href={`tel:${business.phoneHref}`}
 				class="mt-12 inline-block rounded-full bg-primary px-7 py-3.5 text-sm font-medium text-primary-foreground transition-transform duration-300 hover:-translate-y-0.5"
 			>
-				Zadzwoń: +48 782 335 370
+				Zadzwoń: {business.phone}
 			</a>
 		</div>
 	</main>

@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { projects } from '../data/projects';
+import { business } from '../data/business';
 
 // A specific, deliberate choice rather than projects[0] — a moody stairwell
 // shot that reads well as a trust-building image, not whichever project
@@ -42,7 +43,7 @@ const studioShot = projects.find(
 					Rzemiosło, które zostaje w rodzinie.
 				</h2>
 				<p class="mt-5 max-w-lg leading-relaxed text-primary-foreground/70">
-					EasyStep to rodzinna pracownia stolarska z Zawoi. Bierzemy na warsztat kilka realizacji
+					{business.name} to rodzinna pracownia stolarska z Zawoi. Bierzemy na warsztat kilka realizacji
 					naraz, żeby każda dostała tyle godzin, ile potrzebuje — i te same ręce od pomiaru po
 					montaż.
 				</p>
@@ -53,10 +54,10 @@ const studioShot = projects.find(
 					Porozmawiajmy o Twoich schodach
 				</p>
 				<a
-					href="tel:+48782335370"
+					href={`tel:${business.phoneHref}`}
 					class="mt-3 inline-block font-serif text-xl transition-colors hover:text-accent sm:text-2xl"
 				>
-					+48 782 335 370
+					{business.phone}
 				</a>
 			</div>
 		</div>

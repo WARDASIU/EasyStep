@@ -6,7 +6,7 @@ import ContactCta from '../../../components/ContactCta.astro';
 import SiteFooter from '../../../components/SiteFooter.astro';
 import { categories, categoriesInGroup, findGroup } from '../../../data/categories';
 import { projectsByCategory } from '../../../data/projects';
-import { business, businessSchema } from '../../../data/business';
+import { business, businessSchema, breadcrumbSchema } from '../../../data/business';
 
 export function getStaticPaths() {
 	return categories.map((category) => ({
@@ -24,7 +24,14 @@ const siblings = categoriesInGroup(category.group).filter((entry) => entry.slug 
 const otherFamily = categories.filter((entry) => entry.group !== category.group);
 const otherFamilyName = findGroup(otherFamily[0]!.group).name;
 
-const schema = businessSchema(category.metaDescription);
+const schemas = [
+	businessSchema(category.metaDescription),
+	breadcrumbSchema([
+		{ name: 'Strona główna', path: '/' },
+		{ name: 'Realizacje', path: '/realizacje/' },
+		{ name: category.name, path: `/realizacje/${category.slug}/` },
+	]),
+];
 ---
 
 <Layout title={category.title} description={category.metaDescription}>
@@ -55,10 +62,10 @@ const schema = businessSchema(category.metaDescription);
 							na terenie całej Małopolski i Śląska.
 						</p>
 						<a
-							href="tel:+48782335370"
+							href={`tel:${business.phoneHref}`}
 							class="mt-8 inline-block rounded-full bg-primary px-7 py-3.5 text-sm font-medium text-primary-foreground transition-transform duration-300 hover:-translate-y-0.5"
 						>
-							Zapytaj o wycenę: +48 782 335 370
+							Zapytaj o wycenę: {business.phone}
 						</a>
 					</div>
 
@@ -143,5 +150,9 @@ const schema = businessSchema(category.metaDescription);
 	</main>
 	<SiteFooter />
 
-	<script type="application/ld+json" set:html={JSON.stringify(schema)} slot="head" is:inline />
+	{
+		schemas.map((schema) => (
+			<script type="application/ld+json" set:html={JSON.stringify(schema)} slot="head" is:inline />
+		))
+	}
 </Layout>

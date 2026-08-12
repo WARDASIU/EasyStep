@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import logo from '../assets/logo-easystep.png';
 import { categories } from '../data/categories';
+import { business } from '../data/business';
 
 const links = [
 	{ label: 'Strona główna', href: '/' },
@@ -22,8 +23,8 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 		class="mx-auto flex h-16 max-w-[110rem] items-center justify-between gap-6 px-5 sm:px-8 lg:px-12"
 		aria-label="Nawigacja główna"
 	>
-		<a href="/" class="flex shrink-0 items-center gap-3" aria-label="EasyStep — strona główna">
-			<Image src={logo} alt="EasyStep" widths={[160, 320]} sizes="160px" loading="eager" class="h-8 w-auto" />
+		<a href="/" class="flex shrink-0 items-center gap-3" aria-label={`${business.name} — strona główna`}>
+			<Image src={logo} alt={business.name} widths={[160, 320]} sizes="160px" loading="eager" class="h-8 w-auto" />
 			<span
 				class="hidden text-[0.6rem] font-medium uppercase tracking-[0.35em] text-muted-foreground lg:inline"
 				>Zawoja</span
@@ -51,14 +52,14 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 			<!-- The conversion event for this business is a phone call, so the
 			     primary CTA is the number itself, not a form link. -->
 			<a
-				href="tel:+48782335370"
+				href={`tel:${business.phoneHref}`}
 				class="hidden rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-transform duration-300 hover:-translate-y-0.5 lg:inline-block"
 			>
-				+48 782 335 370
+				{business.phone}
 			</a>
 			<a
-				href="tel:+48782335370"
-				aria-label="Zadzwoń: +48 782 335 370"
+				href={`tel:${business.phoneHref}`}
+				aria-label={`Zadzwoń: ${business.phone}`}
 				class="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground lg:hidden"
 			>
 				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4" aria-hidden="true">
@@ -159,10 +160,10 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 
 	<div class="shrink-0 border-t border-border/60 p-6">
 		<a
-			href="tel:+48782335370"
+			href={`tel:${business.phoneHref}`}
 			class="block rounded-full bg-primary px-6 py-4 text-center text-base font-medium text-primary-foreground"
 		>
-			Zadzwoń: +48 782 335 370
+			Zadzwoń: {business.phone}
 		</a>
 	</div>
 </aside>

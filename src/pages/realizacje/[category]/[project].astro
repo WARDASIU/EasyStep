@@ -8,6 +8,7 @@ import Lightbox from '../../../components/Lightbox.astro';
 import SiteFooter from '../../../components/SiteFooter.astro';
 import { findCategory } from '../../../data/categories';
 import { projects, projectsByCategory } from '../../../data/projects';
+import { business, breadcrumbSchema, imageGallerySchema } from '../../../data/business';
 
 export function getStaticPaths() {
 	return projects.map((project) => ({
@@ -48,10 +49,29 @@ const lightboxSources = photos.map((photo, i) => ({
 	alt: photo.alt,
 }));
 
-const title = `${project.title} — ${category.name} | EasyStep`;
+const title = `${project.title} — ${category.name} | ${business.name}`;
 const description = project.productShot
-	? `${project.cover.alt}. Blat wykonany ręcznie w pracowni stolarskiej EasyStep w Zawoi.`
-	: `${project.cover.alt}. Realizacja pracowni stolarskiej EasyStep — pomiar, wykonanie i montaż.`;
+	? `${project.cover.alt}. Blat wykonany ręcznie w pracowni stolarskiej ${business.name} w Zawoi.`
+	: `${project.cover.alt}. Realizacja pracowni stolarskiej ${business.name} — pomiar, wykonanie i montaż.`;
+
+/**
+ * These pages sit three levels deep and are the most photograph-heavy thing on
+ * the site, yet they previously carried no structured data at all — the visible
+ * breadcrumb had no machine-readable half, and the gallery was invisible to
+ * image search beyond its alt text. Both are cheap to state and neither
+ * duplicates the business node, which the hub and category pages already carry.
+ */
+const path = `/realizacje/${category.slug}/${project.slug}/`;
+
+const schemas = [
+	breadcrumbSchema([
+		{ name: 'Strona główna', path: '/' },
+		{ name: 'Realizacje', path: '/realizacje/' },
+		{ name: category.name, path: `/realizacje/${category.slug}/` },
+		{ name: project.title, path },
+	]),
+	imageGallerySchema(lightboxSources, path),
+];
 ---
 
 <Layout title={title} description={description}>
@@ -85,10 +105,10 @@ const description = project.productShot
 							</h1>
 						</div>
 						<a
-							href="tel:+48782335370"
+							href={`tel:${business.phoneHref}`}
 							class="shrink-0 rounded-full bg-primary px-7 py-3.5 text-sm font-medium text-primary-foreground transition-transform duration-300 hover:-translate-y-0.5"
 						>
-							Zapytaj o podobne: +48 782 335 370
+							Zapytaj o podobne: {business.phone}
 						</a>
 					</div>
 				</div>
@@ -207,4 +227,10 @@ const description = project.productShot
 	</main>
 	<SiteFooter />
 	<Lightbox />
+
+	{
+		schemas.map((schema) => (
+			<script type="application/ld+json" set:html={JSON.stringify(schema)} slot="head" is:inline />
+		))
+	}
 </Layout>

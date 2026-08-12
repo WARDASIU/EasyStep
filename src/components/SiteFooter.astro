@@ -10,16 +10,16 @@ const year = new Date().getFullYear();
 	<div class="mx-auto max-w-[110rem] px-5 py-16 sm:px-8 lg:px-12">
 		<div class="flex flex-col justify-between gap-12 lg:flex-row">
 			<div class="max-w-sm">
-				<p class="font-serif text-3xl font-semibold tracking-tight text-foreground">EasyStep</p>
+				<p class="font-serif text-3xl font-semibold tracking-tight text-foreground">{business.name}</p>
 				<p class="mt-4 text-sm leading-relaxed text-muted-foreground">
 					Schody drewniane, balustrady i stoły żywiczne na wymiar. Pracownia stolarska w Zawoi,
 					realizacje na terenie Małopolski i Śląska.
 				</p>
 				<a
-					href="tel:+48782335370"
+					href={`tel:${business.phoneHref}`}
 					class="mt-6 inline-block font-serif text-xl text-foreground transition-colors hover:text-accent"
 				>
-					+48 782 335 370
+					{business.phone}
 				</a>
 			</div>
 
@@ -72,13 +72,13 @@ const year = new Date().getFullYear();
 					<h2 class="mb-4 text-xs uppercase tracking-[0.25em] text-foreground">Kontakt</h2>
 					<ul class="space-y-3 text-sm text-muted-foreground">
 						<li>
-							<a href="tel:+48782335370" class="transition-colors hover:text-foreground">
-								+48 782 335 370
+							<a href={`tel:${business.phoneHref}`} class="transition-colors hover:text-foreground">
+								{business.phone}
 							</a>
 						</li>
 						<li>
-							<a href="mailto:schody@easystep.pl" class="transition-colors hover:text-foreground">
-								schody@easystep.pl
+							<a href={`mailto:${business.email}`} class="transition-colors hover:text-foreground">
+								{business.email}
 							</a>
 						</li>
 						<li>{business.address.streetAddress}, {business.address.postalCode}{' '}
@@ -121,7 +121,7 @@ const year = new Date().getFullYear();
 			class="mt-16 flex flex-col items-start justify-between gap-4 border-t border-border/60 pt-8 text-xs text-muted-foreground sm:flex-row sm:items-center"
 		>
 			<span>
-				© {year} EasyStep · Stolarstwo Zawoja
+				© {year} {business.name} · Stolarstwo Zawoja
 				{business.nip && ` · NIP ${business.nip}`}
 				{business.regon && ` · REGON ${business.regon}`}
 			</span>

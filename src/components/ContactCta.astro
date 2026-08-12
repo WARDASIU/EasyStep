@@ -9,6 +9,8 @@ interface Props {
 	body: string;
 }
 
+import { business } from '../data/business';
+
 const { heading, body } = Astro.props;
 ---
 
@@ -28,10 +30,10 @@ const { heading, body } = Astro.props;
 
 		<div data-reveal class="flex flex-col gap-4 sm:flex-row lg:flex-col lg:items-end">
 			<a
-				href="tel:+48782335370"
+				href={`tel:${business.phoneHref}`}
 				class="rounded-full bg-primary-foreground px-8 py-4 text-center font-serif text-xl text-primary transition-transform duration-300 hover:-translate-y-0.5"
 			>
-				+48 782 335 370
+				{business.phone}
 			</a>
 			<a
 				href="/kontakt/"

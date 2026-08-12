@@ -8,6 +8,17 @@ import Materials from '../components/Materials.astro';
 import Process from '../components/Process.astro';
 import ContactCta from '../components/ContactCta.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import { businessSchema, breadcrumbSchema } from '../data/business';
+
+const schemas = [
+	businessSchema(
+		'Rodzinna pracownia stolarska EasyStep w Zawoi. Schody drewniane, balustrady i stoły żywiczne na wymiar — pomiar, wykonanie i montaż w Małopolsce i na Śląsku.',
+	),
+	breadcrumbSchema([
+		{ name: 'Strona główna', path: '/' },
+		{ name: 'O nas', path: '/o-nas/' },
+	]),
+];
 
 // Copy adapted from /index.php/o-firmie/ on the live site.
 const strengths = [
@@ -95,4 +106,10 @@ const strengths = [
 		/>
 	</main>
 	<SiteFooter />
+
+	{
+		schemas.map((schema) => (
+			<script type="application/ld+json" set:html={JSON.stringify(schema)} slot="head" is:inline />
+		))
+	}
 </Layout>

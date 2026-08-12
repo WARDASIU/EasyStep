@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import SiteNav from '../components/SiteNav.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import { business } from '../data/business';
 
 // Last substantive review of this policy. Bump when the wording changes.
 const updated = '7 sierpnia 2026';
@@ -44,9 +45,9 @@ const updated = '7 sierpnia 2026';
 						Administratorem Twoich danych osobowych jest <strong class="text-foreground">EasyStep</strong>
 						— pracownia stolarska z siedzibą w Zawoi, woj. małopolskie. W sprawach dotyczących
 						ochrony danych skontaktujesz się z nami pod adresem
-						<a href="mailto:schody@easystep.pl" class="text-foreground underline">schody@easystep.pl</a>
+						<a href={`mailto:${business.email}`} class="text-foreground underline">{business.email}</a>
 						lub telefonicznie:
-						<a href="tel:+48782335370" class="text-foreground underline">+48 782 335 370</a>.
+						<a href={`tel:${business.phoneHref}`} class="text-foreground underline">{business.phone}</a>.
 					</p>
 				</section>
 
@@ -150,7 +151,7 @@ const updated = '7 sierpnia 2026';
 					</ul>
 					<p class="mt-4">
 						Aby skorzystać ze swoich praw, napisz do nas na
-						<a href="mailto:schody@easystep.pl" class="text-foreground underline">schody@easystep.pl</a>.
+						<a href={`mailto:${business.email}`} class="text-foreground underline">{business.email}</a>.
 					</p>
 				</section>
 
