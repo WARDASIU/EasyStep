@@ -113,21 +113,61 @@ publikować.** Zostały tam celowo, jako zapis decyzji.
 | `schody-z-konstrukcja-wenge-loft` | schody-z-konstrukcja | 1 | — |
 | `stoly-zywiczne-dab-zywica-niebieska` | stoly-zywiczne | 4 | ujecie-boczne.jpg, ujecie-pionowe.jpg, wersja-wieksza.jpg |
 | `stoly-zywiczne-stol-jadalniany` | stoly-zywiczne | 1 | — |
+| `schody-na-beton-zygzak-czarna-balustrada` | schody-na-beton | 5 | balustrada-zygzak-detal.jpg, bieg-widok-boczny.jpg, spocznik-widok.jpg, zabiegi-widok.jpg |
+| `schody-z-konstrukcja-jesion-prety-krzyz` | schody-z-konstrukcja | 7 | bieg-widok-z-dolu.jpg, stezenie-detal.jpg, bieg-widok-z-gory.jpg, balustrada-poziom-detal.jpg, slupek-narozny-detal.jpg, bieg-przy-oknie.jpg |
+| `schody-drewniane-prety-poziome-parkiet` | schody-drewniane | 2 | balustrada-widok.jpg |
+| `schody-drewniane-biale-tralki-led` | schody-drewniane | 20 | porecz-detal.jpg, led-detal.jpg, bieg-widok.jpg, tralki-detal.jpg, stopien-detal.jpg, bieg-pelny.jpg, wnetrze-widok.jpg, i in. |
+| `schody-drewniane-czarne-stopnice-lesny-mural` | schody-drewniane | 10 | bieg-schodzacy.jpg, bieg-widok.jpg, zabiegi-detal.jpg, lampa-mural.jpg, mural-detal.jpg, i in. |
+| `schody-drewniane-ciemna-rama-szklana` | schody-drewniane | 4 | bieg-widok.jpg, bieg-parter.jpg, balustrada-detal.jpg |
+| `schody-drewniane-jasny-dab-zygzak-szklo` | schody-drewniane | 8 | zabiegi-widok.jpg, szafka-podswietlona.jpg, stopien-detal.jpg, wspornik-detal.jpg, i in. |
+| `schody-z-konstrukcja-lamele-szklo` | schody-z-konstrukcja | 3 | bieg-widok.jpg, lamele-widok.jpg |
+| `schody-drewniane-jasny-dab-szklo-budowa` | schody-drewniane | 7 | bieg-widok.jpg, zabiegi-widok.jpg, bieg-widok-2.jpg, i in. |
+| `schody-drewniane-biale-linki-stalowe` | schody-drewniane | 2 | bieg-detal.jpg |
+| `schody-drewniane-czarne-prety-led` | schody-drewniane | 9 | balustrada-detal.jpg, spocznik-okno.jpg, led-detal.jpg, i in. |
+| `schody-drewniane-biale-tralki-frezowane` | schody-drewniane | 13 | narozny-slupek.jpg, slupek-detal.jpg, bieg-widok.jpg, bieg-pelny.jpg, i in. |
+| `stoly-zywiczne-stol-jadalniany-dab-czarne-nogi` | stoly-zywiczne | 2 | widok-od-okna.jpg |
+
+Ostatnie 13 wierszy to nowa partia z sierpnia 2026 (112 zdjęć od Pawła, 90 zaakceptowanych do
+12 projektów realizacji, plus jeden dębowy stół jadalniany dodany jako osobna realizacja pod
+`stoly-zywiczne`). Reszta odrzutów została odrzucona. Provenance jak zawsze w
+`docs/photo-map.csv`.
+
+**Historia `balustrady-detale-wnetrza` (usunięta).** Pierwotnie wrzuciłem tu 7 zdjęć drewnianych
+elementów, które nie pasowały do żadnej kategorii wprost: ościeżnicę drzwiową, dwa parapety, dwie
+wiszące półki narożne i stół jadalniany. Po przeglądzie użytkownik zdecydował zostawić tylko stół
+— reszta (ościeżnica, parapety, półki) wróciła do `_ODRZUCONE` w CSV, a stół (lity dąb, **nie**
+żywiczny) przeniesiony do `stoly-zywiczne-stol-jadalniany-dab-czarne-nogi` jako pełnoprawna
+realizacja, nie galeria detali. Z pierwotnych odrzutów nadal **nie** użyto: 8 zdjęć elewacji domu
+z bali (`dom-drewniany-*` — nie wiadomo, czy to w ogóle robota Pawła) i 3 zdjęcia surowych schodów
+bez balustrady w trakcie budowy (`schody-surowe-*`).
 
 ## Które publikować
 
-35 folderów to za dużo — runbook celuje w 8–15 realizacji. Wszystkie zdjęcia zostają
+48 folderów to za dużo — runbook celuje w 8–15 realizacji. Wszystkie zdjęcia zostają
 w repo, ale wpisy Markdown warto napisać najpierw dla tych, obejrzanych i ocenionych
 pod kątem tego, co widać w kadrze:
 
 **Najmocniejsze:** `schody-z-konstrukcja-loft-dab-balustrada-pozioma` ·
 `schody-drewniane-balustrada-galezie-led` · `schody-drewniane-dab-bielony-balustrada-szklana-led` ·
-`schody-z-konstrukcja-jesion-czarna-konstrukcja`
+`schody-z-konstrukcja-jesion-czarna-konstrukcja` · `schody-drewniane-czarne-stopnice-lesny-mural` ·
+`schody-drewniane-biale-tralki-led` · `schody-drewniane-jasny-dab-zygzak-szklo`
 
 **Dalej:** `schody-drewniane-biale-balustrada-kuta` · `schody-drewniane-balustrada-zygzak` ·
 `schody-drewniane-ciemne-prety-czarne` · `schody-z-konstrukcja-ciemny-dab-led` ·
 `schody-na-beton-dab-prety-stalowe` · `schody-drewniane-bielone-prety-biale` ·
-`schody-drewniane-dab-oswietlenie-led` · `schody-drewniane-wenge-azurowe-balustrada-stalowa`
+`schody-drewniane-dab-oswietlenie-led` · `schody-drewniane-wenge-azurowe-balustrada-stalowa` ·
+`schody-drewniane-czarne-prety-led` · `schody-drewniane-biale-tralki-frezowane` ·
+`schody-na-beton-zygzak-czarna-balustrada` · `schody-z-konstrukcja-jesion-prety-krzyz`
 
-Foldery z jednym zdjęciem nie udźwigną własnej strony realizacji — nadają się do
+Foldery z jednym lub dwoma zdjęciami nie udźwigną własnej strony realizacji — nadają się do
 zbiorczej galerii kategorii.
+
+## Czytelność białego tekstu na Hero
+
+Pierwsze podejście — ręcznie wybierać ciemniejsze zdjęcia pod hero i trzymać ich kopie w
+`src/assets/hero-candidates/` — porzucone. Niezawodne rozwiązanie jest w CSS, nie w doborze
+zdjęć: `Hero.astro` ma teraz stały, płaski przyciemniający overlay na całym kadrze
+(`bg-black/20`) plus mocniejszy gradient skupiony tam, gdzie faktycznie siedzi napis
+(`from-black/85 via-black/25`). Działa identycznie dla każdego zdjęcia w karuzeli, więc
+dobór zdjęć do `heroProjects` nie musi już uwzględniać jasności tła — liczy się tylko, czy
+to dobra, reprezentatywna fotografia realizacji.

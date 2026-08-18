@@ -73,9 +73,16 @@ const DURATION_MS = 6500;
 			))
 		}
 
-		<!-- Concentrated near the text only — most of each photograph stays clean. -->
-		<div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-		<div class="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/30 to-transparent" />
+		<!--
+			Permanent dimming, not photo-dependent selection: a flat tint keeps
+			every slide's brightness in a predictable range regardless of what's
+			in frame, then a stronger gradient concentrates extra darkening where
+			the caption actually sits so a bright window or pale wall behind the
+			text never washes it out.
+		-->
+		<div class="pointer-events-none absolute inset-0 bg-black/20" />
+		<div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+		<div class="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/40 to-transparent" />
 
 		<!--
 			Invisible navigation zones rather than drawn arrows: on a full-bleed

@@ -121,6 +121,42 @@ const PROJECT_DETAILS: Record<string, ProjectDetail> = {
 		title: 'Ażurowe wenge z balustradą stalową',
 		alt: 'Ażurowe schody z drewna wenge z balustradą stalową',
 	},
+	'schody-drewniane-prety-poziome-parkiet': {
+		title: 'Pręty poziome nad parkietem',
+		alt: 'Drewniane schody z balustradą z poziomych prętów nad podłogą z parkietu',
+	},
+	'schody-drewniane-biale-tralki-led': {
+		title: 'Konsolowe stopnie z LED i białymi tralkami',
+		alt: 'Konsolowe dębowe stopnie z białymi okrągłymi tralkami i podświetleniem LED',
+	},
+	'schody-drewniane-czarne-stopnice-lesny-mural': {
+		title: 'Czarne podstopnice na tle leśnej tapety',
+		alt: 'Drewniane schody z czarnymi podstopnicami i prętami na tle tapety z motywem lasu',
+	},
+	'schody-drewniane-ciemna-rama-szklana': {
+		title: 'Ciemna rama ze szklaną balustradą',
+		alt: 'Ciemne drewniane schody z balustradą szklaną w ciemnej drewnianej ramie',
+	},
+	'schody-drewniane-jasny-dab-zygzak-szklo': {
+		title: 'Jasny dąb na wsporniku zygzak',
+		alt: 'Konsolowe stopnie z jasnego dębu na czarnym stalowym wsporniku zygzak, ze szklaną balustradą',
+	},
+	'schody-drewniane-jasny-dab-szklo-budowa': {
+		title: 'Jasny dąb ze szklaną balustradą',
+		alt: 'Kręcone schody z jasnego dębu ze szklaną balustradą w drewnianej ramie',
+	},
+	'schody-drewniane-biale-linki-stalowe': {
+		title: 'Balustrada z linek stalowych',
+		alt: 'Konsolowe białe schody z minimalistyczną balustradą z cienkich linek stalowych',
+	},
+	'schody-drewniane-czarne-prety-led': {
+		title: 'Czarne pręty poziome z podświetleniem LED',
+		alt: 'Schody z czarną balustradą z poziomych prętów, dębową poręczą i podświetleniem LED pod stopniami',
+	},
+	'schody-drewniane-biale-tralki-frezowane': {
+		title: 'Białe frezowane tralki',
+		alt: 'Schody z białą balustradą z frezowanych tralek i dębową poręczą',
+	},
 	'schody-drewniane-wenge-balustrada-ciemna': {
 		title: 'Wenge z ciemną balustradą',
 		alt: 'Schody z drewna wenge z ciemną balustradą',
@@ -160,6 +196,10 @@ const PROJECT_DETAILS: Record<string, ProjectDetail> = {
 		alt: 'Montaż balustrady na schodach betonowych w trakcie realizacji',
 		workInProgress: true,
 	},
+	'schody-na-beton-zygzak-czarna-balustrada': {
+		title: 'Betonowe schody z balustradą zygzak',
+		alt: 'Schody na betonie z dębowymi stopniami i czarną balustradą z płyty w kształcie zygzaka',
+	},
 
 	// — schody z konstrukcją —
 	'schody-z-konstrukcja-ciemny-dab-led': {
@@ -191,6 +231,14 @@ const PROJECT_DETAILS: Record<string, ProjectDetail> = {
 	'schody-z-konstrukcja-wenge-loft': {
 		title: 'Wenge w aranżacji loftowej',
 		alt: 'Schody z drewna wenge na konstrukcji w loftowym wnętrzu',
+	},
+	'schody-z-konstrukcja-jesion-prety-krzyz': {
+		title: 'Jesion z krzyżowym stężeniem balustrady',
+		alt: 'Jesionowe stopnie azurowe na konstrukcji, z balustradą z prętów poziomych i krzyżowym stężeniem',
+	},
+	'schody-z-konstrukcja-lamele-szklo': {
+		title: 'Dębowe lamele i szklana balustrada',
+		alt: 'Schody na konstrukcji ze ścianką z pionowych dębowych lameli i szklaną balustradą',
 	},
 
 	// — balustrady —
@@ -229,6 +277,10 @@ const PROJECT_DETAILS: Record<string, ProjectDetail> = {
 		alt: 'Jadalniany blat z litego drewna z żywicą epoksydową',
 		productShot: true,
 		coverIsVisualisation: true,
+	},
+	'stoly-zywiczne-stol-jadalniany-dab-czarne-nogi': {
+		title: 'Stół jadalniany z litego dębu',
+		alt: 'Stół jadalniany z litego dębu na czarnych metalowych nogach w jadalni',
 	},
 };
 
